@@ -140,6 +140,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/tick/TimeoutListContainer.java'
     include 'hellfirepvp/astralsorcery/common/util/tile/NamedInventoryTile.java'
     include 'hellfirepvp/astralsorcery/common/util/block/BlockStateHelper.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/SimpleBlockPredicate.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/BlockPredicates.java'
+    include 'hellfirepvp/astralsorcery/common/util/RaytraceAssist.java'
 }
 
 mixin {
