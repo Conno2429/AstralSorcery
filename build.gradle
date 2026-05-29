@@ -184,6 +184,12 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/gem/GemType.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/vanilla/VanillaPerkAttributeType.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/EnchantmentPlayerTick.java'
+
+    include 'hellfirepvp/astralsorcery/client/effect/EffectType.java'
+    include 'hellfirepvp/astralsorcery/client/lib/EffectTypesAS.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryGameRules.java'
+    include 'hellfirepvp/astralsorcery/common/item/block/ItemBlockCustom.java'
+    include 'hellfirepvp/astralsorcery/common/block/properties/PropertiesGlass.java'
 }
 
 mixin {
