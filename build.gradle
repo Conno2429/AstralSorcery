@@ -133,6 +133,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/base/Mods.java'
     include 'hellfirepvp/astralsorcery/common/lib/GameRulesAS.java'
     include 'hellfirepvp/astralsorcery/common/util/MiscUtils.java'
+    include 'hellfirepvp/astralsorcery/common/util/ReadWriteLockable.java'
+    include 'hellfirepvp/astralsorcery/common/util/nbt/NBTHelper.java'
 }
 
 mixin {
