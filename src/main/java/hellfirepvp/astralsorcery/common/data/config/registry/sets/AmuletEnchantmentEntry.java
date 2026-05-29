@@ -10,8 +10,8 @@ package hellfirepvp.astralsorcery.common.data.config.registry.sets;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigDataSet;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nonnull;
@@ -50,7 +50,7 @@ public class AmuletEnchantmentEntry implements ConfigDataSet, Comparable<AmuletE
     @Nonnull
     @Override
     public String serialize() {
-        return this.enchantment.getRegistryName().toString() + ";" + weight;
+        return ForgeRegistries.ENCHANTMENTS.getKey(this.enchantment).toString() + ";" + weight;
     }
 
     @Nullable
