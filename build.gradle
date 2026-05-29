@@ -281,6 +281,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/config/registry/AmuletEnchantmentRegistry.java'
     include 'hellfirepvp/astralsorcery/common/data/config/registry/TechnicalEntityRegistry.java'
     include 'hellfirepvp/astralsorcery/common/block/base/template/BlockFoliageTemplate.java'
+    include 'hellfirepvp/astralsorcery/common/cmd/sub/CommandSerialize.java'
 }
 
 mixin {
