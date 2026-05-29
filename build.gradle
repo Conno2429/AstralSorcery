@@ -274,6 +274,12 @@ sourceSets.main.java {
 
     // First incrementally re-added play packet (server->client step-assist sync)
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncStepAssist.java'
+
+    // config-backed data registries (ConfigDataAdapter subclasses; entries already ported)
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/EntityTransmutationRegistry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/FluidRarityRegistry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/AmuletEnchantmentRegistry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/TechnicalEntityRegistry.java'
 }
 
 mixin {
