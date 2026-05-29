@@ -168,6 +168,22 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/CooldownPerk.java'
     include 'hellfirepvp/astralsorcery/common/item/wand/WandInteractable.java'
     include 'hellfirepvp/astralsorcery/common/container/slot/SlotUnclickable.java'
+
+    include 'hellfirepvp/astralsorcery/client/util/obj/Vertex.java'
+    include 'hellfirepvp/astralsorcery/client/util/obj/TextureCoordinate.java'
+    include 'hellfirepvp/astralsorcery/client/util/obj/ModelFormatException.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/ICameraStopListener.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/ICameraPersistencyFunction.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/ICameraTransformer.java'
+    include 'hellfirepvp/astralsorcery/client/resource/ReloadableResource.java'
+    include 'hellfirepvp/astralsorcery/client/input/KeyBindingWrapper.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/base/ConfigDataSet.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/PerkAllocationType.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/recipe/altar/AltarUpgradeRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/CustomRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/item/gem/GemType.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/vanilla/VanillaPerkAttributeType.java'
+    include 'hellfirepvp/astralsorcery/common/enchantment/EnchantmentPlayerTick.java'
 }
 
 mixin {
