@@ -217,6 +217,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/event/helper/EventHelperEnchantmentTick.java'
     include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/AmuletEnchantmentEntry.java'
     include 'hellfirepvp/astralsorcery/common/data/config/base/ConfigDataAdapter.java'
+    include 'hellfirepvp/astralsorcery/client/util/SphereBuilder.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightBlockEndpoints.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightConnections.java'
 }
 
 mixin {

@@ -10,15 +10,14 @@ package hellfirepvp.astralsorcery.common.data.sync.client;
 
 import hellfirepvp.astralsorcery.common.data.sync.base.ClientData;
 import hellfirepvp.astralsorcery.common.data.sync.base.ClientDataReader;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.nbt.INBT;
-import net.minecraft.nbt.ListNBT;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.world.World;
-import net.minecraftforge.common.util.Constants;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.Level;
 
 import java.util.*;
 
@@ -31,14 +30,14 @@ import java.util.*;
  */
 public class ClientLightBlockEndpoints extends ClientData<ClientLightBlockEndpoints> {
 
-    private final Map<RegistryKey<World>, Set<BlockPos>> clientPositions = new HashMap<>();
+    private final Map<ResourceKey<Level>, Set<BlockPos>> clientPositions = new HashMap<>();
 
-    public boolean doesPositionReceiveStarlightClient(World world, BlockPos pos) {
-        return this.clientPositions.getOrDefault(world.getDimensionKey(), Collections.emptySet()).contains(pos);
+    public boolean doesPositionReceiveStarlightClient(Level world, BlockPos pos) {
+        return this.clientPositions.getOrDefault(world.dimension(), Collections.emptySet()).contains(pos);
     }
 
     @Override
-    public void clear(RegistryKey<World> dim) {
+    public void clear(ResourceKey<Level> dim) {
         this.clientPositions.remove(dim);
     }
 
@@ -50,18 +49,18 @@ public class ClientLightBlockEndpoints extends ClientData<ClientLightBlockEndpoi
     public static class Reader extends ClientDataReader<ClientLightBlockEndpoints> {
 
         @Override
-        public void readFromIncomingFullSync(ClientLightBlockEndpoints data, CompoundNBT compound) {
+        public void readFromIncomingFullSync(ClientLightBlockEndpoints data, CompoundTag compound) {
             data.clientPositions.clear();
 
-            for (String dimKey : compound.keySet()) {
-                RegistryKey<World> dim = RegistryKey.getOrCreateKey(Registry.WORLD_KEY, new ResourceLocation(dimKey));
+            for (String dimKey : compound.getAllKeys()) {
+                ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(dimKey));
 
                 Set<BlockPos> positions = new HashSet<>();
-                ListNBT list = compound.getList(dimKey, Constants.NBT.TAG_COMPOUND);
-                for (INBT iTag : list) {
-                    CompoundNBT tag = (CompoundNBT) iTag;
+                ListTag list = compound.getList(dimKey, Tag.TAG_COMPOUND);
+                for (Tag iTag : list) {
+                    CompoundTag tag = (CompoundTag) iTag;
 
-                    BlockPos pos = BlockPos.fromLong(tag.getLong("pos"));
+                    BlockPos pos = BlockPos.of(tag.getLong("pos"));
                     positions.add(pos);
                 }
                 data.clientPositions.put(dim, positions);
@@ -69,29 +68,29 @@ public class ClientLightBlockEndpoints extends ClientData<ClientLightBlockEndpoi
         }
 
         @Override
-        public void readFromIncomingDiff(ClientLightBlockEndpoints data, CompoundNBT compound) {
+        public void readFromIncomingDiff(ClientLightBlockEndpoints data, CompoundTag compound) {
             Set<String> clearedDimensions = new HashSet<>();
-            for (INBT dimKeyNBT : compound.getList("clear", Constants.NBT.TAG_STRING)) {
-                String dimKey = dimKeyNBT.getString();
-                RegistryKey<World> dim = RegistryKey.getOrCreateKey(Registry.WORLD_KEY, new ResourceLocation(dimKey));
+            for (Tag dimKeyNBT : compound.getList("clear", Tag.TAG_STRING)) {
+                String dimKey = dimKeyNBT.getAsString();
+                ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(dimKey));
                 data.clientPositions.remove(dim);
 
                 clearedDimensions.add(dimKey);
             }
 
-            for (String dimKey : compound.keySet()) {
+            for (String dimKey : compound.getAllKeys()) {
                 if (clearedDimensions.contains(dimKey)) {
                     continue;
                 }
-                RegistryKey<World> dim = RegistryKey.getOrCreateKey(Registry.WORLD_KEY, new ResourceLocation(dimKey));
+                ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(dimKey));
 
                 Set<BlockPos> positions = data.clientPositions.computeIfAbsent(dim, k -> new HashSet<>());
 
-                ListNBT list = compound.getList(dimKey, Constants.NBT.TAG_COMPOUND);
-                for (INBT iTag : list) {
-                    CompoundNBT tag = (CompoundNBT) iTag;
+                ListTag list = compound.getList(dimKey, Tag.TAG_COMPOUND);
+                for (Tag iTag : list) {
+                    CompoundTag tag = (CompoundTag) iTag;
 
-                    BlockPos pos = BlockPos.fromLong(tag.getLong("pos"));
+                    BlockPos pos = BlockPos.of(tag.getLong("pos"));
                     boolean addNew = tag.getBoolean("add");
 
                     if (addNew) {
