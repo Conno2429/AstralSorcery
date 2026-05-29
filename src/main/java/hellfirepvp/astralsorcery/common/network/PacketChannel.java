@@ -14,21 +14,20 @@ import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.network.channel.BufferedReplyChannel;
 import hellfirepvp.astralsorcery.common.network.channel.SimpleSendChannel;
 import hellfirepvp.astralsorcery.common.network.login.client.PktLoginAcknowledge;
-import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncDataHolder;
-import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncGateway;
-import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncPerkInformation;
-import hellfirepvp.astralsorcery.common.network.play.client.*;
-import hellfirepvp.astralsorcery.common.network.play.server.*;
-import hellfirepvp.observerlib.common.util.RegistryUtil;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.math.vector.Vector3i;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.network.FMLHandshakeHandler;
-import net.minecraftforge.fml.network.NetworkEvent;
-import net.minecraftforge.fml.network.NetworkRegistry;
-import net.minecraftforge.fml.network.PacketDistributor;
+// PORT: play / login domain packets re-registered incrementally as their transported
+// domain types land. Imports + registrations below are commented out until then.
+//import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncDataHolder;
+//import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncGateway;
+//import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncPerkInformation;
+//import hellfirepvp.astralsorcery.common.network.play.client.*;
+//import hellfirepvp.astralsorcery.common.network.play.server.*;
+import net.minecraft.core.Vec3i;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.network.HandshakeHandler;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.Collections;
@@ -55,40 +54,40 @@ public class PacketChannel {
 
     public static void registerPackets() {
         // LOGIN DEDICATED_SERVER -> CLIENT
-        registerLoginMessage(PktLoginSyncDataHolder::new, PktLoginSyncDataHolder::makeLogin);
-        registerLoginMessage(PktLoginSyncGateway::new, PktLoginSyncGateway::makeLogin);
-        registerLoginMessage(PktLoginSyncPerkInformation::new, PktLoginSyncPerkInformation::makeLogin);
+        //registerLoginMessage(PktLoginSyncDataHolder::new, PktLoginSyncDataHolder::makeLogin);
+        //registerLoginMessage(PktLoginSyncGateway::new, PktLoginSyncGateway::makeLogin);
+        //registerLoginMessage(PktLoginSyncPerkInformation::new, PktLoginSyncPerkInformation::makeLogin);
 
         // LOGIN CLIENT -> DEDICATED_SERVER
         registerLoginMessage(PktLoginAcknowledge::new, PktLoginAcknowledge::new);
 
         // PLAY DEDICATED_SERVER -> CLIENT
-        registerMessage(PktOreScan::new);
-        registerMessage(PktPlayEffect::new);
-        registerMessage(PktProgressionUpdate::new);
-        registerMessage(PktShootEntity::new);
-        registerMessage(PktSyncCharge::new);
-        registerMessage(PktSyncData::new);
-        registerMessage(PktSyncKnowledge::new);
-        registerMessage(PktSyncModifierSource::new);
-        registerMessage(PktSyncPerkActivity::new);
-        registerMessage(PktSyncStepAssist::new);
-        registerMessage(PktUpdateGateways::new);
-        registerMessage(PktOpenGui::new);
+        //registerMessage(PktOreScan::new);
+        //registerMessage(PktPlayEffect::new);
+        //registerMessage(PktProgressionUpdate::new);
+        //registerMessage(PktShootEntity::new);
+        //registerMessage(PktSyncCharge::new);
+        //registerMessage(PktSyncData::new);
+        //registerMessage(PktSyncKnowledge::new);
+        //registerMessage(PktSyncModifierSource::new);
+        //registerMessage(PktSyncPerkActivity::new);
+        //registerMessage(PktSyncStepAssist::new);
+        //registerMessage(PktUpdateGateways::new);
+        //registerMessage(PktOpenGui::new);
 
         // PLAY CLIENT -> DEDICATED_SERVER
-        registerMessage(PktAttunePlayerConstellation::new);
-        registerMessage(PktClearBlockStorageStack::new);
-        registerMessage(PktDiscoverConstellation::new);
-        registerMessage(PktEngraveGlass::new);
-        registerMessage(PktPerkGemModification::new);
-        registerMessage(PktRequestPerkSealAction::new);
-        registerMessage(PktRequestSeed::new);
-        registerMessage(PktRequestTeleport::new);
-        registerMessage(PktRotateTelescope::new);
-        registerMessage(PktUnlockPerk::new);
-        registerMessage(PktToggleClientOption::new);
-        registerMessage(PktRevokeGatewayAccess::new);
+        //registerMessage(PktAttunePlayerConstellation::new);
+        //registerMessage(PktClearBlockStorageStack::new);
+        //registerMessage(PktDiscoverConstellation::new);
+        //registerMessage(PktEngraveGlass::new);
+        //registerMessage(PktPerkGemModification::new);
+        //registerMessage(PktRequestPerkSealAction::new);
+        //registerMessage(PktRequestSeed::new);
+        //registerMessage(PktRequestTeleport::new);
+        //registerMessage(PktRotateTelescope::new);
+        //registerMessage(PktUnlockPerk::new);
+        //registerMessage(PktToggleClientOption::new);
+        //registerMessage(PktRevokeGatewayAccess::new);
     }
 
     private static <T extends ASLoginPacket<T>> void registerLoginMessage(Supplier<T> pktSupplier, Supplier<T> makeLoginPacket) {
@@ -98,10 +97,10 @@ public class PacketChannel {
                 .loginIndex(ASLoginPacket::getLoginIndex, ASLoginPacket::setLoginIndex)
                 .encoder(packet.encoder())
                 .decoder(packet.decoder())
-                .consumer((t, contextSupplier) -> {
+                .consumerNetworkThread((t, contextSupplier) -> {
                     BiConsumer<T, Supplier<NetworkEvent.Context>> handler;
                     if (contextSupplier.get().getDirection().getReceptionSide().isServer()) {
-                        handler = FMLHandshakeHandler.indexFirst((handshakeHandler, pkt, ctxSupplier) -> packet.handler().accept(pkt, ctxSupplier));
+                        handler = HandshakeHandler.indexFirst((handshakeHandler, pkt, ctxSupplier) -> packet.handler().accept(pkt, ctxSupplier));
                     } else {
                         handler = packet.handler();
                     }
@@ -117,15 +116,15 @@ public class PacketChannel {
         CHANNEL.messageBuilder((Class<T>) packet.getClass(), packetIndex++)
                 .encoder(packet.encoder())
                 .decoder(packet.decoder())
-                .consumer(packet.handler())
+                .consumerNetworkThread(packet.handler())
                 .add();
     }
 
-    public static PacketDistributor.TargetPoint pointFromPos(World world, Vector3i pos, double range) {
-        return pointFromPos(world.getDimensionKey(), pos, range);
+    public static PacketDistributor.TargetPoint pointFromPos(Level world, Vec3i pos, double range) {
+        return pointFromPos(world.dimension(), pos, range);
     }
 
-    public static PacketDistributor.TargetPoint pointFromPos(RegistryKey<World> world, Vector3i pos, double range) {
+    public static PacketDistributor.TargetPoint pointFromPos(ResourceKey<Level> world, Vec3i pos, double range) {
         return new PacketDistributor.TargetPoint(pos.getX(), pos.getY(), pos.getZ(), range, world);
     }
 }

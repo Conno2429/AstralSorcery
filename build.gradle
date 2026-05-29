@@ -227,6 +227,15 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/lib/registry/IForgeRegistryEntry.java'
     include 'hellfirepvp/astralsorcery/common/lib/registry/ForgeRegistryEntry.java'
     include 'hellfirepvp/astralsorcery/common/crystal/calc/PropertyUsage.java'
+
+    // Networking infrastructure (reduced): SimpleChannel base + login-ack chain.
+    // Pkt* play/login domain packets re-added incrementally as their domain types land.
+    include 'hellfirepvp/astralsorcery/common/network/base/ASPacket.java'
+    include 'hellfirepvp/astralsorcery/common/network/base/ASLoginPacket.java'
+    include 'hellfirepvp/astralsorcery/common/network/login/client/PktLoginAcknowledge.java'
+    include 'hellfirepvp/astralsorcery/common/network/channel/SimpleSendChannel.java'
+    include 'hellfirepvp/astralsorcery/common/network/channel/BufferedReplyChannel.java'
+    include 'hellfirepvp/astralsorcery/common/network/PacketChannel.java'
 }
 
 mixin {
