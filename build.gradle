@@ -201,6 +201,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/tile/crystal/CollectorCrystalType.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/ModifierType.java'
     include 'hellfirepvp/astralsorcery/common/lib/TagsAS.java'
+    include 'hellfirepvp/astralsorcery/common/CommonScheduler.java'
+    include 'hellfirepvp/astralsorcery/client/ClientScheduler.java'
+    include 'hellfirepvp/astralsorcery/common/event/helper/EventHelperTemporaryFlight.java'
 }
 
 mixin {
