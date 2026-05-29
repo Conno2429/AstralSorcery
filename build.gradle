@@ -261,6 +261,10 @@ sourceSets.main.java {
 
     // util/entity hub (reduced): spawning + loot methods deferred to their subsystems
     include 'hellfirepvp/astralsorcery/common/util/entity/EntityUtils.java'
+
+    // standalone util/data leaves
+    include 'hellfirepvp/astralsorcery/common/storage/StorageKey.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/TreeDiscoverer.java'
 }
 
 mixin {

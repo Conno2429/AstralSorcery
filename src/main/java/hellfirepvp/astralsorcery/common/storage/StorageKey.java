@@ -8,11 +8,11 @@
 
 package hellfirepvp.astralsorcery.common.storage;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nonnull;
@@ -46,24 +46,24 @@ public class StorageKey {
         StorageKey that = (StorageKey) o;
         Item thisItem = this.stack.getItem();
         Item thatItem = that.stack.getItem();
-        return Objects.equals(thisItem.getRegistryName(), thatItem.getRegistryName());
+        return Objects.equals(ForgeRegistries.ITEMS.getKey(thisItem), ForgeRegistries.ITEMS.getKey(thatItem));
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(stack.getItem().getRegistryName());
+        return Objects.hash(ForgeRegistries.ITEMS.getKey(stack.getItem()));
     }
 
     @Nonnull
-    public CompoundNBT serialize() {
-        CompoundNBT keyTag = new CompoundNBT();
-        keyTag.putString("name", stack.getItem().getRegistryName().toString());
+    public CompoundTag serialize() {
+        CompoundTag keyTag = new CompoundTag();
+        keyTag.putString("name", ForgeRegistries.ITEMS.getKey(stack.getItem()).toString());
         return keyTag;
     }
 
     //If the item in question does no longer exist in the registry, return null.
     @Nullable
-    public static StorageKey deserialize(CompoundNBT nbt) {
+    public static StorageKey deserialize(CompoundTag nbt) {
         ResourceLocation rl = new ResourceLocation(nbt.getString("name"));
         Item i = ForgeRegistries.ITEMS.getValue(rl);
         if (i == null || i == Items.AIR) {
