@@ -282,6 +282,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/config/registry/TechnicalEntityRegistry.java'
     include 'hellfirepvp/astralsorcery/common/block/base/template/BlockFoliageTemplate.java'
     include 'hellfirepvp/astralsorcery/common/cmd/sub/CommandSerialize.java'
+    include 'hellfirepvp/astralsorcery/common/event/CooldownSetEvent.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/CustomRecipeRegistry.java'
+    include 'hellfirepvp/astralsorcery/common/enchantment/EnchantmentScorchingHeat.java'
+    include 'hellfirepvp/astralsorcery/common/enchantment/EnchantmentNightVision.java'
 }
 
 mixin {
