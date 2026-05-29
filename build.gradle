@@ -145,6 +145,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/RaytraceAssist.java'
     include 'hellfirepvp/astralsorcery/common/util/tile/PrecisionSingleFluidTank.java'
     include 'hellfirepvp/astralsorcery/common/util/tile/FluidTankAccess.java'
+    include 'hellfirepvp/astralsorcery/common/perk/source/ModifierSource.java'
 }
 
 mixin {
