@@ -8,7 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.util;
 
-import net.minecraft.util.WeightedRandom;
+import net.minecraft.util.random.WeightedEntry;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -17,7 +17,7 @@ import net.minecraft.util.WeightedRandom;
  * Created by HellFirePvP
  * Date: 07.05.2016 / 15:20
  */
-public class WRItemObject<T> extends WeightedRandom.Item {
+public class WRItemObject<T> extends WeightedEntry.IntrusiveBase {
 
     private final T object;
 

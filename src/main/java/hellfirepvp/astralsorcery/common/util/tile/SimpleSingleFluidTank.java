@@ -8,10 +8,10 @@
 
 package hellfirepvp.astralsorcery.common.util.tile;
 
-import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.Fluids;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -191,17 +191,17 @@ public class SimpleSingleFluidTank implements IFluidTank {
         return new FluidStack(this.fluid, maxDrainable);
     }
 
-    public CompoundNBT writeNBT() {
-        CompoundNBT tag = new CompoundNBT();
+    public CompoundTag writeNBT() {
+        CompoundTag tag = new CompoundTag();
         tag.putInt("amt", this.amount);
         tag.putInt("capacity", this.maxCapacity);
         tag.putBoolean("aIn", this.allowInput);
         tag.putBoolean("aOut", this.allowOutput);
-        tag.putString("fluid", this.fluid.getRegistryName().toString());
+        tag.putString("fluid", ForgeRegistries.FLUIDS.getKey(this.fluid).toString());
         return tag;
     }
 
-    public void readNBT(CompoundNBT tag) {
+    public void readNBT(CompoundTag tag) {
         this.amount = tag.getInt("amt");
         this.maxCapacity = tag.getInt("capacity");
         this.allowInput = tag.getBoolean("aIn");
@@ -209,7 +209,7 @@ public class SimpleSingleFluidTank implements IFluidTank {
         this.fluid = ForgeRegistries.FLUIDS.getValue(new ResourceLocation(tag.getString("fluid")));
     }
 
-    public static SimpleSingleFluidTank deserialize(CompoundNBT tag) {
+    public static SimpleSingleFluidTank deserialize(CompoundTag tag) {
         SimpleSingleFluidTank tank = new SimpleSingleFluidTank();
         tank.readNBT(tag);
         return tank;

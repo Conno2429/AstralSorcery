@@ -8,11 +8,11 @@
 
 package hellfirepvp.astralsorcery.common.util;
 
-import net.minecraft.entity.item.ItemEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.NonNullList;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 
 import java.util.Stack;
 
@@ -31,8 +31,8 @@ public class BlockDropCaptureAssist {
 
     private BlockDropCaptureAssist() {}
 
-    public void onDrop(EntityJoinWorldEvent event) {
-        if (event.getWorld() instanceof ServerWorld && event.getEntity() instanceof ItemEntity) {
+    public void onDrop(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel && event.getEntity() instanceof ItemEntity) {
             ItemStack itemStack = ((ItemEntity) event.getEntity()).getItem();
             if (!capturing.isEmpty()) {
                 event.setCanceled(true);
@@ -42,7 +42,7 @@ public class BlockDropCaptureAssist {
                         capturing.peek().add(itemStack);
                     }
                 }
-                event.getEntity().remove();
+                event.getEntity().discard();
             }
         }
     }
