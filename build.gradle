@@ -99,6 +99,15 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/reflection/ReflectionHelper.java'
     include 'hellfirepvp/astralsorcery/common/util/order/DependencySorter.java'
     include 'hellfirepvp/astralsorcery/common/util/tick/TickTokenMap.java'
+    // Layer 0 batch 2:
+    include 'hellfirepvp/astralsorcery/common/util/MapStream.java'
+    include 'hellfirepvp/astralsorcery/common/util/SidedReference.java'
+    include 'hellfirepvp/astralsorcery/common/util/CacheEventBus.java'
+    include 'hellfirepvp/astralsorcery/common/util/DiminishingMultiplier.java'
+    include 'hellfirepvp/astralsorcery/common/util/EffectIncrementer.java'
+    include 'hellfirepvp/astralsorcery/common/util/NoOpTeleporter.java'
+    include 'hellfirepvp/astralsorcery/common/util/nbt/NBTComparator.java'
+    include 'hellfirepvp/astralsorcery/common/util/item/ItemComparator.java'
 }
 
 mixin {
