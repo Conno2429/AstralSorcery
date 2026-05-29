@@ -132,6 +132,7 @@ sourceSets.main.java {
     // --- Registration core foundation ---
     include 'hellfirepvp/astralsorcery/common/base/Mods.java'
     include 'hellfirepvp/astralsorcery/common/lib/GameRulesAS.java'
+    include 'hellfirepvp/astralsorcery/common/util/MiscUtils.java'
 }
 
 mixin {

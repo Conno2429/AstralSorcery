@@ -14,39 +14,46 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.base.Mods;
 import hellfirepvp.astralsorcery.common.lib.GameRulesAS;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import hellfirepvp.astralsorcery.common.util.log.LogCategory;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.FlowingFluidBlock;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.*;
-import net.minecraft.util.math.*;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.world.*;
-import net.minecraft.world.chunk.AbstractChunkProvider;
-import net.minecraft.world.chunk.IChunk;
-import net.minecraft.world.server.ServerChunkProvider;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.event.world.BlockEvent;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.util.TriConsumer;
 
 import javax.annotation.Nonnull;
@@ -67,33 +74,33 @@ import java.util.stream.Collectors;
 public class MiscUtils {
 
     @Nullable
-    public static <T> T getTileAt(IBlockReader world, BlockPos pos, Class<T> tileClass, boolean forceChunkLoad) {
+    public static <T> T getTileAt(BlockGetter world, BlockPos pos, Class<T> tileClass, boolean forceChunkLoad) {
         if (world == null || pos == null) return null; //Duh.
-        if (world instanceof IWorld) {
-            if (!((IWorld) world).getChunkProvider().isChunkLoaded(new ChunkPos(pos)) && !forceChunkLoad) {
+        if (world instanceof LevelAccessor) {
+            ChunkPos chPos = new ChunkPos(pos);
+            if (!((LevelAccessor) world).getChunkSource().hasChunk(chPos.x, chPos.z) && !forceChunkLoad) {
                 return null;
             }
         }
-        TileEntity te = world.getTileEntity(pos);
+        BlockEntity te = world.getBlockEntity(pos);
         if (te == null) return null;
         if (tileClass.isInstance(te)) return (T) te;
         return null;
     }
 
-    public static boolean canEntityTickAt(IWorld world, BlockPos pos) {
+    public static boolean canEntityTickAt(LevelAccessor world, BlockPos pos) {
         ChunkPos chPos = new ChunkPos(pos);
-        if (!world.getChunkProvider().isChunkLoaded(chPos)) {
+        if (!world.getChunkSource().hasChunk(chPos.x, chPos.z)) {
             return false;
         }
-        if (world.isRemote() || !(world instanceof ServerWorld)) {
+        if (world.isClientSide() || !(world instanceof ServerLevel)) {
             //Assume if a chunk is present and loaded on the client that it is valid for the client.
             return true;
         }
-        ServerChunkProvider chunkProvider = ((ServerWorld) world).getChunkProvider();
-        return !chunkProvider.chunkManager.isOutsideSpawningRadius(chPos);
+        return ((ServerLevel) world).getChunkSource().isPositionTicking(chPos.toLong());
     }
 
-    public static List<BlockSnapshot> captureBlockChanges(World world, Runnable r) {
+    public static List<BlockSnapshot> captureBlockChanges(Level world, Runnable r) {
         world.captureBlockSnapshots = true;
         r.run();
         world.captureBlockSnapshots = false;
@@ -133,7 +140,7 @@ public class MiscUtils {
         if (values.length == 0) {
             throw new IllegalArgumentException(enumClazz.getName() + " has no enum constants.");
         }
-        return values[MathHelper.clamp(index, 0, values.length - 1)];
+        return values[Mth.clamp(index, 0, values.length - 1)];
     }
 
     @Nullable
@@ -141,12 +148,24 @@ public class MiscUtils {
         if (list.isEmpty()) {
             return null;
         }
-        List<WRItemObject<T>> weightedItems = new ArrayList<>(list.size());
+        // PORT (1.20.1): WeightedRandom.getRandomItem now requires RandomSource + a
+        // WeightedEntry list and returns Optional; a manual weighted roll keeps the
+        // java.util.Random signature callers rely on.
+        int totalWeight = 0;
         for (T e : list) {
-            weightedItems.add(new WRItemObject<>(getWeightFunction.apply(e), e));
+            totalWeight += Math.max(0, getWeightFunction.apply(e));
         }
-        WRItemObject<T> item = WeightedRandom.getRandomItem(rand, weightedItems);
-        return item != null ? item.getValue() : null;
+        if (totalWeight <= 0) {
+            return null;
+        }
+        int roll = rand.nextInt(totalWeight);
+        for (T e : list) {
+            roll -= Math.max(0, getWeightFunction.apply(e));
+            if (roll < 0) {
+                return e;
+            }
+        }
+        return null;
     }
 
     public static <T, V extends Comparable<V>> V getMaxEntry(Collection<T> elements, Function<T, V> valueFunction) {
@@ -177,23 +196,23 @@ public class MiscUtils {
         return minElement;
     }
 
-    public static boolean canSeeSky(World world, BlockPos at, boolean loadChunk, boolean defaultValue) {
+    public static boolean canSeeSky(Level world, BlockPos at, boolean loadChunk, boolean defaultValue) {
         return canSeeSky(world, at, loadChunk, false, defaultValue);
     }
 
-    public static boolean canSeeSky(World world, BlockPos at, boolean loadChunk, boolean allowInNoSkyWorlds, boolean defaultValue) {
+    public static boolean canSeeSky(Level world, BlockPos at, boolean loadChunk, boolean allowInNoSkyWorlds, boolean defaultValue) {
         if (world.getGameRules().getBoolean(GameRulesAS.IGNORE_SKYLIGHT_CHECK_RULE)) {
             return true;
         }
-        if (allowInNoSkyWorlds && !world.getDimensionType().hasSkyLight()) {
+        if (allowInNoSkyWorlds && !world.dimensionType().hasSkyLight()) {
             return true;
         }
         if (!loadChunk) {
             return MiscUtils.executeWithChunk(world, at, () -> {
-                return world.canBlockSeeSky(at);
+                return world.canSeeSky(at);
             }, defaultValue);
         }
-        return world.canBlockSeeSky(at);
+        return world.canSeeSky(at);
     }
 
     public static <T> Runnable apply(Consumer<T> func, Supplier<T> supply) {
@@ -300,7 +319,7 @@ public class MiscUtils {
     }
 
     public static boolean isFluidBlock(BlockState state) {
-        return state.getBlock() instanceof FlowingFluidBlock;
+        return state.getBlock() instanceof LiquidBlock;
     }
 
     @Nullable
@@ -308,10 +327,10 @@ public class MiscUtils {
         if (!isFluidBlock(state)) {
             return null;
         }
-        if (state.getBlock() instanceof FlowingFluidBlock) {
+        if (state.getBlock() instanceof LiquidBlock) {
             FluidState fluidState = state.getFluidState();
             if (!fluidState.isEmpty()) {
-                return fluidState.getFluid();
+                return fluidState.getType();
             }
         }
         return null;
@@ -321,34 +340,34 @@ public class MiscUtils {
         if (!target.isAlive()) {
             return false;
         }
-        if (target instanceof PlayerEntity) {
-            PlayerEntity plTarget = (PlayerEntity) target;
-            if (target.getEntityWorld() instanceof ServerWorld &&
-                    target.getEntityWorld().getServer() != null &&
-                    target.getEntityWorld().getServer().isPVPEnabled()) {
+        if (target instanceof Player) {
+            Player plTarget = (Player) target;
+            if (target.level() instanceof ServerLevel &&
+                    target.level().getServer() != null &&
+                    target.level().getServer().isPvpAllowed()) {
                 return false;
             }
             if (plTarget.isSpectator() || plTarget.isCreative()) {
                 return false;
             }
-            if (source instanceof PlayerEntity &&
-                    !((PlayerEntity) source).canAttackPlayer(plTarget)) {
+            if (source instanceof Player &&
+                    !((Player) source).canHarmPlayer(plTarget)) {
                 return false;
             }
         }
         return true;
     }
 
-    public static boolean canPlayerBreakBlockPos(PlayerEntity player, BlockPos tryBreak) {
-        BlockEvent.BreakEvent ev = new BlockEvent.BreakEvent(player.getEntityWorld(), tryBreak, player.getEntityWorld().getBlockState(tryBreak), player);
+    public static boolean canPlayerBreakBlockPos(Player player, BlockPos tryBreak) {
+        BlockEvent.BreakEvent ev = new BlockEvent.BreakEvent(player.level(), tryBreak, player.level().getBlockState(tryBreak), player);
         MinecraftForge.EVENT_BUS.post(ev);
         return !ev.isCanceled();
     }
 
-    public static boolean canPlayerPlaceBlockPos(PlayerEntity player, BlockState tryPlace, BlockPos pos, Direction againstSide) {
-        World world = player.getEntityWorld();
+    public static boolean canPlayerPlaceBlockPos(Player player, BlockState tryPlace, BlockPos pos, Direction againstSide) {
+        Level world = player.level();
         world.captureBlockSnapshots = true;
-        world.setBlockState(pos, tryPlace);
+        world.setBlock(pos, tryPlace, 3);
         world.captureBlockSnapshots = false;
 
         List<BlockSnapshot> blockSnapshots = (List<BlockSnapshot>) world.capturedBlockSnapshots.clone();
@@ -368,26 +387,26 @@ public class MiscUtils {
         return !cancelPlacement;
     }
 
-    public static boolean isConnectionEstablished(ServerPlayerEntity player) {
-        return player.connection != null && player.connection.netManager != null && player.connection.netManager.isChannelOpen();
+    public static boolean isConnectionEstablished(ServerPlayer player) {
+        return player.connection != null && player.connection.connection != null && player.connection.connection.isConnected();
     }
 
-    public static long getRandomWorldSeed(ISeedReader world) {
+    public static long getRandomWorldSeed(WorldGenLevel world) {
         return new Random(world.getSeed()).nextLong();
     }
 
     @Nullable
-    public static Tuple<Hand, ItemStack> getMainOrOffHand(LivingEntity entity, Item search) {
+    public static Tuple<InteractionHand, ItemStack> getMainOrOffHand(LivingEntity entity, Item search) {
         return getMainOrOffHand(entity, stack -> !stack.isEmpty() && stack.getItem().equals(search));
     }
 
     @Nullable
-    public static Tuple<Hand, ItemStack> getMainOrOffHand(LivingEntity entity, Predicate<ItemStack> acceptorFnc) {
-        Hand hand = Hand.MAIN_HAND;
-        ItemStack held = entity.getHeldItem(hand);
+    public static Tuple<InteractionHand, ItemStack> getMainOrOffHand(LivingEntity entity, Predicate<ItemStack> acceptorFnc) {
+        InteractionHand hand = InteractionHand.MAIN_HAND;
+        ItemStack held = entity.getItemInHand(hand);
         if (held.isEmpty() || !acceptorFnc.test(held)) {
-            hand = Hand.OFF_HAND;
-            held = entity.getHeldItem(hand);
+            hand = InteractionHand.OFF_HAND;
+            held = entity.getItemInHand(hand);
         }
         if (held.isEmpty() || !acceptorFnc.test(held)) {
             return null;
@@ -403,29 +422,29 @@ public class MiscUtils {
     }
 
     @Nullable
-    public static <T extends Entity> T transferEntityTo(T entity, RegistryKey<World> target, BlockPos targetPos) {
-        if (entity.getEntityWorld().isRemote) {
+    public static <T extends Entity> T transferEntityTo(T entity, ResourceKey<Level> target, BlockPos targetPos) {
+        if (entity.level().isClientSide) {
             return null; //No transfers on clientside.
         }
-        entity.setSneaking(false);
-        RegistryKey<World> src = entity.getEntityWorld().getDimensionKey();
+        entity.setShiftKeyDown(false);
+        ResourceKey<Level> src = entity.level().dimension();
         if (!src.equals(target)) {
             if (!ForgeHooks.onTravelToDimension(entity, target)) {
                 return null;
             }
 
-            MinecraftServer srv = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
-            ServerWorld targetWorld = srv.getWorld(target);
+            MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
+            ServerLevel targetWorld = srv.getLevel(target);
             if (targetWorld == null) {
                 return null;
             }
-            if (entity instanceof ServerPlayerEntity) {
-                ((ServerPlayerEntity) entity).teleport(targetWorld,
+            if (entity instanceof ServerPlayer) {
+                ((ServerPlayer) entity).teleportTo(targetWorld,
                         targetPos.getX() + 0.5,
                         targetPos.getY() + 0.1,
                         targetPos.getZ() + 0.5,
-                        entity.rotationYaw,
-                        entity.rotationPitch);
+                        entity.getYRot(),
+                        entity.getXRot());
             } else {
                 entity = (T) entity.changeDimension(targetWorld, new NoOpTeleporter(targetWorld, targetPos));
                 if (entity == null) {
@@ -433,19 +452,18 @@ public class MiscUtils {
                 }
             }
         }
-        entity.setPositionAndUpdate(targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5);
+        entity.teleportTo(targetPos.getX() + 0.5, targetPos.getY(), targetPos.getZ() + 0.5);
         return entity;
     }
 
     @Nullable
-    public static BlockPos itDownTopBlock(World world, BlockPos at) {
-        IChunk chunk = world.getChunk(at);
+    public static BlockPos itDownTopBlock(Level world, BlockPos at) {
         BlockPos downPos = null;
 
-        for (BlockPos blockpos = new BlockPos(at.getX(), chunk.getTopFilledSegment() + 16, at.getZ()); blockpos.getY() >= 0; blockpos = downPos) {
-            downPos = blockpos.down();
+        for (BlockPos blockpos = new BlockPos(at.getX(), world.getMaxBuildHeight(), at.getZ()); blockpos.getY() >= world.getMinBuildHeight(); blockpos = downPos) {
+            downPos = blockpos.below();
             BlockState test = world.getBlockState(downPos);
-            if (!world.isAirBlock(downPos) && !test.isIn(BlockTags.LEAVES) && test.isSolidSide(world, downPos, Direction.UP)) {
+            if (!world.isEmptyBlock(downPos) && !test.is(BlockTags.LEAVES) && test.isFaceSturdy(world, downPos, Direction.UP)) {
                 break;
             }
         }
@@ -482,51 +500,51 @@ public class MiscUtils {
     }
 
     @Nullable
-    public static BlockRayTraceResult rayTraceLookBlock(PlayerEntity player) {
-        return rayTraceLookBlock(player, player.getAttribute(ForgeMod.REACH_DISTANCE.get()).getValue());
+    public static BlockHitResult rayTraceLookBlock(Player player) {
+        return rayTraceLookBlock(player, player.getAttribute(ForgeMod.BLOCK_REACH.get()).getValue());
     }
 
     @Nonnull
-    public static RayTraceResult rayTraceLook(PlayerEntity player) {
-        return rayTraceLook(player, player.getAttribute(ForgeMod.REACH_DISTANCE.get()).getValue());
+    public static HitResult rayTraceLook(Player player) {
+        return rayTraceLook(player, player.getAttribute(ForgeMod.BLOCK_REACH.get()).getValue());
     }
 
     @Nullable
-    public static BlockRayTraceResult rayTraceLookBlock(PlayerEntity player, RayTraceContext.BlockMode blockMode, RayTraceContext.FluidMode fluidMode) {
-        return rayTraceLookBlock(player, blockMode, fluidMode, player.getAttribute(ForgeMod.REACH_DISTANCE.get()).getValue());
+    public static BlockHitResult rayTraceLookBlock(Player player, ClipContext.Block blockMode, ClipContext.Fluid fluidMode) {
+        return rayTraceLookBlock(player, blockMode, fluidMode, player.getAttribute(ForgeMod.BLOCK_REACH.get()).getValue());
     }
 
     @Nonnull
-    public static RayTraceResult rayTraceLook(PlayerEntity player, RayTraceContext.BlockMode blockMode, RayTraceContext.FluidMode fluidMode) {
-        return rayTraceLook(player, blockMode, fluidMode, player.getAttribute(ForgeMod.REACH_DISTANCE.get()).getValue());
+    public static HitResult rayTraceLook(Player player, ClipContext.Block blockMode, ClipContext.Fluid fluidMode) {
+        return rayTraceLook(player, blockMode, fluidMode, player.getAttribute(ForgeMod.BLOCK_REACH.get()).getValue());
     }
 
     @Nullable
-    public static BlockRayTraceResult rayTraceLookBlock(PlayerEntity player, double reachDst) {
-        return rayTraceLookBlock(player, RayTraceContext.BlockMode.COLLIDER, RayTraceContext.FluidMode.ANY, reachDst);
+    public static BlockHitResult rayTraceLookBlock(Player player, double reachDst) {
+        return rayTraceLookBlock(player, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, reachDst);
     }
 
     @Nonnull
-    public static RayTraceResult rayTraceLook(PlayerEntity player, double reachDst) {
-        return rayTraceLook(player, RayTraceContext.BlockMode.COLLIDER, RayTraceContext.FluidMode.ANY, reachDst);
+    public static HitResult rayTraceLook(Player player, double reachDst) {
+        return rayTraceLook(player, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, reachDst);
     }
 
     @Nullable
-    public static BlockRayTraceResult rayTraceLookBlock(Entity entity, RayTraceContext.BlockMode blockMode, RayTraceContext.FluidMode fluidMode, double reachDst) {
-        RayTraceResult rtr = rayTraceLook(entity, blockMode, fluidMode, reachDst);
-        if (rtr.getType() == RayTraceResult.Type.BLOCK && rtr instanceof BlockRayTraceResult) {
-            return (BlockRayTraceResult) rtr;
+    public static BlockHitResult rayTraceLookBlock(Entity entity, ClipContext.Block blockMode, ClipContext.Fluid fluidMode, double reachDst) {
+        HitResult rtr = rayTraceLook(entity, blockMode, fluidMode, reachDst);
+        if (rtr.getType() == HitResult.Type.BLOCK && rtr instanceof BlockHitResult) {
+            return (BlockHitResult) rtr;
         }
         return null;
     }
 
     @Nonnull
-    public static RayTraceResult rayTraceLook(Entity entity, RayTraceContext.BlockMode blockMode, RayTraceContext.FluidMode fluidMode, double reachDst) {
-        Vector3d pos = new Vector3d(entity.getPosX(), entity.getPosY() + entity.getEyeHeight(), entity.getPosZ());
-        Vector3d lookVec = entity.getLookVec();
-        Vector3d end = pos.add(lookVec.x * reachDst, lookVec.y * reachDst, lookVec.z * reachDst);
-        RayTraceContext ctx = new RayTraceContext(pos, end, blockMode, fluidMode, entity);
-        return entity.world.rayTraceBlocks(ctx);
+    public static HitResult rayTraceLook(Entity entity, ClipContext.Block blockMode, ClipContext.Fluid fluidMode, double reachDst) {
+        Vec3 pos = new Vec3(entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ());
+        Vec3 lookVec = entity.getLookAngle();
+        Vec3 end = pos.add(lookVec.x * reachDst, lookVec.y * reachDst, lookVec.z * reachDst);
+        ClipContext ctx = new ClipContext(pos, end, blockMode, fluidMode, entity);
+        return entity.level().clip(ctx);
     }
 
     public static Color calcRandomConstellationColor(float perc) {
@@ -554,66 +572,42 @@ public class MiscUtils {
         target.addZ(v.getZ() * (rand.nextBoolean() ? 1 : -1));
     }
 
-    public static void executeWithChunk(IWorldReader world, ChunkPos pos, Runnable run) {
-        executeWithChunk(world, pos.asBlockPos(), nullSupplier(run));
+    public static void executeWithChunk(LevelReader world, ChunkPos pos, Runnable run) {
+        executeWithChunk(world, pos.getWorldPosition(), nullSupplier(run));
     }
 
-    public static void executeWithChunk(IWorldReader world, BlockPos pos, Runnable run) {
+    public static void executeWithChunk(LevelReader world, BlockPos pos, Runnable run) {
         executeWithChunk(world, pos, nullSupplier(run));
     }
 
-    public static <T> T executeWithChunk(IWorldReader world, BlockPos pos, Supplier<T> run) {
+    public static <T> T executeWithChunk(LevelReader world, BlockPos pos, Supplier<T> run) {
         return executeWithChunk(world, pos, run, (T) null);
     }
 
-    public static <T> T executeWithChunk(IWorldReader world, BlockPos pos, Supplier<T> run, T defaultValue) {
-        if (world instanceof ServerWorld && LogCategory.UNINTENDED_CHUNK_LOADING.isEnabled()) {
-            ServerChunkProvider provider = ((ServerWorld) world).getChunkProvider();
-            int prev = provider.getLoadedChunkCount();
-            try {
-                if (provider.isChunkLoaded(new ChunkPos(pos))) {
-                    return run.get();
-                }
-            } finally {
-                int current = ((ServerWorld) world).getChunkProvider().getLoadedChunkCount();
-                if (current > prev) { //We... don't really care about unloading tbh.
-                    AstralSorcery.log.warn("Astral Sorcery loaded a chunk when it intended not to!");
-                    AstralSorcery.log.warn("Previous chunk count: " + prev);
-                    AstralSorcery.log.warn("Current chunk count: " + current);
-                    AstralSorcery.log.warn("Loaded " + (current - prev) + " chunks!");
-                    AstralSorcery.log.warn("Stacktrace:", new Exception());
-                }
-            }
-        } else if (world instanceof IWorld) {
-            AbstractChunkProvider provider = ((IWorld) world).getChunkProvider();
-            if (provider.canTick(pos)) {
-                return run.get();
-            }
-        } else {
-            if (world.isBlockLoaded(pos)) {
-                return run.get();
-            }
+    public static <T> T executeWithChunk(LevelReader world, BlockPos pos, Supplier<T> run, T defaultValue) {
+        if (world.hasChunkAt(pos)) {
+            return run.get();
         }
         return defaultValue;
     }
 
-    public static <T> void executeWithChunk(IWorldReader world, BlockPos pos, T obj, Consumer<T> run) {
+    public static <T> void executeWithChunk(LevelReader world, BlockPos pos, T obj, Consumer<T> run) {
         executeWithChunk(world, pos, nullSupplier(apply(run, () -> obj)));
     }
 
-    public static <T, U> void executeWithChunk(IWorldReader world, BlockPos pos, T obj, U obj1, BiConsumer<T, U> run) {
+    public static <T, U> void executeWithChunk(LevelReader world, BlockPos pos, T obj, U obj1, BiConsumer<T, U> run) {
         executeWithChunk(world, pos, obj, apply(run, () -> obj1));
     }
 
-    public static <T, R> R executeWithChunk(IWorldReader world, BlockPos pos, T obj, Function<T, R> run) {
+    public static <T, R> R executeWithChunk(LevelReader world, BlockPos pos, T obj, Function<T, R> run) {
         return executeWithChunk(world, pos, apply(run, () -> obj));
     }
 
-    public static <T, R> R executeWithChunk(IWorldReader world, BlockPos pos, T obj, Function<T, R> run, R _default) {
+    public static <T, R> R executeWithChunk(LevelReader world, BlockPos pos, T obj, Function<T, R> run, R _default) {
         return executeWithChunk(world, pos, apply(run, () -> obj), _default);
     }
 
-    public static <T> Function<T, T> mapWithChunk(IWorldReader world, Function<T, BlockPos> posFn) {
+    public static <T> Function<T, T> mapWithChunk(LevelReader world, Function<T, BlockPos> posFn) {
         return (val) -> executeWithChunk(world, posFn.apply(val), val, Function.identity());
     }
 
@@ -642,7 +636,7 @@ public class MiscUtils {
         return Optional.empty();
     }
 
-    public static boolean isPlayerFakeMP(ServerPlayerEntity player) {
+    public static boolean isPlayerFakeMP(ServerPlayer player) {
         if (player instanceof FakePlayer) {
             return true;
         }
@@ -654,13 +648,13 @@ public class MiscUtils {
             }
             Class<?> specificPlayerClass = mod.getExtendedPlayerClass();
             if (specificPlayerClass != null) {
-                if (player.getClass() != ServerPlayerEntity.class && player.getClass() == specificPlayerClass) {
+                if (player.getClass() != ServerPlayer.class && player.getClass() == specificPlayerClass) {
                     isModdedPlayer = true;
                     break;
                 }
             }
         }
-        if (!isModdedPlayer && player.getClass() != ServerPlayerEntity.class) {
+        if (!isModdedPlayer && player.getClass() != ServerPlayer.class) {
             return true;
         }
 
@@ -668,8 +662,8 @@ public class MiscUtils {
             return true;
         }
         try {
-            player.getPlayerIP().length();
-            player.connection.netManager.getRemoteAddress().toString();
+            player.getIpAddress().length();
+            player.connection.connection.getRemoteAddress().toString();
         } catch (Exception exc) {
             return true;
         }
