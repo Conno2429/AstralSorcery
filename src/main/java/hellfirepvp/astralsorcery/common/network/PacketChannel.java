@@ -21,6 +21,7 @@ import hellfirepvp.astralsorcery.common.network.login.client.PktLoginAcknowledge
 //import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncPerkInformation;
 //import hellfirepvp.astralsorcery.common.network.play.client.*;
 //import hellfirepvp.astralsorcery.common.network.play.server.*;
+import hellfirepvp.astralsorcery.common.network.play.server.PktSyncStepAssist;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -71,7 +72,7 @@ public class PacketChannel {
         //registerMessage(PktSyncKnowledge::new);
         //registerMessage(PktSyncModifierSource::new);
         //registerMessage(PktSyncPerkActivity::new);
-        //registerMessage(PktSyncStepAssist::new);
+        registerMessage(PktSyncStepAssist::new);
         //registerMessage(PktUpdateGateways::new);
         //registerMessage(PktOpenGui::new);
 

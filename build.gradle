@@ -269,6 +269,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/constellation/effect/ConstellationEffectProperties.java'
     include 'hellfirepvp/astralsorcery/common/item/tool/CrystalToolTier.java'
     include 'hellfirepvp/astralsorcery/common/event/EventFlags.java'
+    include 'hellfirepvp/astralsorcery/client/screen/helper/ScalingPoint.java'
+    include 'hellfirepvp/astralsorcery/client/screen/helper/ScreenRenderBoundingBox.java'
+
+    // First incrementally re-added play packet (server->client step-assist sync)
+    include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncStepAssist.java'
 }
 
 mixin {
