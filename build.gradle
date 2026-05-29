@@ -220,6 +220,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/SphereBuilder.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightBlockEndpoints.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightConnections.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/freezing/WorldFreezingRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/meltable/WorldMeltableRecipe.java'
 }
 
 mixin {
