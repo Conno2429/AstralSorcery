@@ -199,6 +199,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/obj/Face.java'
     include 'hellfirepvp/astralsorcery/client/util/obj/GroupObject.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/crystal/CollectorCrystalType.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/ModifierType.java'
+    include 'hellfirepvp/astralsorcery/common/lib/TagsAS.java'
 }
 
 mixin {

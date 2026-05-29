@@ -9,7 +9,7 @@
 package hellfirepvp.astralsorcery.common.perk.type;
 
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 import java.text.DecimalFormat;
 import java.util.Locale;
@@ -30,7 +30,7 @@ public enum ModifierType {
     private static final DecimalFormat DISPLAY_NUMBER_FORMAT = new DecimalFormat("0.##");
 
     public static ModifierType fromVanillaAttributeOperation(AttributeModifier.Operation op) {
-        return MiscUtils.getEnumEntry(ModifierType.class, op.getId());
+        return MiscUtils.getEnumEntry(ModifierType.class, op.toValue());
     }
 
     public AttributeModifier.Operation getVanillaAttributeOperation() {
