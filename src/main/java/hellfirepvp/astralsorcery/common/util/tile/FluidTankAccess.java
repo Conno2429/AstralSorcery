@@ -9,12 +9,12 @@
 package hellfirepvp.astralsorcery.common.util.tile;
 
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.util.Direction;
+import net.minecraft.core.Direction;
 import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidTank;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
 import javax.annotation.Nonnull;
@@ -50,7 +50,7 @@ public class FluidTankAccess {
     }
 
     public boolean hasCapability(Capability<?> capability, @Nullable Direction facing) {
-        return CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY == capability && hasTanksForSide(facing);
+        return ForgeCapabilities.FLUID_HANDLER == capability && hasTanksForSide(facing);
     }
 
     public LazyOptional<IFluidHandler> getCapability(@Nullable Direction facing) {
