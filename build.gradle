@@ -135,6 +135,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/MiscUtils.java'
     include 'hellfirepvp/astralsorcery/common/util/ReadWriteLockable.java'
     include 'hellfirepvp/astralsorcery/common/util/nbt/NBTHelper.java'
+    // Unblocked by the MiscUtils hub:
+    include 'hellfirepvp/astralsorcery/common/util/tick/TimeoutList.java'
+    include 'hellfirepvp/astralsorcery/common/util/tick/TimeoutListContainer.java'
+    include 'hellfirepvp/astralsorcery/common/util/tile/NamedInventoryTile.java'
 }
 
 mixin {
