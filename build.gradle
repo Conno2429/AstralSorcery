@@ -108,6 +108,14 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/NoOpTeleporter.java'
     include 'hellfirepvp/astralsorcery/common/util/nbt/NBTComparator.java'
     include 'hellfirepvp/astralsorcery/common/util/item/ItemComparator.java'
+    // Layer 0 batch 3 (block geometry/iterators):
+    include 'hellfirepvp/astralsorcery/common/util/block/BlockGeometry.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/ILocatable.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/iterator/BlockPositionGenerator.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/iterator/BlockRandomPositionGenerator.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/iterator/BlockRandomProximityPositionGenerator.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/iterator/BlockSpherePositionGenerator.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/iterator/BlockLayerPositionGenerator.java'
 }
 
 mixin {
