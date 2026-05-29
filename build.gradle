@@ -236,6 +236,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/network/channel/SimpleSendChannel.java'
     include 'hellfirepvp/astralsorcery/common/network/channel/BufferedReplyChannel.java'
     include 'hellfirepvp/astralsorcery/common/network/PacketChannel.java'
+
+    // Reduced-foundation: custom-forge-registry holder + creation (NewRegistryEvent API).
+    // Only the PropertyUsage (crystal usages) registry is active; others re-added per subsystem.
+    include 'hellfirepvp/astralsorcery/common/lib/RegistriesAS.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryRegistries.java'
 }
 
 mixin {

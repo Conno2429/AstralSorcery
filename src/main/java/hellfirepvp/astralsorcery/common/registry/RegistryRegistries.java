@@ -8,22 +8,23 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
-import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
-import hellfirepvp.astralsorcery.common.constellation.IConstellation;
-import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
-import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
-import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
-import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
-import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
+// PORT (reduced-foundation): element-type imports + their registry creations are
+// re-added one-by-one as each subsystem lands. Only PropertyUsage is ported so far.
+//import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
+//import hellfirepvp.astralsorcery.common.constellation.IConstellation;
+//import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
+//import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
+//import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
+//import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
+//import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
-import hellfirepvp.astralsorcery.common.perk.PerkConverter;
-import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
-import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
-import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
-import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeTypeHelper;
-import hellfirepvp.astralsorcery.common.structure.types.StructureType;
-import net.minecraftforge.event.RegistryEvent;
-import net.minecraftforge.registries.IForgeRegistry;
+//import hellfirepvp.astralsorcery.common.perk.PerkConverter;
+//import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
+//import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
+//import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
+//import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeTypeHelper;
+//import hellfirepvp.astralsorcery.common.structure.types.StructureType;
+import net.minecraftforge.registries.NewRegistryEvent;
 import net.minecraftforge.registries.RegistryBuilder;
 
 import static hellfirepvp.astralsorcery.common.lib.RegistriesAS.*;
@@ -40,94 +41,91 @@ public class RegistryRegistries {
 
     private RegistryRegistries() {}
 
-    public static void buildRegistries(RegistryEvent.NewRegistry event) {
-        REGISTRY_CONSTELLATIONS = new RegistryBuilder<IConstellation>()
-                .setName(REGISTRY_NAME_CONSTELLATIONS)
-                .setType(IConstellation.class)
-                .add((IForgeRegistry.AddCallback<IConstellation>) (owner, stage, id, obj, oldObj) ->
-                        ConstellationRegistry.addConstellation(obj))
-                .disableSaving()
-                .disableOverrides()
-                .create();
+    // PORT: 1.20.1 custom-forge-registry creation rewrite.
+    // - RegistryEvent.NewRegistry -> net.minecraftforge.registries.NewRegistryEvent (a mod-bus event).
+    // - RegistryBuilder.create() is now package-private; instead call event.create(builder[, callback]).
+    //   The two-arg overload's Consumer<IForgeRegistry<V>> fires when the registry is created, so we
+    //   keep the RegistriesAS fields as plain IForgeRegistry<T> (no Supplier ripple to ~29 consumers).
+    // - RegistryBuilder.setType(Class) was REMOVED (no longer needed).
+    // - IForgeRegistry.AddCallback signature changed to
+    //   onAdd(IForgeRegistryInternal, RegistryManager, int, ResourceKey<V>, V oldObj, V newObj);
+    //   re-wire the constellation add-callback when ConstellationRegistry is ported.
+    public static void buildRegistries(NewRegistryEvent event) {
+        //event.create(new RegistryBuilder<IConstellation>()
+        //        .setName(REGISTRY_NAME_CONSTELLATIONS)
+        //        .add((IForgeRegistry.AddCallback<IConstellation>) (owner, stage, id, key, obj, oldObj) ->
+        //                ConstellationRegistry.addConstellation(obj))
+        //        .disableSaving()
+        //        .disableOverrides(),
+        //    reg -> REGISTRY_CONSTELLATIONS = reg);
 
-        REGISTRY_CONSTELLATION_EFFECT = new RegistryBuilder<ConstellationEffectProvider>()
-                .setName(REGISTRY_NAME_CONSTELLATION_EFFECTS)
-                .setType(ConstellationEffectProvider.class)
-                .disableSaving()
-                .disableOverrides()
-                .create();
+        //event.create(new RegistryBuilder<ConstellationEffectProvider>()
+        //        .setName(REGISTRY_NAME_CONSTELLATION_EFFECTS)
+        //        .disableSaving()
+        //        .disableOverrides(),
+        //    reg -> REGISTRY_CONSTELLATION_EFFECT = reg);
 
-        REGISTRY_MANTLE_EFFECT = new RegistryBuilder<MantleEffect>()
-                .setName(REGISTRY_NAME_MANTLE_EFFECTS)
-                .setType(MantleEffect.class)
-                .disableSaving()
-                .disableOverrides()
-                .create();
+        //event.create(new RegistryBuilder<MantleEffect>()
+        //        .setName(REGISTRY_NAME_MANTLE_EFFECTS)
+        //        .disableSaving()
+        //        .disableOverrides(),
+        //    reg -> REGISTRY_MANTLE_EFFECT = reg);
 
-        REGISTRY_ENGRAVING_EFFECT = new RegistryBuilder<EngravingEffect>()
-                .setName(REGISTRY_NAME_ENGRAVING_EFFECT)
-                .setType(EngravingEffect.class)
-                .disableSaving()
-                .disableOverrides()
-                .create();
+        //event.create(new RegistryBuilder<EngravingEffect>()
+        //        .setName(REGISTRY_NAME_ENGRAVING_EFFECT)
+        //        .disableSaving()
+        //        .disableOverrides(),
+        //    reg -> REGISTRY_ENGRAVING_EFFECT = reg);
 
-        REGISTRY_PERK_ATTRIBUTE_CONVERTERS = new RegistryBuilder<PerkConverter>()
-                .setName(REGISTRY_NAME_PERK_ATTRIBUTE_CONVERTERS)
-                .setType(PerkConverter.class)
-                .disableSaving()
-                .disableOverrides()
-                .allowModification()
-                .create();
+        //event.create(new RegistryBuilder<PerkConverter>()
+        //        .setName(REGISTRY_NAME_PERK_ATTRIBUTE_CONVERTERS)
+        //        .disableSaving()
+        //        .disableOverrides()
+        //        .allowModification(),
+        //    reg -> REGISTRY_PERK_ATTRIBUTE_CONVERTERS = reg);
 
-        REGISTRY_PERK_CUSTOM_MODIFIERS = new RegistryBuilder<PerkAttributeModifier>()
-                .setName(REGISTRY_NAME_PERK_CUSTOM_MODIFIERS)
-                .setType(PerkAttributeModifier.class)
-                .disableSaving()
-                .disableOverrides()
-                .allowModification()
-                .create();
+        //event.create(new RegistryBuilder<PerkAttributeModifier>()
+        //        .setName(REGISTRY_NAME_PERK_CUSTOM_MODIFIERS)
+        //        .disableSaving()
+        //        .disableOverrides()
+        //        .allowModification(),
+        //    reg -> REGISTRY_PERK_CUSTOM_MODIFIERS = reg);
 
-        REGISTRY_STRUCTURE_TYPES = new RegistryBuilder<StructureType>()
-                .setName(REGISTRY_NAME_STRUCTURE_TYPES)
-                .setType(StructureType.class)
-                .disableSaving()
-                .disableOverrides()
-                .create();
+        //event.create(new RegistryBuilder<StructureType>()
+        //        .setName(REGISTRY_NAME_STRUCTURE_TYPES)
+        //        .disableSaving()
+        //        .disableOverrides(),
+        //    reg -> REGISTRY_STRUCTURE_TYPES = reg);
 
-        REGISTRY_PERK_ATTRIBUTE_TYPES = new RegistryBuilder<PerkAttributeType>()
-                .setName(REGISTRY_NAME_PERK_ATTRIBUTE_TYPES)
-                .setType(PerkAttributeType.class)
-                .disableSaving()
-                .disableOverrides()
-                .create();
+        //event.create(new RegistryBuilder<PerkAttributeType>()
+        //        .setName(REGISTRY_NAME_PERK_ATTRIBUTE_TYPES)
+        //        .disableSaving()
+        //        .disableOverrides(),
+        //    reg -> REGISTRY_PERK_ATTRIBUTE_TYPES = reg);
 
-        REGISTRY_PERK_ATTRIBUTE_READERS = new RegistryBuilder<PerkAttributeReader>()
-                .setName(REGISTRY_NAME_PERK_ATTRIBUTE_READERS)
-                .setType(PerkAttributeReader.class)
-                .disableSaving()
-                .disableOverrides()
-                .create();
+        //event.create(new RegistryBuilder<PerkAttributeReader>()
+        //        .setName(REGISTRY_NAME_PERK_ATTRIBUTE_READERS)
+        //        .disableSaving()
+        //        .disableOverrides(),
+        //    reg -> REGISTRY_PERK_ATTRIBUTE_READERS = reg);
 
-        REGISTRY_CRYSTAL_PROPERTIES = new RegistryBuilder<CrystalProperty>()
-                .setName(REGISTRY_NAME_CRYSTAL_PROPERTIES)
-                .setType(CrystalProperty.class)
-                .disableSaving()
-                .disableOverrides()
-                .create();
+        //event.create(new RegistryBuilder<CrystalProperty>()
+        //        .setName(REGISTRY_NAME_CRYSTAL_PROPERTIES)
+        //        .disableSaving()
+        //        .disableOverrides(),
+        //    reg -> REGISTRY_CRYSTAL_PROPERTIES = reg);
 
-        REGISTRY_CRYSTAL_USAGES = new RegistryBuilder<PropertyUsage>()
+        event.create(new RegistryBuilder<PropertyUsage>()
                 .setName(REGISTRY_NAME_CRYSTAL_USAGES)
-                .setType(PropertyUsage.class)
                 .disableSaving()
-                .disableOverrides()
-                .create();
+                .disableOverrides(),
+            reg -> REGISTRY_CRYSTAL_USAGES = reg);
 
-        REGISTRY_ALTAR_EFFECTS = new RegistryBuilder<AltarRecipeEffect>()
-                .setName(REGISTRY_NAME_ALTAR_EFFECTS)
-                .setType(AltarRecipeEffect.class)
-                .disableSaving()
-                .disableOverrides()
-                .create();
+        //event.create(new RegistryBuilder<AltarRecipeEffect>()
+        //        .setName(REGISTRY_NAME_ALTAR_EFFECTS)
+        //        .disableSaving()
+        //        .disableOverrides(),
+        //    reg -> REGISTRY_ALTAR_EFFECTS = reg);
     }
 
 }

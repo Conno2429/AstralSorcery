@@ -9,19 +9,21 @@
 package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
-import hellfirepvp.astralsorcery.common.constellation.IConstellation;
-import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
-import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
-import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
-import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
-import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
+// PORT (reduced-foundation): registry-element-type imports are re-added one-by-one as each
+// element subsystem lands. Only PropertyUsage (crystal usages) is ported so far.
+//import hellfirepvp.astralsorcery.common.constellation.IConstellation;
+//import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
+//import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
+//import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
+//import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
+//import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
-import hellfirepvp.astralsorcery.common.perk.PerkConverter;
-import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
-import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
-import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
-import hellfirepvp.astralsorcery.common.structure.types.StructureType;
-import net.minecraft.util.ResourceLocation;
+//import hellfirepvp.astralsorcery.common.perk.PerkConverter;
+//import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
+//import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
+//import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
+//import hellfirepvp.astralsorcery.common.structure.types.StructureType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.IForgeRegistry;
 
 /**
@@ -48,17 +50,17 @@ public class RegistriesAS {
     public static final ResourceLocation REGISTRY_NAME_CRYSTAL_USAGES = AstralSorcery.key("attribute_crystal_usages");
     public static final ResourceLocation REGISTRY_NAME_ALTAR_EFFECTS = AstralSorcery.key("altar_recipe_effects");
 
-    public static IForgeRegistry<IConstellation> REGISTRY_CONSTELLATIONS;
-    public static IForgeRegistry<ConstellationEffectProvider> REGISTRY_CONSTELLATION_EFFECT;
-    public static IForgeRegistry<MantleEffect> REGISTRY_MANTLE_EFFECT;
-    public static IForgeRegistry<EngravingEffect> REGISTRY_ENGRAVING_EFFECT;
-    public static IForgeRegistry<StructureType> REGISTRY_STRUCTURE_TYPES;
-    public static IForgeRegistry<PerkAttributeType> REGISTRY_PERK_ATTRIBUTE_TYPES;
-    public static IForgeRegistry<PerkConverter> REGISTRY_PERK_ATTRIBUTE_CONVERTERS;
-    public static IForgeRegistry<PerkAttributeModifier> REGISTRY_PERK_CUSTOM_MODIFIERS;
-    public static IForgeRegistry<PerkAttributeReader> REGISTRY_PERK_ATTRIBUTE_READERS;
-    public static IForgeRegistry<CrystalProperty> REGISTRY_CRYSTAL_PROPERTIES;
+    //public static IForgeRegistry<IConstellation> REGISTRY_CONSTELLATIONS;
+    //public static IForgeRegistry<ConstellationEffectProvider> REGISTRY_CONSTELLATION_EFFECT;
+    //public static IForgeRegistry<MantleEffect> REGISTRY_MANTLE_EFFECT;
+    //public static IForgeRegistry<EngravingEffect> REGISTRY_ENGRAVING_EFFECT;
+    //public static IForgeRegistry<StructureType> REGISTRY_STRUCTURE_TYPES;
+    //public static IForgeRegistry<PerkAttributeType> REGISTRY_PERK_ATTRIBUTE_TYPES;
+    //public static IForgeRegistry<PerkConverter> REGISTRY_PERK_ATTRIBUTE_CONVERTERS;
+    //public static IForgeRegistry<PerkAttributeModifier> REGISTRY_PERK_CUSTOM_MODIFIERS;
+    //public static IForgeRegistry<PerkAttributeReader> REGISTRY_PERK_ATTRIBUTE_READERS;
+    //public static IForgeRegistry<CrystalProperty> REGISTRY_CRYSTAL_PROPERTIES;
     public static IForgeRegistry<PropertyUsage> REGISTRY_CRYSTAL_USAGES;
-    public static IForgeRegistry<AltarRecipeEffect> REGISTRY_ALTAR_EFFECTS;
+    //public static IForgeRegistry<AltarRecipeEffect> REGISTRY_ALTAR_EFFECTS;
 
 }
