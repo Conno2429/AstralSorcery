@@ -143,6 +143,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/block/SimpleBlockPredicate.java'
     include 'hellfirepvp/astralsorcery/common/util/block/BlockPredicates.java'
     include 'hellfirepvp/astralsorcery/common/util/RaytraceAssist.java'
+    include 'hellfirepvp/astralsorcery/common/util/tile/PrecisionSingleFluidTank.java'
 }
 
 mixin {
