@@ -76,7 +76,9 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 // remove this block entirely.
 // ---------------------------------------------------------------------------
 sourceSets.main.java {
-    include 'hellfirepvp/astralsorcery/PortBootstrap.java'
+    // Real @Mod entrypoint (reduced form — proxy wiring stubbed until proxies port).
+    // Replaces the temporary PortBootstrap.java from Phase 1.
+    include 'hellfirepvp/astralsorcery/AstralSorcery.java'
 
     // --- Phase 2 Layer 0: common/util leaf classes (MC/Forge/ObserverLib-only) ---
     // Pure-Java leaves (no Minecraft API; ported as-is):
