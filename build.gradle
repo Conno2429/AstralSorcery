@@ -207,6 +207,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/block/BlockSymmetryHelper.java'
     include 'hellfirepvp/astralsorcery/common/item/lens/LensColorType.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientTimeFreezeEntities.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/EntityTechnicalEntry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/FluidRarityEntry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/TileAccelerationBlacklistEntry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/EntityTransmutationEntry.java'
+    include 'hellfirepvp/astralsorcery/common/tile/base/TileAreaOfInfluence.java'
 }
 
 mixin {

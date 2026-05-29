@@ -9,8 +9,9 @@
 package hellfirepvp.astralsorcery.common.data.config.registry.sets;
 
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigDataSet;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nonnull;
 import java.util.Locale;
@@ -23,7 +24,7 @@ import java.util.function.Predicate;
  * Created by HellFirePvP
  * Date: 24.01.2020 / 20:13
  */
-public class TileAccelerationBlacklistEntry implements ConfigDataSet, Predicate<TileEntity> {
+public class TileAccelerationBlacklistEntry implements ConfigDataSet, Predicate<BlockEntity> {
 
     private final String filterString;
     private Class<?> filteredSuperClass;
@@ -38,7 +39,7 @@ public class TileAccelerationBlacklistEntry implements ConfigDataSet, Predicate<
     }
 
     @Override
-    public boolean test(TileEntity tile) {
+    public boolean test(BlockEntity tile) {
         String testStr = this.filterString.toLowerCase(Locale.ROOT);
         if (testStr.isEmpty()) {
             return false;
@@ -48,7 +49,7 @@ public class TileAccelerationBlacklistEntry implements ConfigDataSet, Predicate<
             return this.filteredSuperClass.isAssignableFrom(tile.getClass());
         }
 
-        ResourceLocation key = tile.getType().getRegistryName();
+        ResourceLocation key = ForgeRegistries.BLOCK_ENTITY_TYPES.getKey(tile.getType());
         if (key != null && key.toString().toLowerCase(Locale.ROOT).startsWith(testStr)) {
             return true;
         }
