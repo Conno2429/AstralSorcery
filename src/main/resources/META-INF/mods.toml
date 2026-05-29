@@ -1,37 +1,38 @@
 modLoader="javafml" #mandatory
-loaderVersion="[35,)"
-license="All rights reserved"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
 issueTrackerURL="https://github.com/HellFirePvP/AstralSorcery/issues" #optional
+
 [[mods]]
-modId="astralsorcery"
-version="${file.jarVersion}"
-displayName="Astral Sorcery"
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
 displayURL="https://minecraft.curseforge.com/projects/astral-sorcery"
 logoFile="logo.png"
 credits="HellFirePvP (code), wiiv (models & textures), VulpTheHorseDog (models & textures)"
-authors="HellFirePvP, wiiv, VulpTheHorseDog"
-description='''Magic mod that draws power from stars and their constellations'''
-[[dependencies.astralsorcery]]
+authors="${mod_authors}"
+description='''${mod_description}'''
+
+[[dependencies.${mod_id}]]
     modId="forge"
-    mandatory=true
-    versionRange="[35,)"
+    type="required"
+    versionRange="${forge_version_range}"
     ordering="NONE"
     side="BOTH"
-[[dependencies.astralsorcery]]
+
+[[dependencies.${mod_id}]]
     modId="minecraft"
-    mandatory=true
-    versionRange="[1.16.4]"
+    type="required"
+    versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
-[[dependencies.astralsorcery]]
+
+[[dependencies.${mod_id}]]
     modId="observerlib"
-    mandatory=true
-    versionRange="[1.16.4-1.5,]"
+    type="required"
+    versionRange="[1.8,)"
     ordering="NONE"
     side="BOTH"
-[[dependencies.astralsorcery]]
-    modId="curios"
-    mandatory=true
-    versionRange="[FORGE-1.16.3-,)"
-    ordering="NONE"
-    side="BOTH"
+
+# Integration dependencies (curios, jei, patchouli, botania, crafttweaker,
+# corail-tombstone) are re-added as those integrations are ported.

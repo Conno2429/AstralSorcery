@@ -1,63 +1,38 @@
-import net.minecraftforge.gradle.common.task.SignJar
-
-buildscript {
-
-    repositories {
-        maven {
-            url = 'https://files.minecraftforge.net/maven'
-        }
-        maven {
-            url "https://repo.spongepowered.org/repository/maven-public/"
-            content { includeGroup "org.spongepowered" }
-        }
-        mavenCentral()
-    }
-
-    dependencies {
-        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '4.1.+', changing: true
-        classpath group: 'org.spongepowered', name: 'mixingradle', version: '0.7-SNAPSHOT'
-    }
-}
-apply plugin: 'net.minecraftforge.gradle'
-apply plugin: 'eclipse'
-apply plugin: 'maven-publish'
-apply plugin: 'org.spongepowered.mixin'
-
-mixin {
-    add sourceSets.main, "astralsorcery.refmap.json"
+plugins {
+    id 'idea'
+    id 'eclipse'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin'
 }
 
-version = '1.16.4-1.14.1'
-group = 'hellfirepvp.astralsorcery'
-archivesBaseName = 'astralsorcery'
-String build_version = ""
+version = "${mod_version}"
+group = mod_group_id
 
-// Most likely inside Jenkins. Or homebrew environment.
-// I hope you know what you do if it's the latter.
-if (System.getenv("BUILD_NUMBER") != null) {
-    build_version = version + ".v" + System.getenv("BUILD_NUMBER")
+base {
+    archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+// Mojang ships Java 17 to end users in 1.18+, so the mod targets Java 17.
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 println('Java: ' + System.getProperty('java.version') + ' JVM: ' + System.getProperty('java.vm.version') + '(' + System.getProperty('java.vendor') + ') Arch: ' + System.getProperty('os.arch'))
 
 minecraft {
+    mappings channel: "${mapping_channel}", version: "${mapping_version}"
+    copyIdeResources = true
+    // PHASE 1: no access transformer needed to compile the bootstrap. FG6 names
+    // the AT-applied forge artifact `..._at_<hash>` and fails to generate it for
+    // an entry-less AT. Re-enabled (with proper Mojmap entries) once a ported
+    // subsystem requires it.
+    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
 
-    mappings channel: 'snapshot', version: '20201028-1.16.3'
-
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
-
-    // Default run configurations.
-    // These can be tweaked, removed, or duplicated as needed.
     runs {
         client {
             workingDirectory project.file('run')
-
-            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
             property 'forge.logging.console.level', 'info'
-
+            property 'forge.enabledGameTestNamespaces', mod_id
             mods {
-                astralsorcery {
+                "${mod_id}" {
                     source sourceSets.main
                 }
             }
@@ -65,11 +40,10 @@ minecraft {
 
         server {
             workingDirectory project.file('run')
-
-            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
             property 'forge.logging.console.level', 'info'
+            property 'forge.enabledGameTestNamespaces', mod_id
             mods {
-                astralsorcery {
+                "${mod_id}" {
                     source sourceSets.main
                 }
             }
@@ -77,15 +51,12 @@ minecraft {
 
         data {
             workingDirectory project.file('run')
-
-            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
             property 'forge.logging.console.level', 'info'
-
-            args '--mod', 'astralsorcery', '--all', '--output', file('src/generated/resources/'), '--validate',
-            '--existing', sourceSets.main.resources.srcDirs[0]
-
+            args '--mod', mod_id, '--all',
+                    '--output', file('src/generated/resources/'),
+                    '--existing', file('src/main/resources/')
             mods {
-                astralsorcery {
+                "${mod_id}" {
                     source sourceSets.main
                 }
             }
@@ -93,159 +64,111 @@ minecraft {
     }
 }
 
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+// ---------------------------------------------------------------------------
+// PHASE 1 BOOTSTRAP (1.20.1 port)
+// The 1.16.5 source does not yet compile against 1.20.1. To establish a green
+// build that validates the toolchain, dependency resolution, mods.toml, mixin
+// and access-transformer plumbing, we compile ONLY the temporary bootstrap
+// entrypoint for now. As each package is ported it gets added to this include
+// list; once the bulk compiles we flip to an exclude-based filter and finally
+// remove this block entirely.
+// ---------------------------------------------------------------------------
+sourceSets.main.java {
+    include 'hellfirepvp/astralsorcery/PortBootstrap.java'
+}
+
+mixin {
+    add sourceSets.main, "astralsorcery.refmap.json"
+}
+
 repositories {
-
+    mavenLocal()
     maven {
-        name 'hellfirepvp maven'
-        url 'https://maven.hellfiredev.net/'
-    }
-
-    maven {
-        name 'curios maven'
-        url "https://maven.theillusivec4.top/"
-    }
-
-    maven {
-        name 'JEI maven'
-        url "https://dvs1.progwml6.com/files/maven"
-    }
-    
-    maven {
-        name 'Botania maven'
+        name 'BlameJared (JEI, Patchouli, Botania, CraftTweaker)'
         url "https://maven.blamejared.com"
     }
-
     maven {
-        name 'CF maven dankstorage'
-        url "https://www.cursemaven.com"
+        name 'Curios'
+        url "https://maven.theillusivec4.top/"
     }
-
+    maven {
+        name 'CurseMaven (Corail Tombstone)'
+        url "https://cursemaven.com"
+        content { includeGroup "curse.maven" }
+    }
 }
 
 dependencies {
-
-    minecraft 'net.minecraftforge:forge:1.16.5-36.2.22'
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
-    compileOnly 'hellfirepvp.observerlib:observerlib:1.16.5-1.5.2.v77'
-    runtimeOnly 'hellfirepvp.observerlib:observerlib:1.16.5-1.5.2.v77:deobf'
+    // Hard dependency (ported, published to mavenLocal in Phase 0)
+    compileOnly "hellfirepvp.observerlib:ObserverLib:${observerlib_version}"
+    runtimeOnly "hellfirepvp.observerlib:ObserverLib:${observerlib_version}"
 
-    compileOnly 'top.theillusivec4.curios:curios-forge:1.16.5-4.0.5.1:api'
-    runtimeOnly fg.deobf('top.theillusivec4.curios:curios-forge:1.16.5-4.0.5.1')
-
-    compileOnly fg.deobf('mezz.jei:jei-1.16.5:7.7.0.99')
-    runtimeOnly fg.deobf('mezz.jei:jei-1.16.5:7.7.0.99')
-
-    compileOnly fg.deobf('vazkii.patchouli:Patchouli:1.16.4-51:api')
-    runtimeOnly fg.deobf('vazkii.patchouli:Patchouli:1.16.4-51')
-    
-    compileOnly fg.deobf('vazkii.botania:Botania:1.16.5-416:api')
-    runtimeOnly fg.deobf('vazkii.botania:Botania:1.16.5-416')
-    
-    compileOnly fg.deobf('com.blamejared.crafttweaker:CraftTweaker-1.16.5:7.1.0.294')
-    runtimeOnly fg.deobf('com.blamejared.crafttweaker:CraftTweaker-1.16.5:7.1.0.294')
-
-    compileOnly fg.deobf("curse.maven:corail-tombstone-243707:3800673")
-    runtimeOnly fg.deobf("curse.maven:corail-tombstone-243707:3800673")
+    // --- Integration dependencies (re-enabled in their respective phases) ---
+    // compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:...:api")
+    // compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge:...")
+    // compileOnly fg.deobf("vazkii.patchouli:Patchouli:...")
+    // compileOnly fg.deobf("vazkii.botania:Botania:...")
+    // compileOnly fg.deobf("com.blamejared.crafttweaker:CraftTweaker-forge-1.20.1:...")
+    // compileOnly fg.deobf("curse.maven:corail-tombstone-243707:...")
 }
 
-tasks.withType(JavaCompile) {
-    options.encoding = "UTF-8"
-}
-java {
-    withSourcesJar()
-}
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version    : minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version        : forge_version, forge_version_range: forge_version_range,
+            mod_id               : mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors          : mod_authors, mod_description: mod_description,
+            loader_version_range : loader_version_range,
+    ]
+    inputs.properties replaceProperties
 
-//Sign jar from flatfile if present
-task signJar(type: SignJar, dependsOn: jar) {
-    onlyIf {
-        project.hasProperty('keyStore')
-    }
-    if (project.hasProperty('keyStore')) {
-        keyStore = project.keyStore
-        alias = project.alias
-        storePass = project.storePass
-        keyPass = project.keyPass
-        inputFile = jar.archivePath
-        outputFile = jar.archivePath
-    } else {
-        logger.warn("No key store found, not signing the output jar\n")
+    filesMatching(['META-INF/mods.toml']) {
+        expand replaceProperties + [project: project]
     }
 }
 
-build.dependsOn signJar
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
 
-// Example for how to get properties into the manifest for reading by the runtime..
 jar {
     manifest {
         attributes([
-            "Specification-Title": "astralsorcery",
-            "Specification-Vendor": "hellfirepvp",
-            "Specification-Version": "1",
-            "Implementation-Title": project.name,
-            "Implementation-Version": "${version}",
-            "Implementation-Vendor" : "hellfirepvp",
-            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
-            "MixinConnector": "hellfirepvp.astralsorcery.MixinConnector"
+                "Specification-Title"     : mod_id,
+                "Specification-Vendor"    : "hellfirepvp",
+                "Specification-Version"   : "1",
+                "Implementation-Title"    : project.name,
+                "Implementation-Version"  : "${version}",
+                "Implementation-Vendor"   : "hellfirepvp",
+                // Re-enabled in Phase 4 once mixins are ported:
+                // "MixinConnector"          : "hellfirepvp.astralsorcery.MixinConnector"
         ])
     }
 }
 
-task srcJar(type: Jar) {
-    from(sourceSets.main.java)
-    classifier = 'sources'
-}
-
-artifacts {
-    archives srcJar
-}
-
 publishing {
-    tasks.publish.dependsOn build
     publications {
-        mavenJava(MavenPublication) {
-            groupId project.group
-            artifactId project.archivesBaseName
-            version build_version
+        register('mavenJava', MavenPublication) {
             from components.java
         }
     }
-
     repositories {
         maven {
-            url "file://" + System.getenv("LOCAL_MAVEN")
+            url = "file://" + (System.getenv("LOCAL_MAVEN") ?: "${project.buildDir}/repo")
         }
     }
 }
 
-tasks.withType(GenerateModuleMetadata) {
-    enabled = false
-}
-
-// Minimize/optimize all png files, requires optipng on the PATH
-// Credits: ImmersiveEngineering / and from there: BrainStone
-void minimizePNGFile(File file) {
-    long size = file.length()
-    exec {
-        executable "optipng"
-        args "-q", "-o7", "-zm1-9", "-strip", "all", file
-    }
-    long newSize = file.length()
-    if (newSize < size) {
-        System.out.format("Reduced File size of %s from %d bytes to %d bytes (reduced by %.2f%%)\n",
-                file, size, newSize, ((double) (size - newSize)) / ((double) size) * 100.0)
-    } else {
-        System.out.format("File size of %s couldn't be reduced.\n", file)
-    }
-}
-
-task optimizePng {
-    def pngPatterns = ["**/*.png"]
-    doLast {
-        //Ensure the logo is minimized (we add this file to each jar)
-        //Minimize any PNGs in the source sets
-        for (dir in sourceSets.main.resources.srcDirs) {
-            fileTree(dir: dir, includes: pngPatterns).each { minimizePNGFile(it) }
+// Avoid annotation processor running during IDE sync (mixin AP needs the refmap)
+if (System.getProperty("idea.sync.active") == "true") {
+    afterEvaluate {
+        tasks.withType(JavaCompile).all {
+            it.options.annotationProcessorPath = files()
         }
     }
 }

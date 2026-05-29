@@ -2,28 +2,10 @@
     "required": true,
     "minVersion": "0.8",
     "package": "hellfirepvp.astralsorcery.mixin",
-    "compatibilityLevel": "JAVA_8",
+    "compatibilityLevel": "JAVA_17",
     "refmap": "astralsorcery.refmap.json",
-    "mixins": [
-        "MixinAttributeModifierManager",
-        "MixinCooldownTracker",
-        "MixinEnchantmentHelper",
-        "MixinEntity",
-        "MixinForgeHooks",
-        "MixinItemPredicate",
-        "MixinItemStack",
-        "MixinLivingEntity",
-        "MixinModifiableAttributeInstance",
-        "MixinServerPlayNetHandler",
-        "MixinVoxelShapeSpliterator",
-        "MixinWorld"
-    ],
-    "client": [
-        "client.MixinClientWorld",
-        "client.MixinGameRenderer",
-        "client.MixinItemStack",
-        "client.MixinParticleManager"
-    ],
+    "mixins": [],
+    "client": [],
     "server": [],
     "injectors": {
         "defaultRequire": 1
