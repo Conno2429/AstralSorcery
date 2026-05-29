@@ -158,6 +158,12 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/base/client/ItemDynamicColor.java'
     include 'hellfirepvp/astralsorcery/common/block/base/BlockDynamicColor.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/base/ClientData.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/base/ClientDataReader.java'
+    include 'hellfirepvp/astralsorcery/common/item/base/AlignmentChargeRevealer.java'
+    include 'hellfirepvp/astralsorcery/common/item/base/AlignmentChargeConsumer.java'
+    include 'hellfirepvp/astralsorcery/common/item/base/PerkExperienceRevealer.java'
+    include 'hellfirepvp/astralsorcery/common/item/base/client/ItemHeldRender.java'
+    include 'hellfirepvp/astralsorcery/common/item/base/client/ItemOverlayRender.java'
 }
 
 mixin {
