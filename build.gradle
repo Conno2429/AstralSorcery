@@ -204,6 +204,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/CommonScheduler.java'
     include 'hellfirepvp/astralsorcery/client/ClientScheduler.java'
     include 'hellfirepvp/astralsorcery/common/event/helper/EventHelperTemporaryFlight.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/BlockSymmetryHelper.java'
 }
 
 mixin {
