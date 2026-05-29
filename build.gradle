@@ -164,6 +164,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/base/PerkExperienceRevealer.java'
     include 'hellfirepvp/astralsorcery/common/item/base/client/ItemHeldRender.java'
     include 'hellfirepvp/astralsorcery/common/item/base/client/ItemOverlayRender.java'
+    include 'hellfirepvp/astralsorcery/common/perk/tick/PlayerTickPerk.java'
+    include 'hellfirepvp/astralsorcery/common/perk/CooldownPerk.java'
+    include 'hellfirepvp/astralsorcery/common/item/wand/WandInteractable.java'
+    include 'hellfirepvp/astralsorcery/common/container/slot/SlotUnclickable.java'
 }
 
 mixin {
