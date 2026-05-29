@@ -252,6 +252,12 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/color/ColorUtil.java'
     include 'hellfirepvp/astralsorcery/client/util/color/MMCQ.java'
     include 'hellfirepvp/astralsorcery/client/util/color/ColorThief.java'
+
+    // Small standalone data/enum leaves
+    include 'hellfirepvp/astralsorcery/common/constellation/star/StarLocation.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/ProgressionTier.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/PerkRemovalResult.java'
+    include 'hellfirepvp/astralsorcery/common/item/quality/GemQuality.java'
 }
 
 mixin {
