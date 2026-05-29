@@ -146,6 +146,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/tile/PrecisionSingleFluidTank.java'
     include 'hellfirepvp/astralsorcery/common/util/tile/FluidTankAccess.java'
     include 'hellfirepvp/astralsorcery/common/perk/source/ModifierSource.java'
+    // lib reference-holders (self-contained static declarations):
+    include 'hellfirepvp/astralsorcery/common/lib/ColorsAS.java'
+    include 'hellfirepvp/astralsorcery/common/lib/DataSerializersAS.java'
 }
 
 mixin {
