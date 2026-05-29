@@ -152,6 +152,12 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/lib/EnchantmentsAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/PerkNamesAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/StructuresAS.java'
+    // standalone marker/base interfaces (no AS deps):
+    include 'hellfirepvp/astralsorcery/common/entity/InteractableEntity.java'
+    include 'hellfirepvp/astralsorcery/common/item/base/TypeEnchantableItem.java'
+    include 'hellfirepvp/astralsorcery/common/item/base/client/ItemDynamicColor.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/BlockDynamicColor.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/base/ClientData.java'
 }
 
 mixin {
