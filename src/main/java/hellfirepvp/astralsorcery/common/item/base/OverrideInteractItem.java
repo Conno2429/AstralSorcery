@@ -8,11 +8,11 @@
 
 package hellfirepvp.astralsorcery.common.item.base;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.Direction;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.fml.LogicalSide;
 
 /**
@@ -24,17 +24,17 @@ import net.minecraftforge.fml.LogicalSide;
  */
 public interface OverrideInteractItem {
 
-    boolean shouldInterceptBlockInteract(LogicalSide side, PlayerEntity player, Hand hand, BlockPos pos, Direction face);
+    boolean shouldInterceptBlockInteract(LogicalSide side, Player player, InteractionHand hand, BlockPos pos, Direction face);
 
-    default boolean shouldInterceptEntityInteract(LogicalSide side, PlayerEntity player, Hand hand, Entity interacted) {
+    default boolean shouldInterceptEntityInteract(LogicalSide side, Player player, InteractionHand hand, Entity interacted) {
         return false;
     }
 
     //Returning true cancels the event
-    boolean doBlockInteract(LogicalSide side, PlayerEntity player, Hand hand, BlockPos pos, Direction face);
+    boolean doBlockInteract(LogicalSide side, Player player, InteractionHand hand, BlockPos pos, Direction face);
 
     //Returning true cancels the event
-    default boolean doEntityInteract(LogicalSide side, PlayerEntity player, Hand hand, Entity interacted) {
+    default boolean doEntityInteract(LogicalSide side, Player player, InteractionHand hand, Entity interacted) {
         return false;
     }
 

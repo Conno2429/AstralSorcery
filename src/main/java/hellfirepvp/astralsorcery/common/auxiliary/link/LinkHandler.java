@@ -10,18 +10,16 @@ package hellfirepvp.astralsorcery.common.auxiliary.link;
 
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.Util;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.util.text.TranslationTextComponent;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -47,20 +45,20 @@ public class LinkHandler implements ITickHandler {
     }
 
     @Nullable
-    public static LinkSession getActiveSession(PlayerEntity player) {
-        return players.get(player.getUniqueID());
+    public static LinkSession getActiveSession(Player player) {
+        return players.get(player.getUUID());
     }
 
     @Nonnull
-    public static RightClickResult onInteractEntity(PlayerEntity clicked, LivingEntity entity) {
+    public static RightClickResult onInteractEntity(Player clicked, LivingEntity entity) {
         LinkSession session = LinkSession.entity(entity);
-        players.put(clicked.getUniqueID(), session);
+        players.put(clicked.getUUID(), session);
         return new RightClickResult(RightClickResultType.SELECT_START, session);
     }
 
     @Nonnull
-    public static RightClickResult onInteractBlock(PlayerEntity clicked, World world, BlockPos pos, boolean sneak) {
-        UUID playerUUID = clicked.getUniqueID();
+    public static RightClickResult onInteractBlock(Player clicked, Level world, BlockPos pos, boolean sneak) {
+        UUID playerUUID = clicked.getUUID();
         if (!players.containsKey(playerUUID)) {
             LinkableTileEntity tile = MiscUtils.getTileAt(world, pos, LinkableTileEntity.class, true);
             if (tile == null) {
@@ -89,27 +87,27 @@ public class LinkHandler implements ITickHandler {
         }
     }
 
-    public static void processInteraction(RightClickResult result, PlayerEntity playerIn, World world, BlockPos pos) {
+    public static void processInteraction(RightClickResult result, Player playerIn, Level world, BlockPos pos) {
         LinkSession session = result.getLinkingSession();
         LinkableTileEntity tile = session.getSelectedTile();
         String linkedToName;
         switch (result.getType()) {
             case SELECT_START:
                 if (session.getType() == LinkType.ENTITY) {
-                    playerIn.sendMessage(new TranslationTextComponent("astralsorcery.misc.link.start",
-                            result.getLinkingSession().getSelectedEntity().getDisplayName()).mergeStyle(TextFormatting.GREEN), Util.DUMMY_UUID);
+                    playerIn.sendSystemMessage(Component.translatable("astralsorcery.misc.link.start",
+                            result.getLinkingSession().getSelectedEntity().getDisplayName()).withStyle(ChatFormatting.GREEN));
                 } else {
                     String name = tile.getUnLocalizedDisplayName();
                     if (tile.onSelect(playerIn)) {
                         if (name != null) {
-                            playerIn.sendMessage(new TranslationTextComponent("astralsorcery.misc.link.start",
-                                    new TranslationTextComponent(name)).mergeStyle(TextFormatting.GREEN), Util.DUMMY_UUID);
+                            playerIn.sendSystemMessage(Component.translatable("astralsorcery.misc.link.start",
+                                    Component.translatable(name)).withStyle(ChatFormatting.GREEN));
                         }
                     }
                 }
                 break;
             case TRY_LINK:
-                TileEntity te = MiscUtils.getTileAt(world, pos, TileEntity.class, true);
+                BlockEntity te = MiscUtils.getTileAt(world, pos, BlockEntity.class, true);
                 linkedToName = "astralsorcery.misc.link.link.block";
                 if (te instanceof LinkableTileEntity) {
                     if (!((LinkableTileEntity) te).doesAcceptLinks()) {
@@ -132,10 +130,10 @@ public class LinkHandler implements ITickHandler {
                         tile.onBlockLinkCreate(playerIn, pos);
                         String linkedFrom = tile.getUnLocalizedDisplayName();
                         if (linkedFrom != null) {
-                            playerIn.sendMessage(new TranslationTextComponent("astralsorcery.misc.link.link",
-                                    new TranslationTextComponent(linkedFrom),
-                                    new TranslationTextComponent(linkedToName))
-                                    .mergeStyle(TextFormatting.GREEN), Util.DUMMY_UUID);
+                            playerIn.sendSystemMessage(Component.translatable("astralsorcery.misc.link.link",
+                                    Component.translatable(linkedFrom),
+                                    Component.translatable(linkedToName))
+                                    .withStyle(ChatFormatting.GREEN));
                         }
                     }
                 }
@@ -143,7 +141,7 @@ public class LinkHandler implements ITickHandler {
             case TRY_UNLINK:
                 if (tile.tryUnlink(playerIn, pos)) {
                     linkedToName = "astralsorcery.misc.link.link.block";
-                    te = MiscUtils.getTileAt(world, pos, TileEntity.class, true);
+                    te = MiscUtils.getTileAt(world, pos, BlockEntity.class, true);
                     if (te instanceof LinkableTileEntity) {
                         String unloc = ((LinkableTileEntity) te).getUnLocalizedDisplayName();
                         if (unloc != null) {
@@ -152,10 +150,10 @@ public class LinkHandler implements ITickHandler {
                     }
                     String linkedFrom = tile.getUnLocalizedDisplayName();
                     if (linkedFrom != null) {
-                        playerIn.sendMessage(new TranslationTextComponent("astralsorcery.misc.link.unlink",
-                                new TranslationTextComponent(linkedFrom),
-                                new TranslationTextComponent(linkedToName))
-                                .mergeStyle(TextFormatting.GREEN), Util.DUMMY_UUID);
+                        playerIn.sendSystemMessage(Component.translatable("astralsorcery.misc.link.unlink",
+                                Component.translatable(linkedFrom),
+                                Component.translatable(linkedToName))
+                                .withStyle(ChatFormatting.GREEN));
                     }
                 }
                 break;
@@ -167,7 +165,7 @@ public class LinkHandler implements ITickHandler {
     }
     @Override
     public void tick(TickEvent.Type type, Object... context) {
-        MinecraftServer server = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return;
         }
@@ -176,7 +174,7 @@ public class LinkHandler implements ITickHandler {
         while (iterator.hasNext()) {
             UUID uuid = iterator.next();
             LinkSession session = players.get(uuid);
-            PlayerEntity player = server.getPlayerList().getPlayerByUUID(uuid);
+            Player player = server.getPlayerList().getPlayer(uuid);
             if (player == null) {
                 iterator.remove();
                 continue;
@@ -187,20 +185,20 @@ public class LinkHandler implements ITickHandler {
             switch (session.getType()) {
                 case ENTITY:
                     LivingEntity entity = session.getSelectedEntity();
-                    if (!entity.isAlive() || !entity.getEntityWorld().getDimensionKey().equals(player.getEntityWorld().getDimensionKey())) {
+                    if (!entity.isAlive() || !entity.level().dimension().equals(player.level().dimension())) {
                         needsRemoval = true;
                     }
                     break;
                 case BLOCK:
-                    if (!session.getSelectedTile().getLinkWorld().getDimensionKey().equals(player.getEntityWorld().getDimensionKey())) {
+                    if (!session.getSelectedTile().getLinkWorld().dimension().equals(player.level().dimension())) {
                         needsRemoval = true;
                     }
                     break;
             }
             if (needsRemoval) {
                 iterator.remove();
-                player.sendMessage(new TranslationTextComponent("astralsorcery.misc.link.stop")
-                        .mergeStyle(TextFormatting.RED), Util.DUMMY_UUID);
+                player.sendSystemMessage(Component.translatable("astralsorcery.misc.link.stop")
+                        .withStyle(ChatFormatting.RED));
             }
         }
     }

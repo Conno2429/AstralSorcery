@@ -241,6 +241,12 @@ sourceSets.main.java {
     // Only the PropertyUsage (crystal usages) registry is active; others re-added per subsystem.
     include 'hellfirepvp/astralsorcery/common/lib/RegistriesAS.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryRegistries.java'
+
+    // Linking auxiliary subsystem (block/entity linking handler + supporting interfaces)
+    include 'hellfirepvp/astralsorcery/common/item/base/OverrideInteractItem.java'
+    include 'hellfirepvp/astralsorcery/common/auxiliary/link/IItemLinkingTool.java'
+    include 'hellfirepvp/astralsorcery/common/auxiliary/link/LinkableTileEntity.java'
+    include 'hellfirepvp/astralsorcery/common/auxiliary/link/LinkHandler.java'
 }
 
 mixin {
