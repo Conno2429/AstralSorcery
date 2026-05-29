@@ -8,11 +8,10 @@
 
 package hellfirepvp.astralsorcery.common.crystal.calc;
 
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.IFormattableTextComponent;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
-import net.minecraftforge.registries.ForgeRegistryEntry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import hellfirepvp.astralsorcery.common.lib.registry.ForgeRegistryEntry;
 
 import java.util.Objects;
 
@@ -29,8 +28,8 @@ public class PropertyUsage extends ForgeRegistryEntry<PropertyUsage> {
         setRegistryName(registryName);
     }
 
-    public IFormattableTextComponent getName() {
-        return new TranslationTextComponent(String.format("crystal.usage.%s.%s.name",
+    public MutableComponent getName() {
+        return Component.translatable(String.format("crystal.usage.%s.%s.name",
                 getRegistryName().getNamespace(), getRegistryName().getPath()));
     }
 

@@ -222,6 +222,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightConnections.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/freezing/WorldFreezingRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/meltable/WorldMeltableRecipe.java'
+
+    // Reduced-foundation push: field-on-object replacement for removed IForgeRegistryEntry/ForgeRegistryEntry
+    include 'hellfirepvp/astralsorcery/common/lib/registry/IForgeRegistryEntry.java'
+    include 'hellfirepvp/astralsorcery/common/lib/registry/ForgeRegistryEntry.java'
+    include 'hellfirepvp/astralsorcery/common/crystal/calc/PropertyUsage.java'
 }
 
 mixin {
