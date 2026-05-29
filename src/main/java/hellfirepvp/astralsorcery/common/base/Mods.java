@@ -9,10 +9,9 @@
 package hellfirepvp.astralsorcery.common.base;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.registries.IForgeRegistryEntry;
 import net.minecraftforge.versions.forge.ForgeVersion;
 
 import javax.annotation.Nonnull;
@@ -73,10 +72,12 @@ public enum Mods {
         return null;
     }
 
-    public boolean owns(IForgeRegistryEntry<?> entry) {
+    // PORT (1.20.1): IForgeRegistryEntry + getRegistryName() are gone; callers now
+    // pass the registry name directly (e.g. ForgeRegistries.X.getKey(entry)).
+    public boolean owns(@Nullable ResourceLocation registryName) {
         return this.isPresent() &&
-                entry.getRegistryName() != null &&
-                entry.getRegistryName().getNamespace().equals(this.modid);
+                registryName != null &&
+                registryName.getNamespace().equals(this.modid);
     }
 
     @Nonnull

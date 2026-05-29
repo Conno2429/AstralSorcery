@@ -128,6 +128,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/block/BlockPredicate.java'
     include 'hellfirepvp/astralsorcery/common/util/BlockDropCaptureAssist.java'
     include 'hellfirepvp/astralsorcery/common/util/tile/SimpleSingleFluidTank.java'
+
+    // --- Registration core foundation ---
+    include 'hellfirepvp/astralsorcery/common/base/Mods.java'
+    include 'hellfirepvp/astralsorcery/common/lib/GameRulesAS.java'
 }
 
 mixin {

@@ -8,7 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.lib;
 
-import net.minecraft.world.GameRules;
+import net.minecraft.world.level.GameRules;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -21,6 +21,6 @@ public class GameRulesAS {
 
     private GameRulesAS() {}
 
-    public static GameRules.RuleKey<GameRules.BooleanValue> IGNORE_SKYLIGHT_CHECK_RULE;
+    public static GameRules.Key<GameRules.BooleanValue> IGNORE_SKYLIGHT_CHECK_RULE;
 
 }
