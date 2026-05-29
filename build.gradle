@@ -265,6 +265,10 @@ sourceSets.main.java {
     // standalone util/data leaves
     include 'hellfirepvp/astralsorcery/common/storage/StorageKey.java'
     include 'hellfirepvp/astralsorcery/common/util/block/TreeDiscoverer.java'
+    include 'hellfirepvp/astralsorcery/common/crystal/calc/PropertySource.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/effect/ConstellationEffectProperties.java'
+    include 'hellfirepvp/astralsorcery/common/item/tool/CrystalToolTier.java'
+    include 'hellfirepvp/astralsorcery/common/event/EventFlags.java'
 }
 
 mixin {
