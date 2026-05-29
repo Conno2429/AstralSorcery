@@ -190,6 +190,15 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/registry/RegistryGameRules.java'
     include 'hellfirepvp/astralsorcery/common/item/block/ItemBlockCustom.java'
     include 'hellfirepvp/astralsorcery/common/block/properties/PropertiesGlass.java'
+
+    include 'hellfirepvp/astralsorcery/client/lib/KeyBindingsAS.java'
+    include 'hellfirepvp/astralsorcery/client/registry/RegistryEffectTypes.java'
+    include 'hellfirepvp/astralsorcery/common/util/NameUtil.java'
+    include 'hellfirepvp/astralsorcery/common/lib/LootAS.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/CustomItemBlock.java'
+    include 'hellfirepvp/astralsorcery/client/util/obj/Face.java'
+    include 'hellfirepvp/astralsorcery/client/util/obj/GroupObject.java'
+    include 'hellfirepvp/astralsorcery/common/block/tile/crystal/CollectorCrystalType.java'
 }
 
 mixin {
