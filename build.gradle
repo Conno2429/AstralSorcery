@@ -286,6 +286,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/CustomRecipeRegistry.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/EnchantmentScorchingHeat.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/EnchantmentNightVision.java'
+    include 'hellfirepvp/astralsorcery/common/enchantment/dynamic/DynamicEnchantmentType.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/PlayerPerkAllocation.java'
 }
 
 mixin {
