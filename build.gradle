@@ -77,6 +77,28 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 // ---------------------------------------------------------------------------
 sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/PortBootstrap.java'
+
+    // --- Phase 2 Layer 0: common/util leaf classes (MC/Forge/ObserverLib-only) ---
+    // Pure-Java leaves (no Minecraft API; ported as-is):
+    include 'hellfirepvp/astralsorcery/common/util/CalendarUtils.java'
+    include 'hellfirepvp/astralsorcery/common/util/Counter.java'
+    include 'hellfirepvp/astralsorcery/common/util/PartialEffectExecutor.java'
+    include 'hellfirepvp/astralsorcery/common/util/ServerLifecycleListener.java'
+    include 'hellfirepvp/astralsorcery/common/util/TriFunction.java'
+    include 'hellfirepvp/astralsorcery/common/util/data/BiDiPair.java'
+    include 'hellfirepvp/astralsorcery/common/util/object/CacheReference.java'
+    include 'hellfirepvp/astralsorcery/common/util/object/ObjectReference.java'
+    include 'hellfirepvp/astralsorcery/common/util/object/PredicateBuilder.java'
+    include 'hellfirepvp/astralsorcery/common/util/object/TransformReference.java'
+    include 'hellfirepvp/astralsorcery/common/util/order/OrderSortable.java'
+    include 'hellfirepvp/astralsorcery/common/util/reflection/ReflectionException.java'
+    include 'hellfirepvp/astralsorcery/common/util/tick/TokenMap.java'
+    // MC/Forge-dependent leaves (ported to 1.20.1 Mojmap):
+    include 'hellfirepvp/astralsorcery/common/util/data/Vector3.java'
+    include 'hellfirepvp/astralsorcery/common/util/data/JsonHelper.java'
+    include 'hellfirepvp/astralsorcery/common/util/reflection/ReflectionHelper.java'
+    include 'hellfirepvp/astralsorcery/common/util/order/DependencySorter.java'
+    include 'hellfirepvp/astralsorcery/common/util/tick/TickTokenMap.java'
 }
 
 mixin {
