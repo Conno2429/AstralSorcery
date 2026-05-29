@@ -247,6 +247,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/auxiliary/link/IItemLinkingTool.java'
     include 'hellfirepvp/astralsorcery/common/auxiliary/link/LinkableTileEntity.java'
     include 'hellfirepvp/astralsorcery/common/auxiliary/link/LinkHandler.java'
+
+    // Pure-Java client color-quantization (median-cut palette extraction)
+    include 'hellfirepvp/astralsorcery/client/util/color/ColorUtil.java'
+    include 'hellfirepvp/astralsorcery/client/util/color/MMCQ.java'
+    include 'hellfirepvp/astralsorcery/client/util/color/ColorThief.java'
 }
 
 mixin {
