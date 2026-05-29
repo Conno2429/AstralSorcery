@@ -9,42 +9,23 @@
 package hellfirepvp.astralsorcery.common.util.entity;
 
 import com.google.common.base.Predicate;
-import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.block.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.*;
-import net.minecraft.entity.item.ItemEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootContext;
-import net.minecraft.loot.LootParameterSets;
-import net.minecraft.loot.LootParameters;
-import net.minecraft.loot.LootTable;
-import net.minecraft.potion.EffectInstance;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameRules;
-import net.minecraft.world.IWorld;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.MobSpawnInfo;
-import net.minecraft.world.gen.feature.structure.StructureManager;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraft.world.spawner.WorldEntitySpawner;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
@@ -63,37 +44,37 @@ public class EntityUtils {
     private static final Random rand = new Random();
 
     @Nullable
-    public static PlayerEntity getPlayer(UUID playerUUID, LogicalSide side) {
+    public static Player getPlayer(UUID playerUUID, LogicalSide side) {
         return side.isClient() ? getPlayerClient(playerUUID) : getPlayerServer(playerUUID);
     }
 
     @Nullable
-    public static PlayerEntity getPlayerServer(UUID playerUUID) {
-        MinecraftServer server = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
+    public static Player getPlayerServer(UUID playerUUID) {
+        var server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return null;
         }
-        return server.getPlayerList().getPlayerByUUID(playerUUID);
+        return server.getPlayerList().getPlayer(playerUUID);
     }
 
     @Nullable
     @OnlyIn(Dist.CLIENT)
-    public static PlayerEntity getPlayerClient(UUID playerUUID) {
-        ClientWorld clWorld = Minecraft.getInstance().world;
+    public static Player getPlayerClient(UUID playerUUID) {
+        ClientLevel clWorld = Minecraft.getInstance().level;
         if (clWorld == null) {
             return null;
         }
-        return clWorld.getPlayerByUuid(playerUUID);
+        return clWorld.getPlayerByUUID(playerUUID);
     }
 
-    public static void applyPotionEffectAtHalf(LivingEntity entity, EffectInstance effect) {
-        EffectInstance activeEffect = entity.getActivePotionEffect(effect.getPotion());
+    public static void applyPotionEffectAtHalf(LivingEntity entity, MobEffectInstance effect) {
+        MobEffectInstance activeEffect = entity.getEffect(effect.getEffect());
         if (activeEffect != null) {
-            if (activeEffect.duration <= effect.duration / 2) {
-                entity.addPotionEffect(effect);
+            if (activeEffect.getDuration() <= effect.getDuration() / 2) {
+                entity.addEffect(effect);
             }
         } else {
-            entity.addPotionEffect(effect);
+            entity.addEffect(effect);
         }
     }
 
@@ -113,136 +94,26 @@ public class EntityUtils {
         }
     }
 
+    // PORT (deferred deep-rewrite): performWorldSpawningAt + canEntitySpawnHere depend on the
+    // most-changed 1.20.1 spawning subsystem (MobSpawnSettings.SpawnerData, MobCategory,
+    // SpawnPlacements, NaturalSpawner, ChunkGenerator.getMobsAt, finalizeSpawn, checkSpawnRules/
+    // checkSpawnObstruction, ServerLevel.structureManager()/tryAddFreshEntityWithPassengers) and
+    // need a source-verified pass. generateLoot depends on the loot rewrite (LootParams.Builder,
+    // LootContextParams, table.getRandomItems) + the data-driven DamageSource (getEntity/
+    // getDirectEntity). Re-enable each when its subsystem lands. See port-target memory.
+    /*
     @Nullable
-    public static LivingEntity performWorldSpawningAt(ServerWorld world, BlockPos pos, EntityClassification category, SpawnReason reason, boolean ignoreWeighting, int ignoreSpawnCheckFlags) {
-        Biome b = world.getBiome(pos);
-        StructureManager mgr = world.func_241112_a_();
-        List<MobSpawnInfo.Spawners> spawnList = world.getChunkProvider().getChunkGenerator().func_230353_a_(b, mgr, EntityClassification.MONSTER, pos);
-        spawnList = ForgeEventFactory.getPotentialSpawns(world, category, pos, spawnList);
-        spawnList.removeIf(s -> !s.type.isSummonable());
-        MobSpawnInfo.Spawners entry;
-        if (ignoreWeighting) {
-            entry = MiscUtils.getRandomEntry(spawnList, rand);
-        } else {
-            entry = MiscUtils.getWeightedRandomEntry(spawnList, rand, ee -> ee.itemWeight);
-        }
+    public static LivingEntity performWorldSpawningAt(ServerWorld world, BlockPos pos, EntityClassification category, SpawnReason reason, boolean ignoreWeighting, int ignoreSpawnCheckFlags) { ... }
 
-        if (entry != null) {
-            float x = pos.getX() + 0.5F;
-            float y = pos.getY();
-            float z = pos.getZ() + 0.5F;
-
-            BlockState state = world.getBlockState(pos);
-            if (!state.isNormalCube(world, pos) && canEntitySpawnHere(world, pos, entry.type, reason, ignoreSpawnCheckFlags, null)) {
-                MobEntity entity;
-                try {
-                    entity = (MobEntity) entry.type.create(world);
-                } catch (Exception exception) {
-                    return null;
-                }
-                if (entity == null) {
-                    return null;
-                }
-
-                entity.setLocationAndAngles(x, y, z, rand.nextFloat() * 360F, 0F);
-                int result = ForgeHooks.canEntitySpawn(entity, world, x, y, z, null, reason); //We already did the default test before.
-                if (result == -1) {
-                    return null;
-                }
-
-                if (!ForgeEventFactory.doSpecialSpawn(entity, world, x, y, z, null, reason)) {
-                    entity.onInitialSpawn(world, world.getDifficultyForLocation(pos), reason, null, null);
-                }
-
-                world.func_242417_l(entity);
-                return entity;
-            }
-        }
-        return null;
-    }
-
-    public static boolean canEntitySpawnHere(ServerWorld world, BlockPos at, EntityType<? extends Entity> type, SpawnReason spawnReason, int ignoreCheckFlags, @Nullable Consumer<Entity> preCheckEntity) {
-        if (type.getClassification() == EntityClassification.MISC || !type.isSummonable() || !world.getWorldBorder().contains(at)) {
-            return false;
-        }
-        if (!SpawnConditionFlags.isSet(ignoreCheckFlags, SpawnConditionFlags.IGNORE_PLACEMENT_RULES)) {
-            EntitySpawnPlacementRegistry.PlacementType placementType = EntitySpawnPlacementRegistry.getPlacementType(type);
-            if (!WorldEntitySpawner.canSpawnAtBody(placementType, world, at, type)) {
-                return false;
-            }
-            if (!EntitySpawnPlacementRegistry.canSpawnEntity(type, world, spawnReason, at, rand)) {
-                return false;
-            }
-        }
-        if (!SpawnConditionFlags.isSet(ignoreCheckFlags, SpawnConditionFlags.IGNORE_BLOCK_COLLISION)) {
-            if (!world.hasNoCollisions(type.getBoundingBoxWithSizeApplied(at.getX() + 0.5, at.getY(), at.getZ() + 0.5))) {
-                return false;
-            }
-        }
-
-        Entity entity = type.create(world);
-        if (entity == null) {
-            return false;
-        }
-        entity.setLocationAndAngles(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, world.rand.nextFloat() * 360.0F, 0.0F);
-        if (preCheckEntity != null) {
-            preCheckEntity.accept(entity);
-        }
-
-        if (entity instanceof LivingEntity) {
-            if (entity instanceof MobEntity) {
-                MobEntity mobEntity = (MobEntity) entity;
-                Event.Result canSpawn = ForgeEventFactory.canEntitySpawn(mobEntity, world, entity.getPosX(), entity.getPosY(), entity.getPosZ(), null, spawnReason);
-                if (canSpawn == Event.Result.DENY) {
-                    return false;
-                } else if (canSpawn == Event.Result.DEFAULT) {
-                    if (!SpawnConditionFlags.isSet(ignoreCheckFlags, SpawnConditionFlags.IGNORE_ENTITY_SPAWN_CONDITIONS)) {
-                        if (!mobEntity.canSpawn(world, spawnReason)) {
-                            return false;
-                        }
-                    }
-                    if (!SpawnConditionFlags.isSet(ignoreCheckFlags, SpawnConditionFlags.IGNORE_ENTITY_COLLISION)) {
-                        if (!mobEntity.isNotColliding(world)) {
-                            return false;
-                        }
-                    }
-                }
-            }
-        }
-        return true;
-    }
+    public static boolean canEntitySpawnHere(ServerWorld world, BlockPos at, EntityType<? extends Entity> type, SpawnReason spawnReason, int ignoreCheckFlags, @Nullable Consumer<Entity> preCheckEntity) { ... }
 
     @Nonnull
-    public static List<ItemStack> generateLoot(LivingEntity entity, Random rand, DamageSource srcDeath, @Nullable LivingEntity lastAttacker) {
-        MinecraftServer srv = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
-        ServerWorld sw = (ServerWorld) entity.getEntityWorld();
-
-        if (!sw.getGameRules().getBoolean(GameRules.DO_MOB_LOOT)) {
-            return Collections.emptyList();
-        }
-
-        ResourceLocation lootTableKey = entity.getLootTableResourceLocation();
-        LootTable table = srv.getLootTableManager().getLootTableFromLocation(lootTableKey);
-        LootContext.Builder builder = new LootContext.Builder(sw)
-                .withRandom(rand)
-                .withParameter(LootParameters.THIS_ENTITY, entity)
-                .withParameter(LootParameters.field_237457_g_, entity.getPositionVec())
-                .withParameter(LootParameters.DAMAGE_SOURCE, srcDeath)
-                .withNullableParameter(LootParameters.KILLER_ENTITY, srcDeath.getTrueSource())
-                .withNullableParameter(LootParameters.DIRECT_KILLER_ENTITY, srcDeath.getImmediateSource());
-        if (lastAttacker != null) {
-            if (lastAttacker instanceof PlayerEntity) {
-                builder.withParameter(LootParameters.LAST_DAMAGE_PLAYER, (PlayerEntity) lastAttacker)
-                        .withLuck(((PlayerEntity) lastAttacker).getLuck());
-            }
-        }
-
-        return table.generate(builder.build(LootParameterSets.ENTITY));
-    }
+    public static List<ItemStack> generateLoot(LivingEntity entity, Random rand, DamageSource srcDeath, @Nullable LivingEntity lastAttacker) { ... }
+    */
 
     @Nullable
-    public static <T extends Entity> T getClosestEntity(IWorld world, Class<T> type, AxisAlignedBB box, Vector3 closestTo) {
-        List<T> entities = world.getEntitiesWithinAABB(type, box, Entity::isAlive);
+    public static <T extends Entity> T getClosestEntity(LevelAccessor world, Class<T> type, AABB box, Vector3 closestTo) {
+        List<T> entities = world.getEntitiesOfClass(type, box, Entity::isAlive);
         return selectClosest(entities, closestTo::distanceSquared);
     }
 

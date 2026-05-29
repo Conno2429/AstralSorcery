@@ -258,6 +258,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/research/ProgressionTier.java'
     include 'hellfirepvp/astralsorcery/common/data/research/PerkRemovalResult.java'
     include 'hellfirepvp/astralsorcery/common/item/quality/GemQuality.java'
+
+    // util/entity hub (reduced): spawning + loot methods deferred to their subsystems
+    include 'hellfirepvp/astralsorcery/common/util/entity/EntityUtils.java'
 }
 
 mixin {
