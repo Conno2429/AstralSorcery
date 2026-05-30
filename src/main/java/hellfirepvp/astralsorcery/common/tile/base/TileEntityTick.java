@@ -10,9 +10,7 @@ package hellfirepvp.astralsorcery.common.tile.base;
 
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-//PORT: LogCategory pulls the unported config subsystem (ConfigEntry -> CommonConfig);
-//the single diagnostic STRUCTURE_MATCH log call below is commented out until it lands.
-//import hellfirepvp.astralsorcery.common.util.log.LogCategory;
+import hellfirepvp.astralsorcery.common.util.log.LogCategory;
 import hellfirepvp.observerlib.api.ChangeSubscriber;
 import hellfirepvp.observerlib.api.ObserverHelper;
 import hellfirepvp.observerlib.common.change.ChangeObserverStructure;
@@ -110,10 +108,9 @@ public abstract class TileEntityTick extends TileEntitySynchronized implements T
         boolean prevFound = this.hasMultiblock;
         boolean found = this.structureMatch.isValid(getLevel());
         if (prevFound != found) {
-            //PORT: re-enable when LogCategory/config subsystem lands
-            //LogCategory.STRUCTURE_MATCH.info(() ->
-            //        "Structure match updated: " + this.getClass().getName() + " at " + this.getBlockPos() +
-            //                " (" + this.hasMultiblock + " -> " + found + ")");
+            LogCategory.STRUCTURE_MATCH.info(() ->
+                    "Structure match updated: " + this.getClass().getName() + " at " + this.getBlockPos() +
+                            " (" + this.hasMultiblock + " -> " + found + ")");
             this.notifyMultiblockStateUpdate(prevFound, found);
             this.hasMultiblock = found;
             this.markForUpdate();
