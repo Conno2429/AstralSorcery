@@ -303,6 +303,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/base/patreon/PatreonData.java'
     include 'hellfirepvp/astralsorcery/common/tile/altar/DeferredStarlightStorage.java'
     include 'hellfirepvp/astralsorcery/common/block/base/LargeBlock.java'
+    include 'hellfirepvp/astralsorcery/common/container/factory/CustomContainerProvider.java'
 }
 
 mixin {
