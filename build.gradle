@@ -310,6 +310,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crafting/helper/RecipeCraftingContext.java'
     include 'hellfirepvp/astralsorcery/common/crafting/helper/BaseHandlerRecipe.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/dynamic/DynamicEnchantment.java'
+    include 'hellfirepvp/astralsorcery/common/util/block/TestBlockUseContext.java'
 }
 
 mixin {
