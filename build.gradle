@@ -462,6 +462,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crafting/helper/WrappedIngredient.java'
     include 'hellfirepvp/astralsorcery/common/crafting/helper/CraftingFocusStack.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingVectorUtils.java'
+    include 'hellfirepvp/astralsorcery/client/util/RenderingConstellationUtils.java'
     include 'hellfirepvp/astralsorcery/client/lib/TexturesAS.java'
     include 'hellfirepvp/astralsorcery/client/lib/SpritesAS.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationBackgroundInfo.java'
