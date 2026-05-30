@@ -9,7 +9,7 @@
 package hellfirepvp.astralsorcery.client.util;
 
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.client.event.GuiOpenEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 
@@ -29,15 +29,15 @@ public class MouseUtil {
     }
 
     public static void ungrab() {
-        Minecraft.getInstance().mouseHelper.ungrabMouse();
+        Minecraft.getInstance().mouseHandler.releaseMouse();
     }
 
     public static void grab() {
         preventGuiChange = true;
-        Minecraft.getInstance().mouseHelper.grabMouse();
+        Minecraft.getInstance().mouseHandler.grabMouse();
     }
 
-    private static void onGuiOpen(GuiOpenEvent event) {
+    private static void onGuiOpen(ScreenEvent.Opening event) {
         if (preventGuiChange) {
             preventGuiChange = false;
             event.setCanceled(true);

@@ -313,6 +313,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/block/TestBlockUseContext.java'
     include 'hellfirepvp/astralsorcery/client/util/ScreenTextEntry.java'
     include 'hellfirepvp/astralsorcery/client/render/IDrawRenderTypeBuffer.java'
+    include 'hellfirepvp/astralsorcery/client/util/image/ImageTemplate.java'
+    include 'hellfirepvp/astralsorcery/client/util/MouseUtil.java'
 }
 
 mixin {
