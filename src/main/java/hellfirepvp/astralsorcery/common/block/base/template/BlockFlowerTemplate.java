@@ -9,9 +9,9 @@
 package hellfirepvp.astralsorcery.common.block.base.template;
 
 import hellfirepvp.astralsorcery.common.block.base.CustomItemBlock;
-import net.minecraft.block.FlowerBlock;
-import net.minecraft.potion.Effect;
-import net.minecraft.potion.Effects;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.FlowerBlock;
 
 import javax.annotation.Nonnull;
 
@@ -25,13 +25,13 @@ import javax.annotation.Nonnull;
 public abstract class BlockFlowerTemplate extends FlowerBlock implements CustomItemBlock {
 
     public BlockFlowerTemplate(Properties properties) {
-        super(Effects.INSTANT_HEALTH, 0, properties);
+        super(MobEffects.HEAL, 0, properties);
     }
 
     @Override
     @Nonnull
-    public abstract Effect getStewEffect();
+    public abstract MobEffect getSuspiciousEffect();
 
     @Override
-    public abstract int getStewEffectDuration();
+    public abstract int getEffectDuration();
 }

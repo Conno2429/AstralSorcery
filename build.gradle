@@ -288,6 +288,12 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/enchantment/EnchantmentNightVision.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/dynamic/DynamicEnchantmentType.java'
     include 'hellfirepvp/astralsorcery/common/data/research/PlayerPerkAllocation.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/star/StarConnection.java'
+
+    // block-base templates (stairs/slab/flower); harvest-tool overrides dropped (tag-driven now)
+    include 'hellfirepvp/astralsorcery/common/block/base/template/BlockStairsTemplate.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/template/BlockSlabTemplate.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/template/BlockFlowerTemplate.java'
 }
 
 mixin {

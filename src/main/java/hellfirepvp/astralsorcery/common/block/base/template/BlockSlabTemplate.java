@@ -9,11 +9,8 @@
 package hellfirepvp.astralsorcery.common.block.base.template;
 
 import hellfirepvp.astralsorcery.common.block.base.CustomItemBlock;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.SlabBlock;
-import net.minecraftforge.common.ToolType;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -31,14 +28,6 @@ public class BlockSlabTemplate extends SlabBlock implements CustomItemBlock {
         this.baseState = baseState;
     }
 
-    @Nullable
-    @Override
-    public ToolType getHarvestTool(BlockState tool) {
-        return this.baseState.getHarvestTool();
-    }
-
-    @Override
-    public int getHarvestLevel(BlockState state) {
-        return this.baseState.getHarvestLevel();
-    }
+    // PORT: getHarvestTool/getHarvestLevel removed in 1.20.1 (harvest is now tag-driven
+    // via mineable/needs_*_tool block tags on the base state) — overrides dropped.
 }
