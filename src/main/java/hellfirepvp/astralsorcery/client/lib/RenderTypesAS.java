@@ -8,11 +8,11 @@
 
 package hellfirepvp.astralsorcery.client.lib;
 
-import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.vertex.VertexFormat;
 
-import static net.minecraft.client.renderer.vertex.DefaultVertexFormats.*;
+import static com.mojang.blaze3d.vertex.DefaultVertexFormat.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -23,7 +23,12 @@ import static net.minecraft.client.renderer.vertex.DefaultVertexFormats.*;
  */
 public class RenderTypesAS {
 
-    public static VertexFormat POSITION_COLOR_TEX_NORMAL = new VertexFormat(ImmutableList.of(POSITION_3F, COLOR_4UB, TEX_2F, NORMAL_3B));
+    public static VertexFormat POSITION_COLOR_TEX_NORMAL = new VertexFormat(ImmutableMap.<String, com.mojang.blaze3d.vertex.VertexFormatElement>builder()
+            .put("Position", ELEMENT_POSITION)
+            .put("Color", ELEMENT_COLOR)
+            .put("UV0", ELEMENT_UV0)
+            .put("Normal", ELEMENT_NORMAL)
+            .build());
 
     //Effects/FX/VFX
     public static RenderType EFFECT_FX_GENERIC_PARTICLE;

@@ -315,6 +315,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/render/IDrawRenderTypeBuffer.java'
     include 'hellfirepvp/astralsorcery/client/util/image/ImageTemplate.java'
     include 'hellfirepvp/astralsorcery/client/util/MouseUtil.java'
+    include 'hellfirepvp/astralsorcery/client/util/RenderStateUtil.java'
+    include 'hellfirepvp/astralsorcery/client/util/draw/RenderInfo.java'
+    include 'hellfirepvp/astralsorcery/client/lib/RenderTypesAS.java'
 }
 
 mixin {
