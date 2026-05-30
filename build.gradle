@@ -177,6 +177,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/container/slot/SlotUnclickable.java'
 
     include 'hellfirepvp/astralsorcery/client/util/Blending.java'
+    include 'hellfirepvp/astralsorcery/client/resource/BlockAtlasTexture.java'
+    include 'hellfirepvp/astralsorcery/client/render/RenderStateBuilder.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/PositionedLoopSound.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/FadeSound.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/FadeLoopSound.java'
