@@ -8,14 +8,13 @@
 
 package hellfirepvp.astralsorcery.client.render.entity;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
-import net.minecraft.client.renderer.IRenderTypeBuffer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererManager;
-import net.minecraft.client.renderer.texture.AtlasTexture;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.client.registry.IRenderFactory;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -26,23 +25,23 @@ import net.minecraftforge.fml.client.registry.IRenderFactory;
  */
 public class RenderEntityEmpty extends EntityRenderer<Entity> {
 
-    public RenderEntityEmpty(EntityRendererManager mgr) {
-        super(mgr);
+    public RenderEntityEmpty(EntityRendererProvider.Context ctx) {
+        super(ctx);
     }
 
     @Override
-    public void render(Entity entity, float entityYaw, float partialTicks, MatrixStack matrixStack, IRenderTypeBuffer buffer, int packedLight) {}
+    public void render(Entity entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {}
 
     @Override
-    public ResourceLocation getEntityTexture(Entity entity) {
-        return AtlasTexture.LOCATION_BLOCKS_TEXTURE;
+    public ResourceLocation getTextureLocation(Entity entity) {
+        return TextureAtlas.LOCATION_BLOCKS;
     }
 
-    public static class Factory implements IRenderFactory<Entity> {
+    public static class Factory implements EntityRendererProvider<Entity> {
 
         @Override
-        public EntityRenderer<? super Entity> createRenderFor(EntityRendererManager manager) {
-            return new RenderEntityEmpty(manager);
+        public EntityRenderer<Entity> create(EntityRendererProvider.Context ctx) {
+            return new RenderEntityEmpty(ctx);
         }
     }
 
