@@ -364,6 +364,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/model/builtin/ModelTelescope.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/ModelRefractionTable.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/ModelObservatory.java'
+    include 'hellfirepvp/astralsorcery/client/model/armor/CustomArmorModel.java'
     include 'hellfirepvp/astralsorcery/client/resource/AbstractRenderableTexture.java'
     include 'hellfirepvp/astralsorcery/client/util/word/RandomWordGenerator.java'
     include 'hellfirepvp/astralsorcery/client/util/word/WordGeneratorEnglish.java'
