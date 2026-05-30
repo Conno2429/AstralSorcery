@@ -357,6 +357,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/entity/item/EntityCustomItemReplacement.java'
     include 'hellfirepvp/astralsorcery/common/base/TreeType.java'
     include 'hellfirepvp/astralsorcery/common/structure/types/StructureType.java'
+    include 'hellfirepvp/astralsorcery/common/data/world/RockCrystalBuffer.java'
 }
 
 mixin {
