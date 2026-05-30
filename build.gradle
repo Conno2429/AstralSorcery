@@ -312,6 +312,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/enchantment/dynamic/DynamicEnchantment.java'
     include 'hellfirepvp/astralsorcery/common/util/block/TestBlockUseContext.java'
     include 'hellfirepvp/astralsorcery/client/util/ScreenTextEntry.java'
+    include 'hellfirepvp/astralsorcery/client/render/IDrawRenderTypeBuffer.java'
 }
 
 mixin {

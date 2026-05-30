@@ -8,10 +8,10 @@
 
 package hellfirepvp.astralsorcery.client.render;
 
-import com.mojang.blaze3d.vertex.IVertexBuilder;
-import net.minecraft.client.renderer.IRenderTypeBuffer;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.Tessellator;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -20,30 +20,30 @@ import net.minecraft.client.renderer.Tessellator;
  * Created by HellFirePvP
  * Date: 06.06.2020 / 09:38
  */
-public interface IDrawRenderTypeBuffer extends IRenderTypeBuffer {
+public interface IDrawRenderTypeBuffer extends MultiBufferSource {
 
     public void draw();
 
     public void draw(RenderType type);
 
     public static IDrawRenderTypeBuffer defaultBuffer() {
-        return of(IRenderTypeBuffer.getImpl(Tessellator.getInstance().getBuffer()));
+        return of(MultiBufferSource.immediate(Tesselator.getInstance().getBuilder()));
     }
 
-    public static IDrawRenderTypeBuffer of(IRenderTypeBuffer.Impl drawBuffer) {
+    public static IDrawRenderTypeBuffer of(MultiBufferSource.BufferSource drawBuffer) {
         return new IDrawRenderTypeBuffer() {
             @Override
             public void draw() {
-                drawBuffer.finish();
+                drawBuffer.endBatch();
             }
 
             @Override
             public void draw(RenderType type) {
-                drawBuffer.finish(type);
+                drawBuffer.endBatch(type);
             }
 
             @Override
-            public IVertexBuilder getBuffer(RenderType renderType) {
+            public VertexConsumer getBuffer(RenderType renderType) {
                 return drawBuffer.getBuffer(renderType);
             }
         };
