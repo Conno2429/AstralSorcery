@@ -442,6 +442,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/camera/path/CameraPathBuilder.java'
     include 'hellfirepvp/astralsorcery/client/render/entity/RenderEntityEmpty.java'
     include 'hellfirepvp/astralsorcery/client/render/tile/CustomTileEntityRenderer.java'
+    include 'hellfirepvp/astralsorcery/client/render/tile/RenderTileFakedState.java'
     include 'hellfirepvp/astralsorcery/client/render/tile/RenderTelescope.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/CustomModel.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/ModelAttunementAltar.java'
