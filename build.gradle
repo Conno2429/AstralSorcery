@@ -299,6 +299,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/constellation/ConstellationRegistry.java'
 
     // constellation-consumer leaves reopened by the IConstellation keystone
+    include 'hellfirepvp/astralsorcery/common/constellation/BaseConstellation.java'
     include 'hellfirepvp/astralsorcery/common/constellation/DrawnConstellation.java'
     include 'hellfirepvp/astralsorcery/common/constellation/ConstellationItem.java'
     include 'hellfirepvp/astralsorcery/common/constellation/ConstellationBaseItem.java'
