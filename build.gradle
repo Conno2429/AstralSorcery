@@ -350,6 +350,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/lib/TexturesAS.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationBackgroundInfo.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/amulet/AmuletEnchantment.java'
+    include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/SimpleShapelessRecipeBuilder.java'
+    include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/SimpleShapedRecipeBuilder.java'
+    include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/StoneCuttingRecipeBuilder.java'
+    include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/ResultCookingRecipeBuilder.java'
 }
 
 mixin {
