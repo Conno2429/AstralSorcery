@@ -214,6 +214,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/effect/vfx/FXLightning.java'
     include 'hellfirepvp/astralsorcery/client/effect/vfx/FXCube.java'
     include 'hellfirepvp/astralsorcery/client/effect/vfx/FXSpritePlane.java'
+    include 'hellfirepvp/astralsorcery/client/effect/vfx/FXBlock.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/PositionedLoopSound.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/FadeSound.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/FadeLoopSound.java'
