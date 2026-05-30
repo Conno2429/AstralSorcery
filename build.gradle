@@ -439,6 +439,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/render/tile/RenderTelescope.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/CustomModel.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/ModelAttunementAltar.java'
+    include 'hellfirepvp/astralsorcery/client/model/builtin/ModelLens.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/ModelLensColored.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/ModelTelescope.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/ModelRefractionTable.java'
