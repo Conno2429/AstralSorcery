@@ -194,6 +194,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/effect/function/VFXRenderOffsetFunction.java'
     include 'hellfirepvp/astralsorcery/client/effect/EntityVisualFX.java'
     include 'hellfirepvp/astralsorcery/client/effect/EntityDynamicFX.java'
+    include 'hellfirepvp/astralsorcery/client/effect/EffectType.java'
+    include 'hellfirepvp/astralsorcery/client/effect/EffectProperties.java'
     include 'hellfirepvp/astralsorcery/client/effect/context/base/BatchRenderContext.java'
     include 'hellfirepvp/astralsorcery/client/effect/function/impl/RenderOffsetFornax.java'
     include 'hellfirepvp/astralsorcery/client/effect/vfx/FXFacingParticle.java'
