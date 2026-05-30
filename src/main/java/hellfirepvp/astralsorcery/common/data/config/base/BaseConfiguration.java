@@ -13,6 +13,7 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -70,7 +71,7 @@ public class BaseConfiguration {
         REGISTERED_CONFIGS.put(this.configType, this);
     }
 
-    public static void refreshConfiguration(ModConfig.Loading cfgLoadEvent) {
+    public static void refreshConfiguration(ModConfigEvent.Loading cfgLoadEvent) {
         ModConfig config = cfgLoadEvent.getConfig();
         if (config.getModId().equals(AstralSorcery.MODID)) {
             BaseConfiguration cfg = REGISTERED_CONFIGS.get(config.getType());
