@@ -8,7 +8,6 @@
 
 package hellfirepvp.astralsorcery.client.effect.handler;
 
-import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.client.effect.EffectProperties;
 import hellfirepvp.astralsorcery.client.effect.EntityVisualFX;
 import hellfirepvp.astralsorcery.client.effect.context.base.BatchRenderContext;
@@ -39,13 +38,16 @@ public final class EffectRegistrar {
     }
 
     private static void register(FXSource<?, ?> src) {
-        if (Minecraft.getInstance().isGamePaused() ||
+        if (Minecraft.getInstance().isPaused() ||
                 Minecraft.getInstance().player == null) {
             return;
         }
 
         if (!Thread.currentThread().getName().contains("Render thread")) {
-            AstralSorcery.getProxy().scheduleClientside(() -> register(src));
+            // PORT (1.20.1): AstralSorcery.getProxy().scheduleClientside(r) is deferred
+            // (CommonProxy unported); Minecraft is a BlockableEventLoop that runs queued
+            // tasks on the render thread next opportunity — equivalent to scheduleClientside(r, 0).
+            Minecraft.getInstance().execute(() -> register(src));
             return;
         }
 
@@ -55,14 +57,14 @@ public final class EffectRegistrar {
     private static <T extends EntityVisualFX> void register(T effect, EffectProperties<T> properties) {
         if (AssetLibrary.isReloading() ||
                 effect == null ||
-                Minecraft.getInstance().isGamePaused() ||
+                Minecraft.getInstance().isPaused() ||
                 Minecraft.getInstance().player == null ||
                 !RenderingUtils.canEffectExist(effect)) {
             return;
         }
 
         if (!Thread.currentThread().getName().contains("Render thread")) {
-            AstralSorcery.getProxy().scheduleClientside(() -> register(effect, properties));
+            Minecraft.getInstance().execute(() -> register(effect, properties));
             return;
         }
 

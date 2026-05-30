@@ -48,7 +48,8 @@ public class EffectTemplatesAS {
     public static BatchRenderContext<FXLightbeam> LIGHTBEAM;
     public static BatchRenderContext<FXLightbeam> LIGHTBEAM_TRANSFER;
 
-    public static BatchRenderContext<FXCrystal> CRYSTAL;
+    // 1.20.1 port note: CRYSTAL reduced — FXCrystal is still blocked (ObjModelRender/TextureQuery). Re-add when it lands.
+    //public static BatchRenderContext<FXCrystal> CRYSTAL;
     public static BatchRenderContext<FXCube> CUBE_OPAQUE_ATLAS;
     public static BatchRenderContext<FXCube> CUBE_TRANSLUCENT_ATLAS;
     public static BatchRenderContext<FXCube> CUBE_TRANSLUCENT_ATLAS_IGNORE_DEPTH;
@@ -57,6 +58,7 @@ public class EffectTemplatesAS {
     public static BatchRenderContext<FXBlock> BLOCK_TRANSLUCENT;
     public static BatchRenderContext<FXBlock> BLOCK_TRANSLUCENT_IGNORE_DEPTH;
 
-    public static BatchRenderContext<FXColorEffectSphere> COLOR_SPHERE;
+    // 1.20.1 port note: COLOR_SPHERE reduced — FXColorEffectSphere is still blocked (SphereBuilder). Re-add when it lands.
+    //public static BatchRenderContext<FXColorEffectSphere> COLOR_SPHERE;
 
 }
