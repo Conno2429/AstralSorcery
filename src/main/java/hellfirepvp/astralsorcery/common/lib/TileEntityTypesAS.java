@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.common.tile.TileTelescope;
+import hellfirepvp.astralsorcery.common.tile.TileTranslucentBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 /**
@@ -42,7 +43,7 @@ public class TileEntityTypesAS {
     //public static BlockEntityType<TileRitualLink> RITUAL_LINK;
     //public static BlockEntityType<TileRitualPedestal> RITUAL_PEDESTAL;
     public static BlockEntityType<TileTelescope> TELESCOPE;
-    //public static BlockEntityType<TileTranslucentBlock> TRANSLUCENT_BLOCK;
+    public static BlockEntityType<TileTranslucentBlock> TRANSLUCENT_BLOCK;
     //public static BlockEntityType<TileTreeBeacon> TREE_BEACON;
     //public static BlockEntityType<TileTreeBeaconComponent> TREE_BEACON_COMPONENT;
     //public static BlockEntityType<TileVanishing> VANISHING;
