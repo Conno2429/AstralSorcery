@@ -343,6 +343,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crafting/helper/DefaultWrapperContext.java'
     include 'hellfirepvp/astralsorcery/common/util/block/WorldBlockPos.java'
     include 'hellfirepvp/astralsorcery/common/util/IngredientHelper.java'
+    include 'hellfirepvp/astralsorcery/common/loot/LinearLuckBonus.java'
 }
 
 mixin {
