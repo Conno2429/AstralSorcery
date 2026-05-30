@@ -8,26 +8,14 @@
 
 package hellfirepvp.astralsorcery.client.effect.context.base;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.IVertexBuilder;
-import hellfirepvp.astralsorcery.client.effect.EntityDynamicFX;
 import hellfirepvp.astralsorcery.client.effect.EntityVisualFX;
-import hellfirepvp.astralsorcery.client.effect.handler.EffectHandler;
-import hellfirepvp.astralsorcery.client.render.IDrawRenderTypeBuffer;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
 import hellfirepvp.astralsorcery.client.resource.BlockAtlasTexture;
 import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
-import hellfirepvp.astralsorcery.client.util.draw.RenderInfo;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.order.OrderSortable;
-import hellfirepvp.observerlib.client.util.RenderTypeDecorator;
-import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.util.math.vector.Vector3d;
-import org.lwjgl.opengl.GL11;
 
-import java.util.List;
 import java.util.function.BiFunction;
 
 /**
@@ -36,6 +24,17 @@ import java.util.function.BiFunction;
  * Class: BatchRenderContext
  * Created by HellFirePvP
  * Date: 07.07.2019 / 10:58
+ *
+ * 1.20.1 port note: REDUCED. The particle-creation API (makeParticle, sprite,
+ * renderType accessors) is ported — this is what tiles/effects consume. The
+ * render loop renderAll(List&lt;EffectHandler.PendingEffect&gt;, ...) +
+ * drawBatched were dropped because they hard-reference EffectHandler (which
+ * drags the whole effect-handler/asset/template subsystem). Re-add them when
+ * EffectHandler lands; the 1.20.1 mapping for drawBatched is:
+ * net.minecraft.client.renderer.BufferBuilder -> com.mojang.blaze3d.vertex.
+ * BufferBuilder, getDrawMode()==GL11.GL_QUADS -> mode()==VertexFormat.Mode.QUADS,
+ * Vector3d -> Vec3 (RenderInfo.getARI().getPosition()), sortVertexData(x,y,z) ->
+ * setQuadSortOrigin(x,y,z); renderAll uses PoseStack/VertexConsumer.
  */
 public class BatchRenderContext<T extends EntityVisualFX> extends OrderSortable {
 
@@ -84,36 +83,6 @@ public class BatchRenderContext<T extends EntityVisualFX> extends OrderSortable 
 
     public SpriteSheetResource getSprite() {
         return sprite;
-    }
-
-    public void renderAll(List<EffectHandler.PendingEffect> effects, MatrixStack renderStack, IDrawRenderTypeBuffer drawBuffer, float pTicks) {
-        //Erase type due to impossible typing
-        BatchRenderContext blankCtx = this;
-        effects.stream()
-                .filter(effect -> effect.getEffect() instanceof EntityDynamicFX)
-                .forEach(effect -> ((EntityDynamicFX) effect.getEffect()).renderNow(blankCtx, renderStack, drawBuffer, pTicks));
-
-        RenderType drawType = this.getRenderType();
-        if (this.drawWithTexture) {
-            drawType = RenderTypeDecorator.wrapSetup(this.getRenderType(), () -> {
-                RenderSystem.enableTexture();
-                this.getSprite().bindTexture();
-            }, () -> {
-                BlockAtlasTexture.getInstance().bindTexture();
-                RenderSystem.disableTexture();
-            });
-        }
-        IVertexBuilder buf = drawBuffer.getBuffer(drawType);
-        effects.forEach(effect -> effect.getEffect().render(this, renderStack, buf, pTicks));
-        this.drawBatched(buf, drawBuffer);
-    }
-
-    private void drawBatched(IVertexBuilder buf, IDrawRenderTypeBuffer renderTypeBuffer) {
-        if (buf instanceof BufferBuilder && this.getRenderType().getDrawMode() == GL11.GL_QUADS) {
-            Vector3d view = RenderInfo.getInstance().getARI().getProjectedView();
-            ((BufferBuilder) buf).sortVertexData((float) view.x, (float) view.y, (float) view.z);
-        }
-        renderTypeBuffer.draw();
     }
 
     public RenderType getRenderType() {
