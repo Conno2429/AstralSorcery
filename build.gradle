@@ -298,6 +298,15 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/constellation/IMinorConstellation.java'
     include 'hellfirepvp/astralsorcery/common/constellation/ConstellationRegistry.java'
 
+    // constellation-consumer leaves reopened by the IConstellation keystone
+    include 'hellfirepvp/astralsorcery/common/constellation/DrawnConstellation.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/ConstellationItem.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/ConstellationBaseItem.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/ConstellationTile.java'
+    include 'hellfirepvp/astralsorcery/common/item/base/IConstellationFocus.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/recipe/altar/effect/IFocusEffect.java'
+    include 'hellfirepvp/astralsorcery/common/crystal/source/AttunedSourceInstance.java'
+
     // block-base templates (stairs/slab/flower); harvest-tool overrides dropped (tag-driven now)
     include 'hellfirepvp/astralsorcery/common/block/base/template/BlockStairsTemplate.java'
     include 'hellfirepvp/astralsorcery/common/block/base/template/BlockSlabTemplate.java'
