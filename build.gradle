@@ -24,7 +24,7 @@ minecraft {
     // the AT-applied forge artifact `..._at_<hash>` and fails to generate it for
     // an entry-less AT. Re-enabled (with proper Mojmap entries) once a ported
     // subsystem requires it.
-    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
 
     runs {
         client {
@@ -354,6 +354,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/SimpleShapedRecipeBuilder.java'
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/StoneCuttingRecipeBuilder.java'
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/ResultCookingRecipeBuilder.java'
+    include 'hellfirepvp/astralsorcery/common/entity/item/EntityCustomItemReplacement.java'
 }
 
 mixin {
