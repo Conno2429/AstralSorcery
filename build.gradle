@@ -339,6 +339,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/word/WordGeneratorEnglish.java'
     include 'hellfirepvp/astralsorcery/client/util/word/WordGeneratorChinese.java'
     include 'hellfirepvp/astralsorcery/client/util/image/ImageTemplates.java'
+    include 'hellfirepvp/astralsorcery/common/event/DynamicEnchantmentEvent.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/helper/DefaultWrapperContext.java'
 }
 
 mixin {
