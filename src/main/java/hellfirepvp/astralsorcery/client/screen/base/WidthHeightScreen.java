@@ -8,14 +8,12 @@
 
 package hellfirepvp.astralsorcery.client.screen.base;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
-import hellfirepvp.astralsorcery.client.util.Blending;
 import hellfirepvp.astralsorcery.client.util.RenderingGuiUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.util.text.ITextComponent;
+import net.minecraft.network.chat.Component;
 
 import java.awt.*;
 
@@ -34,7 +32,7 @@ public class WidthHeightScreen extends InputScreen {
 
     protected boolean closeWithInventoryKey = true;
 
-    protected WidthHeightScreen(ITextComponent titleIn, int guiHeight, int guiWidth) {
+    protected WidthHeightScreen(Component titleIn, int guiHeight, int guiWidth) {
         super(titleIn);
         this.guiHeight = guiHeight;
         this.guiWidth = guiWidth;
@@ -56,7 +54,7 @@ public class WidthHeightScreen extends InputScreen {
     }
 
     public int getGuiZLevel() {
-        return this.getBlitOffset();
+        return 0;
     }
 
     public int getGuiWidth() {
@@ -76,16 +74,13 @@ public class WidthHeightScreen extends InputScreen {
         guiTop = height / 2 - guiHeight / 2;
     }
 
-    protected void drawWHRect(MatrixStack renderStack, AbstractRenderableTexture resource) {
+    protected void drawWHRect(PoseStack renderStack, AbstractRenderableTexture resource) {
         //Whoever disables blending on GUI overlays, your states bleed into following GUIs
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.enableAlphaTest();
-        RenderSystem.defaultAlphaFunc();
 
         resource.bindTexture();
-        RenderingGuiUtils.drawRect(renderStack, guiLeft, guiTop, this.getBlitOffset(), guiWidth, guiHeight);
-        RenderSystem.disableAlphaTest();
+        RenderingGuiUtils.drawRect(renderStack, guiLeft, guiTop, 0, guiWidth, guiHeight);
     }
 
     @Override
@@ -94,11 +89,11 @@ public class WidthHeightScreen extends InputScreen {
             return true;
         }
 
-        if (closeWithInventoryKey && Minecraft.getInstance().gameSettings.keyBindInventory.isKeyDown()) {
-            this.closeScreen();
+        if (closeWithInventoryKey && Minecraft.getInstance().options.keyInventory.isDown()) {
+            this.onClose();
 
-            if (Minecraft.getInstance().currentScreen == null) {
-                Minecraft.getInstance().mouseHelper.grabMouse();
+            if (Minecraft.getInstance().screen == null) {
+                Minecraft.getInstance().mouseHandler.grabMouse();
             }
         }
         return false;
@@ -111,10 +106,10 @@ public class WidthHeightScreen extends InputScreen {
         }
 
         if (button == 1 && shouldRightClickCloseScreen(mouseX, mouseY)) {
-            this.closeScreen();
+            this.onClose();
 
-            if (Minecraft.getInstance().currentScreen == null) {
-                Minecraft.getInstance().mouseHelper.grabMouse();
+            if (Minecraft.getInstance().screen == null) {
+                Minecraft.getInstance().mouseHandler.grabMouse();
             }
             return true;
         }
