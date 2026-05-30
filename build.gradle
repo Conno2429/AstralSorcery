@@ -97,6 +97,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/tick/TokenMap.java'
     // MC/Forge-dependent leaves (ported to 1.20.1 Mojmap):
     include 'hellfirepvp/astralsorcery/common/util/data/Vector3.java'
+    include 'hellfirepvp/astralsorcery/common/util/sound/CategorizedSoundEvent.java'
     include 'hellfirepvp/astralsorcery/common/util/data/JsonHelper.java'
     include 'hellfirepvp/astralsorcery/common/util/reflection/ReflectionHelper.java'
     include 'hellfirepvp/astralsorcery/common/util/order/DependencySorter.java'
