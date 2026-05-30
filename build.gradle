@@ -358,6 +358,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/base/TreeType.java'
     include 'hellfirepvp/astralsorcery/common/structure/types/StructureType.java'
     include 'hellfirepvp/astralsorcery/common/data/world/RockCrystalBuffer.java'
+    include 'hellfirepvp/astralsorcery/common/tile/base/TileRequiresMultiblock.java'
+    include 'hellfirepvp/astralsorcery/common/capability/ChunkFluidEntry.java'
 }
 
 mixin {
