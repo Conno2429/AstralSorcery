@@ -154,6 +154,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/lib/EnchantmentsAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/PerkNamesAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/StructuresAS.java'
+    include 'hellfirepvp/astralsorcery/common/lib/SoundsAS.java'
     // standalone marker/base interfaces (no AS deps):
     include 'hellfirepvp/astralsorcery/common/entity/InteractableEntity.java'
     include 'hellfirepvp/astralsorcery/common/item/base/TypeEnchantableItem.java'
