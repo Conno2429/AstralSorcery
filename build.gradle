@@ -334,6 +334,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/render/entity/RenderEntityEmpty.java'
     include 'hellfirepvp/astralsorcery/client/render/tile/CustomTileEntityRenderer.java'
     include 'hellfirepvp/astralsorcery/client/model/builtin/CustomModel.java'
+    include 'hellfirepvp/astralsorcery/client/resource/AbstractRenderableTexture.java'
+    include 'hellfirepvp/astralsorcery/client/util/word/RandomWordGenerator.java'
+    include 'hellfirepvp/astralsorcery/client/util/word/WordGeneratorEnglish.java'
+    include 'hellfirepvp/astralsorcery/client/util/word/WordGeneratorChinese.java'
+    include 'hellfirepvp/astralsorcery/client/util/image/ImageTemplates.java'
 }
 
 mixin {

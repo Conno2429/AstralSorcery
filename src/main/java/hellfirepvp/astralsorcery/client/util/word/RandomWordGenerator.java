@@ -28,7 +28,7 @@ public abstract class RandomWordGenerator {
 
     @Nonnull
     public static RandomWordGenerator getGenerator() {
-        String lang = Minecraft.getInstance().gameSettings.language;
+        String lang = Minecraft.getInstance().options.languageCode;
         if (lang == null) {
             return fallback;
         }
