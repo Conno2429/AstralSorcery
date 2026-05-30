@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.client.util;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
@@ -17,7 +18,12 @@ import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
 import hellfirepvp.astralsorcery.client.util.draw.RenderInfo;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +31,7 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import javax.annotation.Nullable;
 import java.awt.*;
 import java.util.Random;
 
@@ -35,17 +42,82 @@ import java.util.Random;
  * Created by HellFirePvP
  * Date: 27.05.2019 / 22:27
  *
- * 1.20.1 port note: REDUCED to the immediate-mode vertex render helpers the
- * VFX classes consume (renderFacing*VB, renderTexturedCube*, renderLightRayFan,
- * renderAngleRotatedTexturedRectVB). The Font/tooltip half (renderString*,
- * renderStringAt, drawInfoStar, renderTooltip*, renderBlueTooltip*,
- * drawGradientRect) was dropped pending the Font/GuiGraphics brick — it also
- * referenced the dropped RenderingUtils.renderItemStackGUI. Re-add it with the
- * GUI screen layer.
+ * 1.20.1 port note: the immediate-mode vertex render helpers (renderFacing*VB,
+ * renderTexturedCube*, renderLightRayFan, renderAngleRotatedTexturedRectVB) and
+ * the Font text half (renderString*, renderStringAt, renderStringCentered) are
+ * ported. Font API map: FontRenderer→Font, getStringPropertyWidth→Font.width,
+ * LanguageMap.getInstance().func_241870_a→Language.getInstance().getVisualOrder,
+ * func_238416_a_→Font.drawInBatch(text,x,y,color,dropShadow,matrix,buffer,
+ * Font.DisplayMode.NORMAL,bgColor,light). STILL DROPPED (need the item-render
+ * brick): the tooltip half (drawInfoStar, renderTooltip*, renderBlueTooltip*,
+ * drawGradientRect) which renders ItemStacks via the dropped
+ * RenderingUtils.renderItemStackGUI.
  */
 public class RenderingDrawUtils {
 
     private static final Random rand = new Random();
+    private static final PoseStack EMPTY = new PoseStack();
+
+    public static void renderStringCentered(@Nullable Font fr, PoseStack renderStack, FormattedText text, int x, int y, float scale, int color) {
+        if (fr == null) {
+            fr = Minecraft.getInstance().font;
+        }
+
+        float strLength = fr.width(text) * scale;
+        float offsetLeft = x - strLength;
+
+        renderStack.pushPose();
+        renderStack.translate(offsetLeft, y, 0);
+        renderStack.scale(scale, scale, scale);
+        renderStringAt(fr, renderStack, text, color);
+        renderStack.popPose();
+    }
+
+    public static float renderString(FormattedText text) {
+        return renderStringAt(text, EMPTY, Minecraft.getInstance().font, Color.WHITE.getRGB(), false);
+    }
+
+    public static float renderString(FormattedCharSequence text) {
+        return renderStringAt(text, EMPTY, Minecraft.getInstance().font, Color.WHITE.getRGB(), false);
+    }
+
+    public static float renderString(FormattedText text, int color) {
+        return renderStringAt(text, EMPTY, Minecraft.getInstance().font, color, false);
+    }
+
+    public static float renderString(FormattedCharSequence text, int color) {
+        return renderStringAt(text, EMPTY, Minecraft.getInstance().font, color, false);
+    }
+
+    public static float renderString(@Nullable Font fr, FormattedText text, int color) {
+        return renderStringAt(text, EMPTY, fr, color, false);
+    }
+
+    public static float renderString(@Nullable Font fr, FormattedCharSequence text, int color) {
+        return renderStringAt(text, EMPTY, fr, color, false);
+    }
+
+    public static float renderStringAt(@Nullable Font fr, PoseStack renderStack, FormattedText text, int color) {
+        return renderStringAt(text, renderStack, fr, color, true);
+    }
+
+    public static float renderStringAt(@Nullable Font fr, PoseStack renderStack, FormattedCharSequence text, int color) {
+        return renderStringAt(text, renderStack, fr, color, true);
+    }
+
+    public static float renderStringAt(FormattedText text, PoseStack renderStack, @Nullable Font fr, int color, boolean dropShadow) {
+        return renderStringAt(Language.getInstance().getVisualOrder(text), renderStack, fr, color, dropShadow);
+    }
+
+    public static float renderStringAt(FormattedCharSequence text, PoseStack renderStack, @Nullable Font fr, int color, boolean dropShadow) {
+        if (fr == null) {
+            fr = Minecraft.getInstance().font;
+        }
+        MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
+        int length = fr.drawInBatch(text, 0, 0, color, dropShadow, renderStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, LightmapUtil.getPackedFullbrightCoords());
+        buffer.endBatch();
+        return length;
+    }
 
     public static void renderLightRayFan(PoseStack renderStack, MultiBufferSource buffer, Color color, long seed, int minScale, float scale, int count) {
         rand.setSeed(seed);
