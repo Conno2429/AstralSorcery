@@ -470,6 +470,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/RenderingVectorUtils.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingConstellationUtils.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingGuiUtils.java'
+    include 'hellfirepvp/astralsorcery/client/util/RenderingOverlayUtils.java'
     include 'hellfirepvp/astralsorcery/client/lib/TexturesAS.java'
     include 'hellfirepvp/astralsorcery/client/lib/SpritesAS.java'
     include 'hellfirepvp/astralsorcery/client/registry/RegistrySprites.java'

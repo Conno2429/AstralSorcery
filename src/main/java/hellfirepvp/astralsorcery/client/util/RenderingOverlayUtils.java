@@ -8,20 +8,21 @@
 
 package hellfirepvp.astralsorcery.client.util;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.resource.BlockAtlasTexture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.ItemRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Tuple;
-import net.minecraft.util.math.vector.Matrix4f;
-import net.minecraft.util.text.ITextProperties;
-import net.minecraft.util.text.StringTextComponent;
-import org.lwjgl.opengl.GL11;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
 
 import java.util.List;
 
@@ -34,15 +35,14 @@ import java.util.List;
  */
 public class RenderingOverlayUtils {
 
-    public static void renderDefaultItemDisplay(MatrixStack renderStack, List<Tuple<ItemStack, Integer>> itemStacks) {
+    public static void renderDefaultItemDisplay(PoseStack renderStack, List<Tuple<ItemStack, Integer>> itemStacks) {
         int heightNormal  =  26;
         int heightSplit = 13;
         int width   =  26;
         int offsetX =  30;
         int offsetY =  15;
 
-        ItemRenderer itemRender = Minecraft.getInstance().getItemRenderer();
-        FontRenderer fontRenderer = Minecraft.getInstance().fontRenderer;
+        Font fontRenderer = Minecraft.getInstance().font;
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -57,23 +57,25 @@ public class RenderingOverlayUtils {
             if (first) {
                 //Draw upper half of the 1st slot
                 TexturesAS.TEX_OVERLAY_ITEM_FRAME.bindTexture();
-                RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX, buf -> {
-                    Matrix4f offset = renderStack.getLast().getMatrix();
-                    buf.pos(offset, offsetX,            currentY + heightSplit, 10).tex(0, 0.5F).endVertex();
-                    buf.pos(offset, offsetX + width, currentY + heightSplit, 10).tex(1, 0.5F).endVertex();
-                    buf.pos(offset, offsetX + width,    currentY,               10).tex(1, 0)  .endVertex();
-                    buf.pos(offset, offsetX,               currentY,               10).tex(0, 0)  .endVertex();
+                RenderSystem.setShader(GameRenderer::getPositionTexShader);
+                RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
+                    Matrix4f offset = renderStack.last().pose();
+                    buf.vertex(offset, offsetX,            currentY + heightSplit, 10).uv(0, 0.5F).endVertex();
+                    buf.vertex(offset, offsetX + width, currentY + heightSplit, 10).uv(1, 0.5F).endVertex();
+                    buf.vertex(offset, offsetX + width,    currentY,               10).uv(1, 0)  .endVertex();
+                    buf.vertex(offset, offsetX,               currentY,               10).uv(0, 0)  .endVertex();
                 });
                 tempY += heightSplit;
             } else {
                 //Draw lower half and upper next half of the sequence
                 TexturesAS.TEX_OVERLAY_ITEM_FRAME_EXTENSION.bindTexture();
-                RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX, buf -> {
-                    Matrix4f offset = renderStack.getLast().getMatrix();
-                    buf.pos(offset, offsetX,            currentY + heightNormal, 10).tex(0, 1).endVertex();
-                    buf.pos(offset, offsetX + width, currentY + heightNormal, 10).tex(1, 1).endVertex();
-                    buf.pos(offset, offsetX + width,    currentY,                10).tex(1, 0).endVertex();
-                    buf.pos(offset, offsetX,               currentY,                10).tex(0, 0).endVertex();
+                RenderSystem.setShader(GameRenderer::getPositionTexShader);
+                RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
+                    Matrix4f offset = renderStack.last().pose();
+                    buf.vertex(offset, offsetX,            currentY + heightNormal, 10).uv(0, 1).endVertex();
+                    buf.vertex(offset, offsetX + width, currentY + heightNormal, 10).uv(1, 1).endVertex();
+                    buf.vertex(offset, offsetX + width,    currentY,                10).uv(1, 0).endVertex();
+                    buf.vertex(offset, offsetX,               currentY,                10).uv(0, 0).endVertex();
                 });
                 tempY += heightNormal;
             }
@@ -81,12 +83,13 @@ public class RenderingOverlayUtils {
                 float drawY = tempY;
                 //Draw lower half of the slot
                 TexturesAS.TEX_OVERLAY_ITEM_FRAME.bindTexture();
-                RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX, buf -> {
-                    Matrix4f offset = renderStack.getLast().getMatrix();
-                    buf.pos(offset, offsetX,            drawY + heightSplit, 10).tex(0, 1)  .endVertex();
-                    buf.pos(offset, offsetX + width, drawY + heightSplit, 10).tex(1, 1)  .endVertex();
-                    buf.pos(offset, offsetX + width,    drawY,               10).tex(1, 0.5F).endVertex();
-                    buf.pos(offset, offsetX,               drawY,               10).tex(0, 0.5F).endVertex();
+                RenderSystem.setShader(GameRenderer::getPositionTexShader);
+                RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
+                    Matrix4f offset = renderStack.last().pose();
+                    buf.vertex(offset, offsetX,            drawY + heightSplit, 10).uv(0, 1)  .endVertex();
+                    buf.vertex(offset, offsetX + width, drawY + heightSplit, 10).uv(1, 1)  .endVertex();
+                    buf.vertex(offset, offsetX + width,    drawY,               10).uv(1, 0.5F).endVertex();
+                    buf.vertex(offset, offsetX,               drawY,               10).uv(0, 0.5F).endVertex();
                 });
                 tempY += heightSplit;
             }
@@ -98,43 +101,43 @@ public class RenderingOverlayUtils {
         //Draw itemstacks on frame
         tempY = offsetY;
         for (Tuple<ItemStack, Integer> stackTpl : itemStacks) {
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(offsetX + 5, tempY + 5, 0);
             RenderingUtils.renderItemStackGUI(renderStack, stackTpl.getA(), null);
-            renderStack.pop();
+            renderStack.popPose();
 
             tempY += heightNormal;
         }
 
         //Draw itemstack counts
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(offsetX + 14, offsetY + 16, 0);
         int txtColor = 0x00DDDDDD;
         for (Tuple<ItemStack, Integer> stackTpl : itemStacks) {
             ItemStack stack = stackTpl.getA();
-            FontRenderer fr;
-            if ((fr = stack.getItem().getFontRenderer(stack)) == null) {
+            Font fr = IClientItemExtensions.of(stack).getFont(stack, IClientItemExtensions.FontContext.ITEM_COUNT);
+            if (fr == null) {
                 fr = fontRenderer;
             }
             String amountStr = String.valueOf(stackTpl.getB());
             if (stackTpl.getB() == -1) {
-                amountStr = "\u221E"; //+Inf
+                amountStr = "∞"; //+Inf
             }
-            ITextProperties prop = new StringTextComponent(amountStr);
-            int length = fontRenderer.getStringPropertyWidth(prop);
+            FormattedText prop = Component.literal(amountStr);
+            int length = fontRenderer.width(prop);
 
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(-length / 3F, 0, 500);
             renderStack.scale(0.7F, 0.7F, 1F);
             if (amountStr.length() > 3) {
                 renderStack.scale(0.9F, 0.9F, 1F);
             }
             RenderingDrawUtils.renderStringAt(fr, renderStack, prop, txtColor);
-            renderStack.pop();
+            renderStack.popPose();
 
             renderStack.translate(0, heightNormal, 0);
         }
-        renderStack.pop();
+        renderStack.popPose();
     }
 
 }
