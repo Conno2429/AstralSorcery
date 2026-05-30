@@ -59,4 +59,4 @@ gradle.attributes
 gradle.properties
 
 # Do not commit generated resources
-/src/generated/
+/src/generated/seam.py
