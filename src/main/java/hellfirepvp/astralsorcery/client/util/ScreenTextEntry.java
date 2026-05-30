@@ -9,7 +9,7 @@
 package hellfirepvp.astralsorcery.client.util;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.fonts.TextInputUtil;
+import net.minecraft.client.gui.font.TextFieldHelper;
 import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nonnull;
@@ -27,14 +27,14 @@ public class ScreenTextEntry {
     private String text = "";
     private Runnable changeCallback = null;
 
-    private final TextInputUtil inputUtil;
+    private final TextFieldHelper inputUtil;
 
     public ScreenTextEntry() {
-        inputUtil = new TextInputUtil(
+        inputUtil = new TextFieldHelper(
                 this::getText,
                 this::setText,
-                TextInputUtil.getClipboardTextSupplier(Minecraft.getInstance()),
-                TextInputUtil.getClipboardTextSetter(Minecraft.getInstance()),
+                TextFieldHelper.createClipboardGetter(Minecraft.getInstance()),
+                TextFieldHelper.createClipboardSetter(Minecraft.getInstance()),
                 (text) -> text.length() < 256);
     }
 
@@ -72,10 +72,10 @@ public class ScreenTextEntry {
         if (key >= GLFW.GLFW_KEY_RIGHT && key <= GLFW.GLFW_KEY_UP) {
             return false;
         }
-        return this.inputUtil.specialKeyPressed(key);
+        return this.inputUtil.keyPressed(key);
     }
 
     public boolean charTyped(char charCode) {
-        return this.inputUtil.putChar(charCode);
+        return this.inputUtil.charTyped(charCode);
     }
 }
