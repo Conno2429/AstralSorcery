@@ -11,18 +11,19 @@ package hellfirepvp.astralsorcery.common.item.base;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.nbt.ListNBT;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.Hand;
-import net.minecraft.util.NonNullList;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.core.NonNullList;
 import net.minecraft.util.Tuple;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraftforge.common.util.Constants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nonnull;
 import java.util.*;
@@ -38,40 +39,40 @@ public interface ItemBlockStorage {
 
     Random random = new Random();
 
-    static boolean storeBlockState(ItemStack stack, World world, BlockPos pos) {
-        if (MiscUtils.getTileAt(world, pos, TileEntity.class, true) != null) {
+    static boolean storeBlockState(ItemStack stack, Level world, BlockPos pos) {
+        if (MiscUtils.getTileAt(world, pos, BlockEntity.class, true) != null) {
             return false;
         }
         BlockState state = world.getBlockState(pos);
-        if (state.isAir(world, pos) ||
-                state.getBlockHardness(world, pos) == -1 ||
+        if (state.isAir() ||
+                state.getDestroySpeed(world, pos) == -1 ||
                 ItemUtils.createBlockStack(state).isEmpty()) {
             return false;
         }
-        CompoundNBT persistent = NBTHelper.getPersistentData(stack);
-        ListNBT stored = persistent.getList("storedStates", Constants.NBT.TAG_COMPOUND);
+        CompoundTag persistent = NBTHelper.getPersistentData(stack);
+        ListTag stored = persistent.getList("storedStates", Tag.TAG_COMPOUND);
         stored.add(NBTHelper.getBlockStateNBTTag(state));
         persistent.put("storedStates", stored);
         return true;
     }
 
-    static void clearContainerFor(PlayerEntity player) {
-        Tuple<Hand, ItemStack> held = MiscUtils.getMainOrOffHand(player, stack -> stack.getItem() instanceof ItemBlockStorage);
+    static void clearContainerFor(Player player) {
+        Tuple<InteractionHand, ItemStack> held = MiscUtils.getMainOrOffHand(player, stack -> stack.getItem() instanceof ItemBlockStorage);
         if (held != null) {
             NBTHelper.getPersistentData(held.getB()).remove("storedStates");
         }
     }
 
     @Nonnull
-    static List<Tuple<ItemStack, Integer>> getInventoryMatchingItemStacks(PlayerEntity player, ItemStack referenceContainer) {
+    static List<Tuple<ItemStack, Integer>> getInventoryMatchingItemStacks(Player player, ItemStack referenceContainer) {
         Map<BlockState, Tuple<ItemStack, Integer>> storedStates = getInventoryMatching(player, referenceContainer);
         List<Tuple<ItemStack, Integer>> foundStacks = new ArrayList<>(storedStates.values());
-        foundStacks.sort(Comparator.comparing(tpl -> tpl.getA().getItem().getRegistryName()));
+        foundStacks.sort(Comparator.comparing(tpl -> ForgeRegistries.ITEMS.getKey(tpl.getA().getItem())));
         return foundStacks;
     }
 
     @Nonnull
-    static Map<BlockState, Tuple<ItemStack, Integer>> getInventoryMatching(PlayerEntity player, ItemStack referenceContainer) {
+    static Map<BlockState, Tuple<ItemStack, Integer>> getInventoryMatching(Player player, ItemStack referenceContainer) {
         Map<BlockState, ItemStack> mappedStacks = ItemBlockStorage.getMappedStoredStates(referenceContainer);
         Map<BlockState, Tuple<ItemStack, Integer>> foundContents = new HashMap<>();
         for (BlockState state : mappedStacks.keySet()) {
@@ -104,8 +105,8 @@ public interface ItemBlockStorage {
     static NonNullList<BlockState> getStoredStates(ItemStack referenceContainer) {
         NonNullList<BlockState> states = NonNullList.create();
         if (!referenceContainer.isEmpty() && referenceContainer.getItem() instanceof ItemBlockStorage) {
-            CompoundNBT persistent = NBTHelper.getPersistentData(referenceContainer);
-            ListNBT stored = persistent.getList("storedStates", Constants.NBT.TAG_COMPOUND);
+            CompoundTag persistent = NBTHelper.getPersistentData(referenceContainer);
+            ListTag stored = persistent.getList("storedStates", Tag.TAG_COMPOUND);
             for (int i = 0; i < stored.size(); i++) {
                 BlockState state = NBTHelper.getBlockStateFromTag(stored.getCompound(i));
                 if (state != null) {
@@ -116,7 +117,7 @@ public interface ItemBlockStorage {
         return states;
     }
 
-    static Random getPreviewRandomFromWorld(World world) {
+    static Random getPreviewRandomFromWorld(Level world) {
         long tempSeed = 0x6834F10A91B03F15L;
         tempSeed *= (world.getGameTime() / 40) << 8;
         return new Random(tempSeed);

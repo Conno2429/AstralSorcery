@@ -359,6 +359,9 @@ sourceSets.main.java {
 
     // standalone util/data leaves
     include 'hellfirepvp/astralsorcery/common/storage/StorageKey.java'
+    include 'hellfirepvp/astralsorcery/common/storage/StoredItemStack.java'
+    include 'hellfirepvp/astralsorcery/common/storage/StorageCache.java'
+    include 'hellfirepvp/astralsorcery/common/item/base/ItemBlockStorage.java'
     include 'hellfirepvp/astralsorcery/common/storage/StorageNetwork.java'
     include 'hellfirepvp/astralsorcery/common/util/block/TreeDiscoverer.java'
     include 'hellfirepvp/astralsorcery/common/crystal/calc/PropertySource.java'
