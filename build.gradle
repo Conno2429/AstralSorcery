@@ -490,6 +490,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/screen/base/SkyScreen.java'
     include 'hellfirepvp/astralsorcery/client/screen/base/NavigationArrowScreen.java'
     include 'hellfirepvp/astralsorcery/client/screen/base/TileEntityScreen.java'
+    include 'hellfirepvp/astralsorcery/client/screen/base/ContainerBaseScreen.java'
+    include 'hellfirepvp/astralsorcery/client/screen/base/ScreenCustomContainer.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/config/ChanceConfig.java'
     include 'hellfirepvp/astralsorcery/common/world/feature/config/ReplaceBlockConfig.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/config/WorldFilterConfig.java'
