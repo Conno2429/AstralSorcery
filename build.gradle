@@ -279,6 +279,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/FluidRarityEntry.java'
     include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/TileAccelerationBlacklistEntry.java'
     include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/EntityTransmutationEntry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/OreBlockRarityEntry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/OreItemRarityEntry.java'
     include 'hellfirepvp/astralsorcery/common/tile/base/TileAreaOfInfluence.java'
     include 'hellfirepvp/astralsorcery/common/tile/base/TileEntitySynchronized.java'
     include 'hellfirepvp/astralsorcery/common/tile/base/TileEntityTick.java'

@@ -11,10 +11,11 @@ package hellfirepvp.astralsorcery.common.data.config.registry.sets;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigDataSet;
 import hellfirepvp.astralsorcery.common.data.config.entry.GeneralConfig;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.item.Item;
-import net.minecraft.tags.ITag;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -30,18 +31,18 @@ import java.util.stream.Collectors;
  */
 public class OreItemRarityEntry implements ConfigDataSet {
 
-    private final ITag<Item> itemTag;
+    private final TagKey<Item> itemTag;
     private final ResourceLocation key;
     private final int weight;
 
-    public OreItemRarityEntry(ITag<Item> itemTag, ResourceLocation key, int weight) {
+    public OreItemRarityEntry(TagKey<Item> itemTag, ResourceLocation key, int weight) {
         this.itemTag = itemTag;
         this.key = key;
         this.weight = weight;
     }
 
-    public OreItemRarityEntry(ITag.INamedTag<Item> itemTag, int weight) {
-        this(itemTag, itemTag.getName(), weight);
+    public OreItemRarityEntry(TagKey<Item> itemTag, int weight) {
+        this(itemTag, itemTag.location(), weight);
     }
 
     public int getWeight() {
@@ -50,9 +51,9 @@ public class OreItemRarityEntry implements ConfigDataSet {
 
     @Nullable
     public Item getRandomItem(Random rand) {
-        return MiscUtils.getRandomEntry(this.itemTag.getAllElements()
+        return MiscUtils.getRandomEntry(ForgeRegistries.ITEMS.tags().getTag(this.itemTag)
                 .stream()
-                .filter(item -> !GeneralConfig.CONFIG.modidOreBlacklist.get().contains(item.getRegistryName().getNamespace()))
+                .filter(item -> !GeneralConfig.CONFIG.modidOreBlacklist.get().contains(ForgeRegistries.ITEMS.getKey(item).getNamespace()))
                 .collect(Collectors.toList()), rand);
     }
 
@@ -63,10 +64,7 @@ public class OreItemRarityEntry implements ConfigDataSet {
             return null;
         }
         ResourceLocation keyItemTag = new ResourceLocation(split[0]);
-        ITag<Item> itemTag = ItemTags.getCollection().get(keyItemTag);
-        if (itemTag == null) {
-            return null;
-        }
+        TagKey<Item> itemTag = TagKey.create(Registries.ITEM, keyItemTag);
         String strWeight = split[1];
         int weight;
         try {
