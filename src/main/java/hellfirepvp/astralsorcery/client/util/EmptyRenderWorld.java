@@ -9,20 +9,18 @@
 package hellfirepvp.astralsorcery.client.util;
 
 import hellfirepvp.observerlib.api.client.StructureRenderLightManager;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.fluid.Fluids;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.Direction;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.world.IBlockDisplayReader;
-import net.minecraft.world.LightType;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ColorResolver;
-import net.minecraft.world.lighting.WorldLightManager;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.lighting.LevelLightEngine;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -36,7 +34,7 @@ import java.util.function.Supplier;
  * Created by HellFirePvP
  * Date: 18.07.2019 / 16:35
  */
-public class EmptyRenderWorld implements IBlockDisplayReader {
+public class EmptyRenderWorld implements BlockAndTintGetter {
 
     private final Biome biome;
 
@@ -46,38 +44,48 @@ public class EmptyRenderWorld implements IBlockDisplayReader {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public float func_230487_a_(Direction direction, boolean b) {
+    public float getShade(Direction direction, boolean b) {
         return 1.0F;
     }
 
     @Override
-    public WorldLightManager getLightManager() {
+    public LevelLightEngine getLightEngine() {
         return new StructureRenderLightManager(this.getMaxLightLevel());
     }
 
     @Override
-    public int getBlockColor(BlockPos blockPosIn, ColorResolver colorResolverIn) {
+    public int getBlockTint(BlockPos blockPosIn, ColorResolver colorResolverIn) {
         return colorResolverIn.getColor(biome, blockPosIn.getX(), blockPosIn.getZ());
     }
 
     @Override
-    public int getLightFor(LightType lightType, BlockPos blockPos) {
+    public int getBrightness(LightLayer lightType, BlockPos blockPos) {
         return this.getMaxLightLevel();
     }
 
     @Nullable
     @Override
-    public TileEntity getTileEntity(BlockPos blockPos) {
+    public BlockEntity getBlockEntity(BlockPos blockPos) {
         return null;
     }
 
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
-        return Blocks.AIR.getDefaultState();
+        return Blocks.AIR.defaultBlockState();
     }
 
     @Override
     public FluidState getFluidState(BlockPos blockPos) {
-        return Fluids.EMPTY.getDefaultState();
+        return Fluids.EMPTY.defaultFluidState();
+    }
+
+    @Override
+    public int getHeight() {
+        return 256;
+    }
+
+    @Override
+    public int getMinBuildHeight() {
+        return 0;
     }
 }
