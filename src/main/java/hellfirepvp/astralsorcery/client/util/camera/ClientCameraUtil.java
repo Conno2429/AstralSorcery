@@ -9,9 +9,9 @@
 package hellfirepvp.astralsorcery.client.util.camera;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -22,78 +22,58 @@ import net.minecraft.util.math.MathHelper;
  */
 public class ClientCameraUtil {
 
-    public static void positionCamera(PlayerEntity renderView, float pTicks, double x, double y, double z, double prevX, double prevY, double prevZ, double yaw, double yawPrev, double pitch, double pitchPrev) {
-        double dYaw = MathHelper.positiveModulo(yaw - yawPrev, 360d);
+    public static void positionCamera(Player renderView, float pTicks, double x, double y, double z, double prevX, double prevY, double prevZ, double yaw, double yawPrev, double pitch, double pitchPrev) {
+        double dYaw = Mth.positiveModulo(yaw - yawPrev, 360d);
         // Use the smaller arc
         if (dYaw > 180) {
             dYaw -= 360;
         }
         yawPrev = yaw - dYaw;
-        float iYaw = MathHelper.lerp(pTicks, (float) yawPrev, (float) yaw);
-        float iPitch = MathHelper.lerp(pTicks, (float) pitchPrev, (float) pitch);
+        float iYaw = Mth.lerp(pTicks, (float) yawPrev, (float) yaw);
+        float iPitch = Mth.lerp(pTicks, (float) pitchPrev, (float) pitch);
 
         Minecraft mc = Minecraft.getInstance();
-        Entity rv = mc.getRenderViewEntity();
+        Entity rv = mc.getCameraEntity();
         if (rv == null || !rv.equals(renderView)) {
-            mc.setRenderViewEntity(renderView);
+            mc.setCameraEntity(renderView);
             rv = renderView;
         }
-        PlayerEntity render = (PlayerEntity) rv;
+        Player render = (Player) rv;
 
-        render.setRawPosition(x, y, z);
-        render.prevPosX = prevX;
-        render.prevPosY = prevY;
-        render.prevPosZ = prevZ;
-        render.lastTickPosX = prevX;
-        render.lastTickPosY = prevY;
-        render.lastTickPosZ = prevZ;
+        applyCameraTransform(render, x, y, z, prevX, prevY, prevZ, iYaw, iPitch);
 
-        render.rotationYaw =         iYaw;
-        render.prevRotationYaw =     iYaw;
-        render.rotationYawHead =     iYaw;
-        render.prevRotationYawHead = iYaw;
-        render.cameraYaw =           iYaw;
-        render.prevCameraYaw =       iYaw;
-        render.renderYawOffset =     iYaw;
-        render.prevRenderYawOffset = iYaw;
-        render.rotationPitch =       iPitch;
-        render.prevRotationPitch =   iPitch;
+        applyCameraTransform(Minecraft.getInstance().player, x, y, z, prevX, prevY, prevZ, iYaw, iPitch);
+    }
 
-        render = Minecraft.getInstance().player;
+    private static void applyCameraTransform(Player render, double x, double y, double z, double prevX, double prevY, double prevZ, float iYaw, float iPitch) {
+        render.setPosRaw(x, y, z);
+        render.xo = prevX;
+        render.yo = prevY;
+        render.zo = prevZ;
+        render.xOld = prevX;
+        render.yOld = prevY;
+        render.zOld = prevZ;
 
-        render.setRawPosition(x, y, z);
-        render.prevPosX = prevX;
-        render.prevPosY = prevY;
-        render.prevPosZ = prevZ;
-        render.lastTickPosX = prevX;
-        render.lastTickPosY = prevY;
-        render.lastTickPosZ = prevZ;
-
-        render.rotationYaw =         iYaw;
-        render.prevRotationYaw =     iYaw;
-        render.rotationYawHead =     iYaw;
-        render.prevRotationYawHead = iYaw;
-        render.cameraYaw =           iYaw;
-        render.prevCameraYaw =       iYaw;
-        render.renderYawOffset =     iYaw;
-        render.prevRenderYawOffset = iYaw;
-        render.rotationPitch =       iPitch;
-        render.prevRotationPitch =   iPitch;
+        render.setYRot(iYaw);
+        render.yRotO =       iYaw;
+        render.yHeadRot =    iYaw;
+        render.yHeadRotO =   iYaw;
+        render.bob =         iYaw;
+        render.oBob =        iYaw;
+        render.yBodyRot =    iYaw;
+        render.yBodyRotO =   iYaw;
+        render.setXRot(iPitch);
+        render.xRotO =       iPitch;
     }
 
     public static void resetCamera() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            PlayerEntity player = mc.player;
-            mc.setRenderViewEntity(player);
-            //double x = player.getPosX();
-            //double y = player.getPosY();
-            //double z = player.getPosZ();
-            //EntityRendererManager rm = mc.getRenderManager();
-            //rm.setRenderPosition(x, y, z);
+            Player player = mc.player;
+            mc.setCameraEntity(player);
 
-            if (mc.currentScreen != null) {
-                mc.displayGuiScreen(null);
+            if (mc.screen != null) {
+                mc.setScreen(null);
             }
         }
     }

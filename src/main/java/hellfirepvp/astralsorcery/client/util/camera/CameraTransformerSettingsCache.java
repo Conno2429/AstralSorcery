@@ -9,10 +9,10 @@
 package hellfirepvp.astralsorcery.client.util.camera;
 
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.client.GameSettings;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.settings.PointOfView;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.Options;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -26,7 +26,7 @@ public abstract class CameraTransformerSettingsCache implements ICameraTransform
     private boolean active = false;
 
     private boolean viewBobbing = false, hideGui = false, flying = false;
-    private PointOfView thirdPersonView;
+    private CameraType thirdPersonView;
 
     private Vector3 startPosition;
     private float startYaw, startPitch;
@@ -35,29 +35,29 @@ public abstract class CameraTransformerSettingsCache implements ICameraTransform
     public void onStartTransforming(float pTicks) {
         Minecraft mc = Minecraft.getInstance();
 
-        this.viewBobbing = mc.gameSettings.viewBobbing;
-        this.hideGui = mc.gameSettings.hideGUI;
-        this.thirdPersonView = mc.gameSettings.getPointOfView();
-        PlayerEntity player = mc.player;
-        this.flying = player.abilities.isFlying;
-        this.startPosition = new Vector3(player.getPosX(), player.getPosY(), player.getPosZ());
-        this.startYaw = player.rotationYaw;
-        this.startPitch = player.rotationPitch;
-        player.setVelocity(0, 0, 0);
+        this.viewBobbing = mc.options.bobView().get();
+        this.hideGui = mc.options.hideGui;
+        this.thirdPersonView = mc.options.getCameraType();
+        Player player = mc.player;
+        this.flying = player.getAbilities().flying;
+        this.startPosition = new Vector3(player.getX(), player.getY(), player.getZ());
+        this.startYaw = player.getYRot();
+        this.startPitch = player.getXRot();
+        player.setDeltaMovement(0, 0, 0);
         this.active = true;
     }
 
     @Override
     public void onStopTransforming(float pTicks) {
         if (active) {
-            GameSettings settings = Minecraft.getInstance().gameSettings;
-            settings.viewBobbing = viewBobbing;
-            settings.hideGUI = hideGui;
-            settings.setPointOfView(thirdPersonView);
-            PlayerEntity player = Minecraft.getInstance().player;
-            player.abilities.isFlying = flying;
-            player.setPositionAndRotation(startPosition.getX(), startPosition.getY(), startPosition.getZ(), startYaw, startPitch);
-            player.setVelocity(0, 0, 0);
+            Options settings = Minecraft.getInstance().options;
+            settings.bobView().set(viewBobbing);
+            settings.hideGui = hideGui;
+            settings.setCameraType(thirdPersonView);
+            Player player = Minecraft.getInstance().player;
+            player.getAbilities().flying = flying;
+            player.moveTo(startPosition.getX(), startPosition.getY(), startPosition.getZ(), startYaw, startPitch);
+            player.setDeltaMovement(0, 0, 0);
             this.active = false;
         }
     }
@@ -68,12 +68,12 @@ public abstract class CameraTransformerSettingsCache implements ICameraTransform
             return;
         }
 
-        GameSettings settings = Minecraft.getInstance().gameSettings;
-        settings.hideGUI = true;
-        settings.viewBobbing = false;
-        settings.setPointOfView(PointOfView.THIRD_PERSON_BACK);
-        Minecraft.getInstance().player.abilities.isFlying = true;
-        Minecraft.getInstance().player.setVelocity(0, 0, 0);
+        Options settings = Minecraft.getInstance().options;
+        settings.hideGui = true;
+        settings.bobView().set(false);
+        settings.setCameraType(CameraType.THIRD_PERSON_BACK);
+        Minecraft.getInstance().player.getAbilities().flying = true;
+        Minecraft.getInstance().player.setDeltaMovement(0, 0, 0);
     }
 
 }

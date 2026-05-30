@@ -318,6 +318,19 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/RenderStateUtil.java'
     include 'hellfirepvp/astralsorcery/client/util/draw/RenderInfo.java'
     include 'hellfirepvp/astralsorcery/client/lib/RenderTypesAS.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/ICameraTransformer.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/ICameraPersistencyFunction.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/ICameraStopListener.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/ICameraTickListener.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/EntityCameraRenderView.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/EntityClientReplacement.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/ClientCameraUtil.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/ClientCameraManager.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/CameraTransformerSettingsCache.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/CameraTransformerPlayerFocus.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/CameraEventHelper.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/path/CameraPath.java'
+    include 'hellfirepvp/astralsorcery/client/util/camera/path/CameraPathBuilder.java'
 }
 
 mixin {

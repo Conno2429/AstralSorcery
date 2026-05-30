@@ -45,7 +45,7 @@ public class ClientCameraManager implements ITickHandler {
                     prio.onStartTransforming(pTicks);
                     lastTransformer = prio;
                 }
-                prio.transformRenderView(Minecraft.getInstance().isGamePaused() ? 0F : pTicks);
+                prio.transformRenderView(Minecraft.getInstance().isPaused() ? 0F : pTicks);
                 if (prio.getPersistencyFunction().isExpired()) {
                     prio.onStopTransforming(pTicks);
                     transformers.remove(prio);
@@ -57,7 +57,7 @@ public class ClientCameraManager implements ITickHandler {
                     lastTransformer = null;
                 }
             }
-        } else if (!Minecraft.getInstance().isGamePaused()) {
+        } else if (!Minecraft.getInstance().isPaused()) {
             //Client Tick
             if (this.hasActiveTransformer()) {
                 this.getActiveTransformer().onClientTick();

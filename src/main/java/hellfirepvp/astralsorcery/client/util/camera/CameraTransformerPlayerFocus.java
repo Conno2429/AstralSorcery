@@ -10,8 +10,9 @@ package hellfirepvp.astralsorcery.client.util.camera;
 
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -37,8 +38,8 @@ public class CameraTransformerPlayerFocus extends CameraTransformerSettingsCache
         super.onStartTransforming(pTicks);
 
         EntityClientReplacement repl = new EntityClientReplacement();
-        repl.read(Minecraft.getInstance().player.writeWithoutTypeId(new CompoundNBT()));
-        Minecraft.getInstance().world.addPlayer(repl.getEntityId(), repl);
+        repl.load(Minecraft.getInstance().player.saveWithoutId(new CompoundTag()));
+        Minecraft.getInstance().level.addPlayer(repl.getId(), repl);
         this.clientEntity = repl;
 
         entity.setAsRenderViewEntity();
@@ -49,19 +50,19 @@ public class CameraTransformerPlayerFocus extends CameraTransformerSettingsCache
         super.onStopTransforming(pTicks);
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.world != null) {
-            mc.world.removeEntityFromWorld(this.clientEntity.getEntityId());
+        if (mc.level != null) {
+            mc.level.removeEntity(this.clientEntity.getId(), Entity.RemovalReason.DISCARDED);
         }
 
         if (mc.player != null) {
-            PlayerEntity player = mc.player;
-            player.setPositionAndRotation(this.clientEntity.getPosX(), this.clientEntity.getPosY(), this.clientEntity.getPosZ(), this.clientEntity.rotationYaw, this.clientEntity.rotationPitch);
-            player.setVelocity(0, 0, 0);
+            Player player = mc.player;
+            player.moveTo(this.clientEntity.getX(), this.clientEntity.getY(), this.clientEntity.getZ(), this.clientEntity.getYRot(), this.clientEntity.getXRot());
+            player.setDeltaMovement(0, 0, 0);
         }
 
         ClientCameraUtil.resetCamera();
 
-        if (mc.world != null) {
+        if (mc.level != null) {
             entity.onStopTransforming();
         }
     }
@@ -88,10 +89,10 @@ public class CameraTransformerPlayerFocus extends CameraTransformerSettingsCache
 
     @Override
     public void onClientTick() {
-        entity.ticksExisted++;
+        entity.tickCount++;
 
         if (clientEntity != null) {
-            entity.moveEntityTick(entity, clientEntity, entity.ticksExisted);
+            entity.moveEntityTick(entity, clientEntity, entity.tickCount);
         }
     }
 }
