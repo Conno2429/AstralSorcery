@@ -300,6 +300,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/tile/base/TileEntitySynchronized.java'
     include 'hellfirepvp/astralsorcery/common/tile/base/TileEntityTick.java'
     include 'hellfirepvp/astralsorcery/common/tile/base/TileFakedState.java'
+    include 'hellfirepvp/astralsorcery/common/tile/TileRitualLink.java'
     include 'hellfirepvp/astralsorcery/common/tile/TileTelescope.java'
     include 'hellfirepvp/astralsorcery/common/tile/TileTranslucentBlock.java'
     include 'hellfirepvp/astralsorcery/common/lib/TileEntityTypesAS.java'
