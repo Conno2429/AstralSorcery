@@ -8,17 +8,16 @@
 
 package hellfirepvp.astralsorcery.common.util;
 
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.tags.ITag;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
-import net.minecraft.tags.TagCollectionManager;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.tags.ITag;
+import net.minecraftforge.registries.tags.ITagManager;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -44,45 +43,41 @@ public class IngredientHelper {
             return ItemStack.EMPTY;
         }
         int mod = (int) ((tick / 20L) % applicable.size());
-        return applicable.get(MathHelper.clamp(mod, 0, applicable.size() - 1));
+        return applicable.get(Mth.clamp(mod, 0, applicable.size() - 1));
     }
 
     @OnlyIn(Dist.CLIENT)
     public static List<ItemStack> getVisibleItemStacks(Ingredient ingredient) {
-        if (ingredient.hasNoMatchingItems()) {
+        if (ingredient.isEmpty()) {
             return Collections.emptyList();
         }
-        return Arrays.asList(ingredient.getMatchingStacks());
+        return Arrays.asList(ingredient.getItems());
     }
 
     @Nullable
-    public static ITag<Item> guessTag(Ingredient ingredient) {
-        ItemStack[] stacks = ingredient.getMatchingStacks();
+    public static TagKey<Item> guessTag(Ingredient ingredient) {
+        ItemStack[] stacks = ingredient.getItems();
         if (stacks.length == 0) {
             return null;
         }
-        List<ITag<Item>> applicableTags = new ArrayList<>();
-        ItemStack first = stacks[0];
-        for (ResourceLocation key : first.getItem().getTags()) {
-            ITag<Item> wrapper = TagCollectionManager.getManager().getItemTags().get(key);
-            if (wrapper == null) {
-                continue;
-            }
-
-            boolean containsAllItems = true;
-            for (Item itemInTag : wrapper.getAllElements()) {
-                if (!ingredient.test(new ItemStack(itemInTag))) {
-                    containsAllItems = false;
-                    break;
-                }
-            }
-            if (containsAllItems) {
-                applicableTags.add(wrapper);
-            }
+        ITagManager<Item> tagManager = ForgeRegistries.ITEMS.tags();
+        if (tagManager == null) {
+            return null;
         }
+        ItemStack first = stacks[0];
+        List<TagKey<Item>> applicableTags = new ArrayList<>();
+        tagManager.getReverseTag(first.getItem()).ifPresent(reverseTag ->
+                reverseTag.getTagKeys().forEach(key -> {
+                    ITag<Item> wrapper = tagManager.getTag(key);
+                    boolean containsAllItems = wrapper.stream()
+                            .allMatch(itemInTag -> ingredient.test(new ItemStack(itemInTag)));
+                    if (containsAllItems) {
+                        applicableTags.add(key);
+                    }
+                }));
 
         return applicableTags.stream()
-                .max(Comparator.comparingInt(tag -> tag.getAllElements().size()))
+                .max(Comparator.comparingInt(key -> tagManager.getTag(key).size()))
                 .orElse(null);
     }
 
