@@ -355,6 +355,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/StoneCuttingRecipeBuilder.java'
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/ResultCookingRecipeBuilder.java'
     include 'hellfirepvp/astralsorcery/common/entity/item/EntityCustomItemReplacement.java'
+    include 'hellfirepvp/astralsorcery/common/base/TreeType.java'
 }
 
 mixin {

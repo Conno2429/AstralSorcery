@@ -10,22 +10,21 @@ package hellfirepvp.astralsorcery.common.base;
 
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.TriFunction;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.SaplingBlock;
-import net.minecraft.block.VineBlock;
-import net.minecraft.block.trees.Tree;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.VineBlock;
+import net.minecraft.world.level.block.grower.AbstractTreeGrower;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.util.BlockSnapshot;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -41,26 +40,26 @@ public class TreeType {
 
     private static final List<TreeType> TYPES = new ArrayList<>();
 
-    private final BiPredicate<World, BlockPos> treeTest;
-    private final TriFunction<ServerWorld, BlockPos, Random, Supplier<List<BlockPos>>> treeGenerator;
+    private final BiPredicate<Level, BlockPos> treeTest;
+    private final TriFunction<ServerLevel, BlockPos, RandomSource, Supplier<List<BlockPos>>> treeGenerator;
 
-    private TreeType(BiPredicate<World, BlockPos> treeTest, TriFunction<ServerWorld, BlockPos, Random, Supplier<List<BlockPos>>> treeGenerator) {
+    private TreeType(BiPredicate<Level, BlockPos> treeTest, TriFunction<ServerLevel, BlockPos, RandomSource, Supplier<List<BlockPos>>> treeGenerator) {
         this.treeTest = treeTest;
         this.treeGenerator = treeGenerator;
     }
 
-    public static TreeType register(BiPredicate<World, BlockPos> treeTest, TriFunction<ServerWorld, BlockPos, Random, Supplier<List<BlockPos>>> treeGenerator) {
+    public static TreeType register(BiPredicate<Level, BlockPos> treeTest, TriFunction<ServerLevel, BlockPos, RandomSource, Supplier<List<BlockPos>>> treeGenerator) {
         TreeType type = new TreeType(treeTest, treeGenerator);
         TYPES.add(type);
         return type;
     }
 
-    public Supplier<List<BlockPos>> getTreeGenerator(ServerWorld world, BlockPos pos, Random rand) {
+    public Supplier<List<BlockPos>> getTreeGenerator(ServerLevel world, BlockPos pos, RandomSource rand) {
         return this.treeGenerator.apply(world, pos, rand);
     }
 
     @Nullable
-    public static TreeType isTree(World world, BlockPos pos) {
+    public static TreeType isTree(Level world, BlockPos pos) {
         for (TreeType type : TYPES) {
             if (type.treeTest.test(world, pos)) {
                 return type;
@@ -72,19 +71,19 @@ public class TreeType {
     static {
         register((world, pos) -> {
             BlockState state = world.getBlockState(pos);
-            return state.getBlock() instanceof SaplingBlock && ((SaplingBlock) state.getBlock()).tree != null;
+            return state.getBlock() instanceof SaplingBlock && ((SaplingBlock) state.getBlock()).treeGrower != null;
         }, (world, pos, rand) -> {
             BlockState state = world.getBlockState(pos);
             if (state.getBlock() instanceof SaplingBlock) {
-                Tree treeFeature = ((SaplingBlock) state.getBlock()).tree;
+                AbstractTreeGrower treeFeature = ((SaplingBlock) state.getBlock()).treeGrower;
                 return () -> {
                     List<BlockSnapshot> blockSnapshots = MiscUtils.captureBlockChanges(world, () -> {
-                        treeFeature.attemptGrowTree(world, world.getChunkProvider().getChunkGenerator(), pos, state, rand);
+                        treeFeature.growTree(world, world.getChunkSource().getGenerator(), pos, state, rand);
                     });
                     return blockSnapshots.stream()
                             .filter(snapshot -> {
-                                Block b = snapshot.getCurrentBlock().getBlock();
-                                return b.isIn(BlockTags.LEAVES) || b.isIn(BlockTags.LOGS) || b instanceof VineBlock;
+                                BlockState bs = snapshot.getCurrentBlock();
+                                return bs.is(BlockTags.LEAVES) || bs.is(BlockTags.LOGS) || bs.getBlock() instanceof VineBlock;
                             })
                             .map(BlockSnapshot::getPos)
                             .collect(Collectors.toList());
