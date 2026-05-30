@@ -112,6 +112,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/NoOpTeleporter.java'
     include 'hellfirepvp/astralsorcery/common/util/nbt/NBTComparator.java'
     include 'hellfirepvp/astralsorcery/common/util/item/ItemComparator.java'
+    include 'hellfirepvp/astralsorcery/common/util/item/ItemUtils.java'
+    include 'hellfirepvp/astralsorcery/common/util/tile/TileInventory.java'
+    include 'hellfirepvp/astralsorcery/common/util/tile/TileInventoryFiltered.java'
     // Layer 0 batch 3 (block geometry/iterators):
     include 'hellfirepvp/astralsorcery/common/util/block/BlockGeometry.java'
     include 'hellfirepvp/astralsorcery/common/util/block/ILocatable.java'
