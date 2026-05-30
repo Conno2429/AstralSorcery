@@ -196,6 +196,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/effect/EntityDynamicFX.java'
     include 'hellfirepvp/astralsorcery/client/effect/context/base/BatchRenderContext.java'
     include 'hellfirepvp/astralsorcery/client/effect/function/impl/RenderOffsetFornax.java'
+    include 'hellfirepvp/astralsorcery/client/effect/vfx/FXFacingParticle.java'
+    include 'hellfirepvp/astralsorcery/client/effect/vfx/FXFacingAtlasParticle.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/PositionedLoopSound.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/FadeSound.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/FadeLoopSound.java'
