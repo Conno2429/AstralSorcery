@@ -15,9 +15,13 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import hellfirepvp.astralsorcery.client.data.config.entry.RenderingConfig;
+import hellfirepvp.astralsorcery.client.effect.EntityComplexFX;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 
 import javax.annotation.Nullable;
 import java.awt.*;
@@ -34,8 +38,8 @@ import java.util.function.Function;
  * 1.20.1 port note: this is a REDUCED port. Only the immediate-mode draw
  * primitives + color helpers are ported here (the bottom layer every render
  * util consumes). The item/block-model/particle/in-world-text rendering
- * methods were dropped pending the ItemRenderer/ModelData/Font/VFX bricks
- * (getParticleTexture, playBlockBreakParticles, canEffectExist,
+ * methods were dropped pending the ItemRenderer/ModelData/Font bricks
+ * (getParticleTexture, playBlockBreakParticles,
  * renderInWorldText, renderItemAsEntity, renderItemStackGUI,
  * renderTranslucentItemStack*, renderSimpleBlockModel*). Re-add them when
  * those subsystems land.
@@ -69,6 +73,17 @@ public class RenderingUtils {
                 Mth.clamp((int) (((float) r)), 0, 255),
                 Mth.clamp((int) (((float) g)), 0, 255),
                 Mth.clamp((int) (((float) b)), 0, 255));
+    }
+
+    public static boolean canEffectExist(EntityComplexFX fx) {
+        Entity view = Minecraft.getInstance().getCameraEntity();
+        if (view == null) {
+            view = Minecraft.getInstance().player;
+        }
+        if (view == null) {
+            return false;
+        }
+        return fx.getPosition().distanceSquared(view) <= RenderingConfig.CONFIG.getMaxEffectRenderDistanceSq();
     }
 
     public static void translate(PoseStack renderStack, float x, float y, float z, Consumer<PoseStack> fn) {

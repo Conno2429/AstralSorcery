@@ -180,6 +180,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/resource/BlockAtlasTexture.java'
     include 'hellfirepvp/astralsorcery/client/render/RenderStateBuilder.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingUtils.java'
+    include 'hellfirepvp/astralsorcery/client/effect/function/RefreshFunction.java'
+    include 'hellfirepvp/astralsorcery/client/effect/EntityComplexFX.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/PositionedLoopSound.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/FadeSound.java'
     include 'hellfirepvp/astralsorcery/client/util/sound/FadeLoopSound.java'
