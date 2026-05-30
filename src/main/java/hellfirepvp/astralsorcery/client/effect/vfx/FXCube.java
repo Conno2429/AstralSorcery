@@ -8,8 +8,8 @@
 
 package hellfirepvp.astralsorcery.client.effect.vfx;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
-import com.mojang.blaze3d.vertex.IVertexBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import hellfirepvp.astralsorcery.client.effect.EntityDynamicFX;
 import hellfirepvp.astralsorcery.client.effect.EntityVisualFX;
 import hellfirepvp.astralsorcery.client.effect.context.base.BatchRenderContext;
@@ -21,7 +21,7 @@ import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Tuple;
-import net.minecraft.util.math.vector.Vector3f;
+import com.mojang.math.Axis;
 
 import java.awt.*;
 
@@ -96,16 +96,16 @@ public class FXCube extends EntityVisualFX implements EntityDynamicFX {
     }
 
     @Override
-    public <T extends EntityVisualFX> void render(BatchRenderContext<T> ctx, MatrixStack renderStack, IVertexBuilder vb, float pTicks) {}
+    public <T extends EntityVisualFX> void render(BatchRenderContext<T> ctx, PoseStack renderStack, VertexConsumer vb, float pTicks) {}
 
     @Override
-    public <T extends EntityVisualFX & EntityDynamicFX> void renderNow(BatchRenderContext<T> ctx, MatrixStack renderStack, IDrawRenderTypeBuffer drawBuffer, float pTicks) {
+    public <T extends EntityVisualFX & EntityDynamicFX> void renderNow(BatchRenderContext<T> ctx, PoseStack renderStack, IDrawRenderTypeBuffer drawBuffer, float pTicks) {
         float u, v, uLength, vLength;
         if (this.tas != null) {
-            u = this.tas.getMinU();
-            v = this.tas.getMinV();
-            uLength = (this.tas.getMaxU() - u) * this.textureSubSizePercentage;
-            vLength = (this.tas.getMaxV() - v) * this.textureSubSizePercentage;
+            u = this.tas.getU0();
+            v = this.tas.getV0();
+            uLength = (this.tas.getU1() - u) * this.textureSubSizePercentage;
+            vLength = (this.tas.getV1() - v) * this.textureSubSizePercentage;
         } else {
             SpriteSheetResource ssr = ctx.getSprite();
             Tuple<Float, Float> uv = ssr.getUVOffset(this.getAge());
@@ -121,19 +121,19 @@ public class FXCube extends EntityVisualFX implements EntityDynamicFX {
         Vector3 rotation = getInterpolatedRotation(pTicks);
         float scale = this.getScale(pTicks);
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(translateTo.getX(), translateTo.getY(), translateTo.getZ());
-        renderStack.rotate(Vector3f.XP.rotationDegrees((float) rotation.getX()));
-        renderStack.rotate(Vector3f.YP.rotationDegrees((float) rotation.getY()));
-        renderStack.rotate(Vector3f.ZP.rotationDegrees((float) rotation.getZ()));
+        renderStack.mulPose(Axis.XP.rotationDegrees((float) rotation.getX()));
+        renderStack.mulPose(Axis.YP.rotationDegrees((float) rotation.getY()));
+        renderStack.mulPose(Axis.ZP.rotationDegrees((float) rotation.getZ()));
         renderStack.scale(scale, scale, scale);
 
-        IVertexBuilder buf = drawBuffer.getBuffer(ctx.getRenderType());
+        VertexConsumer buf = drawBuffer.getBuffer(ctx.getRenderType());
         RenderingDrawUtils.renderTexturedCubeCentralColorLighted(buf, renderStack,
                 u, v, uLength, vLength,
                 c.getRed(), c.getGreen(), c.getBlue(), alpha,
                 LightmapUtil.getPackedFullbrightCoords());
 
-        renderStack.pop();
+        renderStack.popPose();
     }
 }
