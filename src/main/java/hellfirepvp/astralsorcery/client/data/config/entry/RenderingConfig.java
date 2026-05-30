@@ -11,7 +11,7 @@ package hellfirepvp.astralsorcery.client.data.config.entry;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Lists;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigEntry;
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.List;
@@ -62,7 +62,7 @@ public class RenderingConfig extends ConfigEntry {
         dimensionsWithSkyRendering = cfgBuilder
                 .comment("Whitelist of dimension ID's that will have special astral sorcery sky rendering")
                 .translation(translationKey("skyRenderingEnabled"))
-                .defineList("skyRenderingEnabled", Lists.newArrayList(World.OVERWORLD.getLocation().toString()), Predicates.alwaysTrue());
+                .defineList("skyRenderingEnabled", Lists.newArrayList(Level.OVERWORLD.location().toString()), Predicates.alwaysTrue());
 
         dimensionsWithOnlyConstellationRendering = cfgBuilder
                 .comment("If a dimension is listed here, the skyrender will only render constellations on top of the existing skybox.")
