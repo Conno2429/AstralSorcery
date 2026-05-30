@@ -300,6 +300,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/LightmapUtil.java'
     include 'hellfirepvp/astralsorcery/common/container/ContainerTileEntity.java'
     include 'hellfirepvp/astralsorcery/common/crafting/helper/IHandlerRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/PatreonData.java'
+    include 'hellfirepvp/astralsorcery/common/tile/altar/DeferredStarlightStorage.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/LargeBlock.java'
 }
 
 mixin {
