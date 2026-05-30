@@ -393,6 +393,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/world/placement/config/ChanceConfig.java'
     include 'hellfirepvp/astralsorcery/common/world/feature/config/ReplaceBlockConfig.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/config/WorldFilterConfig.java'
+    include 'hellfirepvp/astralsorcery/common/world/feature/ReplaceBlockFeature.java'
 }
 
 mixin {
