@@ -173,6 +173,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/wand/WandInteractable.java'
     include 'hellfirepvp/astralsorcery/common/container/slot/SlotUnclickable.java'
 
+    include 'hellfirepvp/astralsorcery/client/util/Blending.java'
     include 'hellfirepvp/astralsorcery/client/util/obj/Vertex.java'
     include 'hellfirepvp/astralsorcery/client/util/obj/TextureCoordinate.java'
     include 'hellfirepvp/astralsorcery/client/util/obj/ModelFormatException.java'
