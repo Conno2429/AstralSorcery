@@ -180,6 +180,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/resource/BlockAtlasTexture.java'
     include 'hellfirepvp/astralsorcery/client/resource/SpriteSheetResource.java'
     include 'hellfirepvp/astralsorcery/client/render/RenderStateBuilder.java'
+    include 'hellfirepvp/astralsorcery/client/render/IDrawRenderTypeBuffer.java'
+    include 'hellfirepvp/astralsorcery/client/lib/RenderTypesAS.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingUtils.java'
     include 'hellfirepvp/astralsorcery/client/effect/function/RefreshFunction.java'
     include 'hellfirepvp/astralsorcery/client/effect/EntityComplexFX.java'
