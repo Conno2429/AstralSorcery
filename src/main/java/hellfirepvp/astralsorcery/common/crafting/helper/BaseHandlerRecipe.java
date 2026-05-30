@@ -8,7 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.crafting.helper;
 
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.items.IItemHandler;
 
 import java.util.Objects;
@@ -39,7 +39,7 @@ public abstract class BaseHandlerRecipe<I extends IItemHandler> implements IHand
     }
 
     @Override
-    public boolean isDynamic() {
+    public boolean isSpecial() {
         return true;
     }
 

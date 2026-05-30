@@ -304,6 +304,12 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/tile/altar/DeferredStarlightStorage.java'
     include 'hellfirepvp/astralsorcery/common/block/base/LargeBlock.java'
     include 'hellfirepvp/astralsorcery/common/container/factory/CustomContainerProvider.java'
+
+    // crystal/crafting/enchantment small leaves
+    include 'hellfirepvp/astralsorcery/common/crystal/CrystalPropertyModifierFunction.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/helper/RecipeCraftingContext.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/helper/BaseHandlerRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/enchantment/dynamic/DynamicEnchantment.java'
 }
 
 mixin {
