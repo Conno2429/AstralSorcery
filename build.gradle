@@ -344,6 +344,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/block/WorldBlockPos.java'
     include 'hellfirepvp/astralsorcery/common/util/IngredientHelper.java'
     include 'hellfirepvp/astralsorcery/common/loot/LinearLuckBonus.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/helper/WrappedIngredient.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/helper/CraftingFocusStack.java'
+    include 'hellfirepvp/astralsorcery/client/util/RenderingVectorUtils.java'
+    include 'hellfirepvp/astralsorcery/client/lib/TexturesAS.java'
 }
 
 mixin {

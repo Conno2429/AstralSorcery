@@ -23,6 +23,13 @@ for rel in all_files:
     if rel in included:
         included_classes.add(rel[:-5].replace('/', '.'))
 
+# map: package -> {classname -> rel}
+pkg_classes = {}
+for rel in all_files:
+    pkg = os.path.dirname(rel)
+    cls = os.path.basename(rel)[:-5]
+    pkg_classes.setdefault(pkg, {})[cls] = rel
+
 candidates = []
 for rel in all_files:
     if rel in included:
@@ -40,10 +47,19 @@ for rel in all_files:
                 resolved = True
                 break
         if not resolved:
-            unresolved.append(imp)
-    if not unresolved:
+            unresolved.append(imp.split('.')[-1])
+    # same-package sibling check: any sibling class name token used in body but not included
+    pkg = os.path.dirname(rel)
+    body = re.sub(r'^\s*(import|package)\b.*$', '', src, flags=re.M)
+    sibling_block = []
+    for cls, sib_rel in pkg_classes.get(pkg, {}).items():
+        if sib_rel == rel or sib_rel in included:
+            continue
+        if re.search(r'\b' + re.escape(cls) + r'\b', body):
+            sibling_block.append(cls)
+    if not unresolved and not sibling_block:
         candidates.append(rel)
 
-print("Included: %d, total: %d, candidates: %d" % (len(included), len(all_files), len(candidates)))
+print("Included: %d, total: %d, clean candidates (no import+sibling blockers): %d" % (len(included), len(all_files), len(candidates)))
 for c in sorted(candidates):
     print(c)
