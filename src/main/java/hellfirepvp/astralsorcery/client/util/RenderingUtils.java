@@ -8,23 +8,65 @@
 
 package hellfirepvp.astralsorcery.client.util;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.math.Axis;
+import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.data.config.entry.RenderingConfig;
 import hellfirepvp.astralsorcery.client.effect.EntityComplexFX;
+import hellfirepvp.astralsorcery.common.util.data.Vector3;
+import hellfirepvp.observerlib.client.util.BufferDecoratorBuilder;
+import hellfirepvp.observerlib.client.util.RenderTypeDecorator;
+import hellfirepvp.observerlib.common.util.RegistryUtil;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.item.ItemColors;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.CompassItem;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.client.model.data.ModelData;
+import org.apache.commons.lang3.ObjectUtils;
+import org.joml.Matrix4f;
 
 import javax.annotation.Nullable;
 import java.awt.*;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -35,16 +77,38 @@ import java.util.function.Function;
  * Created by HellFirePvP
  * Date: 27.05.2019 / 22:26
  *
- * 1.20.1 port note: this is a REDUCED port. Only the immediate-mode draw
- * primitives + color helpers are ported here (the bottom layer every render
- * util consumes). The item/block-model/particle/in-world-text rendering
- * methods were dropped pending the ItemRenderer/ModelData/Font bricks
- * (getParticleTexture, playBlockBreakParticles,
- * renderInWorldText, renderItemAsEntity, renderItemStackGUI,
- * renderTranslucentItemStack*, renderSimpleBlockModel*). Re-add them when
- * those subsystems land.
+ * 1.20.1 port note: the immediate-mode draw primitives + color helpers (bottom
+ * layer) plus the item/block-model/in-world-text render half are ported here.
+ * 1.20.1 render API map: IBakedModel->BakedModel, model.isBuiltInRenderer()->
+ * isCustomRenderer(), ItemCameraTransforms.TransformType->ItemDisplayContext,
+ * ForgeHooksClient.handleCameraTransforms(stack,model,type,bool)->
+ * model.applyTransform(ItemDisplayContext,PoseStack,bool), model.isLayered()/
+ * getLayerModels()->model.getRenderPasses(stack,fabulous)+layer.getRenderTypes(
+ * stack,fabulous), RenderTypeLookup.func_239219_a_->per-pass getRenderTypes,
+ * ItemRenderer.getEntityGlintVertexBuilder->getFoilBuffer, getDirectGlint->
+ * getCompassFoilBuffer, stack.hasEffect()->hasFoil(), getItemModelWithOverrides
+ * ->getModel(stack,level,entity,seed), vb.addVertexData->putBulkData,
+ * IModelData/EmptyModelData->ModelData/ModelData.EMPTY, RenderHelper.setupGui*
+ * DiffuseLighting->Lighting.setupForFlatItems()/setupFor3DItems(),
+ * TextureManager.bindTexture->RenderSystem.setShaderTexture, AtlasTexture.
+ * LOCATION_BLOCKS_TEXTURE->TextureAtlas.LOCATION_BLOCKS, getRenderTypeBuffers()
+ * .getBufferSource()->renderBuffers().bufferSource(), BlockRendererDispatcher->
+ * BlockRenderDispatcher (getBlockRenderer()), renderModel->renderBatched,
+ * getBlockModelRenderer().renderModel->getModelRenderer().tesselateBlock,
+ * getModelForState->getBlockModel, state.getRenderType()->getRenderShape(),
+ * BlockRenderType->RenderShape, item bar: showDurabilityBar->isBarVisible,
+ * getDurabilityForDisplay/getRGBDurabilityForDisplay->getBarWidth()/getBarColor(),
+ * player.getCooldownTracker().getCooldown->getCooldowns().getCooldownPercent.
+ * The REMOVED RenderSystem.enable/disableAlphaTest/RescaleNormal/color4f/
+ * disableLighting/disableTexture calls are dropped (shader-driven now).
+ * Still dropped (separate subsystems): getParticleTexture* (fluid/model atlas),
+ * playBlockBreakParticles (particle engine), renderItemAsEntity (needs ItemEntity
+ * age/bobOffs ATs).
  */
 public class RenderingUtils {
+
+    private static final RandomSource rand = RandomSource.create();
+    private static BlockAndTintGetter plainRenderWorld = null;
 
     public static long getPositionSeed(BlockPos pos) {
         long seed = 1553015L;
@@ -129,6 +193,303 @@ public class RenderingUtils {
         if (vb instanceof BufferBuilder) {
             type.end((BufferBuilder) vb, VertexSorting.DISTANCE_TO_ORIGIN);
             ((BufferBuilder) vb).begin(type.mode(), type.format());
+        }
+    }
+
+    public static int renderInWorldText(FormattedText text, Color color, Vector3 at, PoseStack renderStack, float pTicks, boolean facePlayer) {
+        float scale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        return renderInWorldText(text, color, 0.02F * (Minecraft.getInstance().options.guiScale().get() / scale), at, renderStack, pTicks, facePlayer);
+    }
+
+    public static int renderInWorldText(FormattedText text, Color color, float scale, Vector3 at, PoseStack renderStack, float pTicks, boolean facePlayer) {
+        Font fr = Minecraft.getInstance().font;
+
+        renderStack.pushPose();
+        renderStack.translate(at.getX(), at.getY(), at.getZ());
+        renderStack.scale(scale, -scale, scale);
+
+        if (facePlayer) {
+            Entity le = Minecraft.getInstance().getCameraEntity();
+            if (le == null) {
+                le = Minecraft.getInstance().player;
+            }
+            float iYaw = RenderingVectorUtils.interpolate(Mth.wrapDegrees(le.yRotO), Mth.wrapDegrees(le.getYRot()), pTicks);
+            renderStack.mulPose(Axis.YP.rotationDegrees(-iYaw + 180F));
+        }
+
+        Matrix4f matr = renderStack.last().pose();
+        int length = fr.width(text);
+        MultiBufferSource.BufferSource buffers = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
+        FormattedCharSequence processedText = Language.getInstance().getVisualOrder(text);
+        int drawnLength = fr.drawInBatch(processedText, -(length / 2F), 0, color.getRGB(), false, matr, buffers, Font.DisplayMode.NORMAL, 0, LightmapUtil.getPackedFullbrightCoords());
+        buffers.endBatch();
+
+        renderStack.popPose();
+        return drawnLength;
+    }
+
+    public static void renderItemStackGUI(PoseStack renderStack, ItemStack stack, @Nullable String alternativeText) {
+        renderStack.pushPose();
+        renderStack.translate(0, 0, 100F);
+        Font font = IClientItemExtensions.of(stack).getFont(stack, IClientItemExtensions.FontContext.ITEM_COUNT);
+        if (font == null) {
+            font = Minecraft.getInstance().font;
+        }
+        renderTranslucentItemStackModelGUI(stack, renderStack, Color.WHITE, Blending.DEFAULT, 255);
+        mcdefault_renderItemOverlayIntoGUI(font, renderStack, stack, Minecraft.getInstance().getFrameTime(), alternativeText);
+
+        renderStack.popPose();
+    }
+
+    public static void renderTranslucentItemStack(ItemStack stack, PoseStack renderStack, float pTicks) {
+        renderTranslucentItemStack(stack, renderStack, pTicks, Color.WHITE, 25);
+    }
+
+    public static void renderTranslucentItemStack(ItemStack stack, PoseStack renderStack, float pTicks, Color overlayColor, int alpha) {
+        renderStack.pushPose();
+
+        // EntityItemRenderer entity bobbing
+        float sinBobY = Mth.sin((ClientScheduler.getClientTick() + pTicks) / 10.0F) * 0.1F + 0.1F;
+        renderStack.translate(0, sinBobY, 0);
+        float ageRotate = ((ClientScheduler.getClientTick() + pTicks) / 20.0F);
+        renderStack.mulPose(Axis.YP.rotation(ageRotate));
+
+        renderTranslucentItemStackModelGround(stack, renderStack, overlayColor, Blending.PREALPHA, alpha);
+
+        renderStack.popPose();
+    }
+
+    public static void renderTranslucentItemStackModelGround(ItemStack stack, PoseStack renderStack, Color overlayColor, Blending blendMode, int alpha) {
+        BakedModel bakedModel = getItemModel(stack);
+        bakedModel = bakedModel.applyTransform(ItemDisplayContext.GROUND, renderStack, false);
+
+        RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+        Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false);
+
+        MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
+        renderItemModelWithColor(stack, ItemDisplayContext.GROUND, bakedModel, renderStack, (renderType) -> {
+            RenderTypeDecorator decorated = RenderTypeDecorator.wrapSetup(renderType, () -> {
+                RenderSystem.enableBlend();
+                blendMode.apply();
+            }, () -> {
+                Blending.DEFAULT.apply();
+                RenderSystem.disableBlend();
+            });
+            return buffer.getBuffer(decorated);
+        }, LightmapUtil.getPackedFullbrightCoords(), OverlayTexture.NO_OVERLAY, overlayColor, alpha);
+        buffer.endBatch();
+    }
+
+    public static void renderTranslucentItemStackModelGUI(ItemStack stack, PoseStack renderStack, Color overlayColor, Blending blendMode, int alpha) {
+        RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
+        Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false);
+
+        RenderSystem.enableBlend();
+        blendMode.apply();
+
+        renderStack.pushPose();
+        renderStack.translate(8.0F, 8.0F, 0.0F);
+        renderStack.scale(16.0F, -16.0F, 16.0F);
+
+        BakedModel bakedModel = getItemModel(stack).applyTransform(ItemDisplayContext.GUI, renderStack, false);
+        boolean isSideLit = bakedModel.usesBlockLight();
+        if (!isSideLit) {
+            Lighting.setupForFlatItems();
+        }
+
+        MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
+        renderItemModelWithColor(stack, ItemDisplayContext.GUI, bakedModel, renderStack, buffer,
+                LightmapUtil.getPackedFullbrightCoords(), OverlayTexture.NO_OVERLAY, overlayColor, Mth.clamp(alpha, 0, 255));
+        buffer.endBatch();
+
+        if (!isSideLit) {
+            Lighting.setupFor3DItems();
+        }
+
+        Blending.DEFAULT.apply();
+        RenderSystem.disableBlend();
+        RenderSystem.enableDepthTest();
+        renderStack.popPose();
+    }
+
+    public static void mcdefault_renderItemOverlayIntoGUI(Font fr, PoseStack renderStack, ItemStack stack, float pTicks, @Nullable String text) {
+        if (stack.isEmpty()) {
+            return;
+        }
+        renderStack.pushPose();
+        renderStack.translate(0, 0, 100F);
+        if (stack.getCount() > 1 || text != null) {
+            Component display = Component.literal(ObjectUtils.firstNonNull(text, String.valueOf(stack.getCount())));
+            int length = fr.width(display);
+
+            renderStack.pushPose();
+            renderStack.translate(17 - length, 9, 0);
+            RenderingDrawUtils.renderStringAt(display, renderStack, fr, 0xFFFFFFFF, true);
+            renderStack.popPose();
+        }
+
+        if (stack.isBarVisible()) {
+            RenderSystem.disableDepthTest();
+            RenderSystem.disableBlend();
+
+            int barWidth = stack.getBarWidth();
+            int color = stack.getBarColor();
+
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
+                RenderingGuiUtils.rect(buf, renderStack, 2, 13, 0, 13, 2)
+                        .color(0, 0, 0, 255)
+                        .draw();
+                RenderingGuiUtils.rect(buf, renderStack, 2, 13, 0, barWidth, 1)
+                        .color(color >> 16 & 255, color >> 8 & 255, color & 255, 255)
+                        .draw();
+            });
+
+            RenderSystem.enableBlend();
+            RenderSystem.enableDepthTest();
+        }
+
+        LocalPlayer player = Minecraft.getInstance().player;
+        float cooldownPercent = player == null ? 0F : player.getCooldowns().getCooldownPercent(stack.getItem(), pTicks);
+        if (cooldownPercent > 0F) {
+            RenderSystem.disableDepthTest();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+
+            RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
+                RenderingGuiUtils.rect(buf, renderStack, 0, 16F * (1F - cooldownPercent), 0, 16, 16F * cooldownPercent)
+                        .color(255, 255, 255, 127)
+                        .draw();
+            });
+
+            RenderSystem.enableDepthTest();
+        }
+        renderStack.popPose();
+    }
+
+    private static BakedModel getItemModel(ItemStack stack) {
+        return Minecraft.getInstance().getItemRenderer().getModel(stack, Minecraft.getInstance().level, Minecraft.getInstance().player, 0);
+    }
+
+    private static void renderItemModelWithColor(ItemStack stack, net.minecraft.world.item.ItemDisplayContext transformType, BakedModel model, PoseStack renderStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay, Color c, int alpha) {
+        if (!stack.isEmpty()) {
+            renderStack.pushPose();
+            renderStack.translate(-0.5, -0.5, -0.5);
+
+            boolean renderThirdPersonView = transformType == ItemDisplayContext.GUI ||
+                    transformType == ItemDisplayContext.GROUND ||
+                    transformType == ItemDisplayContext.FIXED;
+
+            if (model.isCustomRenderer() || (stack.getItem() == Items.TRIDENT && !renderThirdPersonView)) {
+                int[] colors = new int[] { c.getRed(), c.getGreen(), c.getBlue(), alpha };
+                MultiBufferSource decoratedBuffer = type -> BufferDecoratorBuilder.withColor((r, g, b, a) -> colors).decorate(buffer.getBuffer(type));
+                IClientItemExtensions.of(stack).getCustomRenderer().renderByItem(stack, transformType, renderStack, decoratedBuffer, combinedLight, combinedOverlay);
+            } else {
+                //1.20.1: layered/render-pass models replace the old isLayered()/getLayerModels()
+                for (BakedModel layer : model.getRenderPasses(stack, true)) {
+                    for (RenderType rType : layer.getRenderTypes(stack, true)) {
+                        VertexConsumer vertexBuilder;
+
+                        //Wth are you doing here mojang. Taken from ItemRenderer#renderItem
+                        if (stack.getItem() instanceof CompassItem && stack.hasFoil()) {
+                            renderStack.pushPose();
+                            PoseStack.Pose topEntry = renderStack.last();
+
+                            if (transformType == ItemDisplayContext.GUI) {
+                                topEntry.pose().scale(0.5F);
+                            } else if (transformType.firstPerson()) {
+                                topEntry.pose().scale(0.75F);
+                            }
+                            vertexBuilder = ItemRenderer.getCompassFoilBuffer(buffer, rType, topEntry);
+                            renderStack.popPose();
+                        } else {
+                            vertexBuilder = ItemRenderer.getFoilBuffer(buffer, rType, true, stack.hasFoil());
+                        }
+
+                        renderColoredItemModel(stack, layer, renderStack, vertexBuilder, combinedLight, combinedOverlay, c, alpha);
+                    }
+                }
+            }
+
+            renderStack.popPose();
+        }
+    }
+
+    private static void renderColoredItemModel(ItemStack stack, BakedModel model, PoseStack renderStack, VertexConsumer buffer, int combinedLight, int combinedOverlay, Color color, int alpha) {
+        Color alphaColor = new Color(color.getRed(), color.getGreen(), color.getBlue(), alpha);
+
+        RandomSource renderRand = RandomSource.create();
+        ModelData data = ModelData.EMPTY;
+        for (Direction dir : Direction.values()) {
+            renderRand.setSeed(42);
+            renderColoredQuads(buffer, renderStack, model.getQuads(null, dir, renderRand, data, null), alphaColor, combinedLight, combinedOverlay, stack);
+        }
+
+        renderRand.setSeed(42);
+        renderColoredQuads(buffer, renderStack, model.getQuads(null, null, renderRand, data, null), alphaColor, combinedLight, combinedOverlay, stack);
+    }
+
+    private static void renderColoredQuads(VertexConsumer vb, PoseStack renderStack, List<BakedQuad> quads, Color color, int combinedLight, int combinedOverlay, ItemStack stack) {
+        boolean useOverlayColors = (color.getRGB() & 0xFFFFFF) == 0xFFFFFF && !stack.isEmpty();
+        int i = 0;
+
+        ItemColors itemColors = Minecraft.getInstance().getItemColors();
+        for (int j = quads.size(); i < j; ++i) {
+            BakedQuad bakedquad = quads.get(i);
+            int col = color.getRGB();
+            if (useOverlayColors && bakedquad.isTinted()) {
+                col = itemColors.getColor(stack, bakedquad.getTintIndex());
+            }
+
+            float r = (col >> 16 & 255) / 255F;
+            float g = (col >> 8 & 255) / 255F;
+            float b = (col & 255) / 255F;
+            float a = color.getAlpha() / 255F;
+
+            vb.putBulkData(renderStack.last(), bakedquad, r, g, b, a, combinedLight, combinedOverlay, true);
+        }
+    }
+
+    public static void renderSimpleBlockModel(BlockState state, PoseStack renderStack, VertexConsumer vb) {
+        renderSimpleBlockModel(state, renderStack, vb, BlockPos.ZERO, null, false);
+    }
+
+    public static void renderSimpleBlockModel(BlockState state, PoseStack renderStack, VertexConsumer vb, BlockPos pos, @Nullable BlockEntity te, boolean checkRenderSide) {
+        if (plainRenderWorld == null) {
+            plainRenderWorld = new EmptyRenderWorld(() -> RegistryUtil.client().getValue(Registries.BIOME, Biomes.PLAINS));
+        }
+
+        RenderShape brt = state.getRenderShape();
+        if (brt == RenderShape.INVISIBLE) {
+            return;
+        }
+        BlockRenderDispatcher brd = Minecraft.getInstance().getBlockRenderer();
+        ModelData data = ModelData.EMPTY;
+        if (te != null) {
+            data = te.getModelData();
+        }
+        brd.renderBatched(state, pos, plainRenderWorld, renderStack, vb, checkRenderSide, rand, data, null);
+    }
+
+    public static void renderSimpleBlockModelCurrentWorld(BlockState state, PoseStack renderStack, VertexConsumer buf, int combinedOverlayIn) {
+        renderSimpleBlockModelCurrentWorld(state, renderStack, buf, BlockPos.ZERO, null, combinedOverlayIn, false);
+    }
+
+    public static void renderSimpleBlockModelCurrentWorld(BlockState state, PoseStack renderStack, VertexConsumer buf, BlockPos pos, @Nullable BlockEntity te, int combinedOverlayIn, boolean checkRenderSide) {
+        RenderShape brt = state.getRenderShape();
+        if (brt == RenderShape.INVISIBLE) {
+            return;
+        }
+        BlockRenderDispatcher brd = Minecraft.getInstance().getBlockRenderer();
+        ModelData data = ModelData.EMPTY;
+        if (te != null) {
+            data = te.getModelData();
+        }
+        if (brt == RenderShape.MODEL) {
+            BakedModel model = brd.getBlockModel(state);
+            ModelBlockRenderer renderer = brd.getModelRenderer();
+            renderer.tesselateBlock(Minecraft.getInstance().level, model, state, pos, renderStack, buf, checkRenderSide, rand, state.getSeed(pos), combinedOverlayIn, data, null);
         }
     }
 }
