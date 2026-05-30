@@ -169,6 +169,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/base/client/ItemOverlayRender.java'
     include 'hellfirepvp/astralsorcery/common/perk/tick/PlayerTickPerk.java'
     include 'hellfirepvp/astralsorcery/common/perk/CooldownPerk.java'
+    include 'hellfirepvp/astralsorcery/common/perk/PerkLevelManager.java'
     include 'hellfirepvp/astralsorcery/common/item/wand/WandInteractable.java'
     include 'hellfirepvp/astralsorcery/common/container/slot/SlotUnclickable.java'
 
@@ -344,6 +345,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/loot/CopyConstellation.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationRenderInfos.java'
     include 'hellfirepvp/astralsorcery/common/constellation/world/ActiveCelestialsHandler.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/world/DayTimeHelper.java'
     include 'hellfirepvp/astralsorcery/common/block/base/BlockStarlightRecipient.java'
 
     // block-base templates (stairs/slab/flower); harvest-tool overrides dropped (tag-driven now)
