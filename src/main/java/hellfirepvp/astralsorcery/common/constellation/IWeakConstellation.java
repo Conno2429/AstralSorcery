@@ -8,14 +8,14 @@
 
 package hellfirepvp.astralsorcery.common.constellation;
 
-import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
-import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
-import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.ITextProperties;
-import net.minecraft.util.text.TranslationTextComponent;
-
-import javax.annotation.Nullable;
+// PORT (1.20.1, reduced big-bang): getConstellationEffect()/getMantleEffect() are cut — their
+// element types (ConstellationEffectProvider, mantle.MantleEffect) and the backing RegistriesAS
+// fields pull the client-effect/render subsystem. Restore both when that subsystem lands.
+//import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
+//import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
+//import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -26,25 +26,25 @@ import javax.annotation.Nullable;
  */
 public interface IWeakConstellation extends IConstellation {
 
-    @Nullable
-    default public ConstellationEffectProvider getConstellationEffect() {
-        return RegistriesAS.REGISTRY_CONSTELLATION_EFFECT.getValue(this.getRegistryName());
+    //@Nullable
+    //default public ConstellationEffectProvider getConstellationEffect() {
+    //    return RegistriesAS.REGISTRY_CONSTELLATION_EFFECT.getValue(this.getRegistryName());
+    //}
+
+    //@Nullable
+    //default public MantleEffect getMantleEffect() {
+    //    return RegistriesAS.REGISTRY_MANTLE_EFFECT.getValue(this.getRegistryName());
+    //}
+
+    default public MutableComponent getInfoRitualEffect() {
+        return Component.translatable(this.getTranslationKey() + ".ritual");
     }
 
-    @Nullable
-    default public MantleEffect getMantleEffect() {
-        return RegistriesAS.REGISTRY_MANTLE_EFFECT.getValue(this.getRegistryName());
+    default public MutableComponent getInfoCorruptedRitualEffect() {
+        return Component.translatable(this.getTranslationKey() + ".corruption");
     }
 
-    default public ITextComponent getInfoRitualEffect() {
-        return new TranslationTextComponent(this.getTranslationKey() + ".ritual");
-    }
-
-    default public ITextComponent getInfoCorruptedRitualEffect() {
-        return new TranslationTextComponent(this.getTranslationKey() + ".corruption");
-    }
-
-    default public ITextComponent getInfoMantleEffect() {
-        return new TranslationTextComponent(this.getTranslationKey() + ".mantle");
+    default public MutableComponent getInfoMantleEffect() {
+        return Component.translatable(this.getTranslationKey() + ".mantle");
     }
 }

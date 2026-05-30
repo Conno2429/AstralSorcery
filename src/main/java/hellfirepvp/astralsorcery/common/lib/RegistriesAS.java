@@ -11,7 +11,7 @@ package hellfirepvp.astralsorcery.common.lib;
 import hellfirepvp.astralsorcery.AstralSorcery;
 // PORT (reduced-foundation): registry-element-type imports are re-added one-by-one as each
 // element subsystem lands. Only PropertyUsage (crystal usages) is ported so far.
-//import hellfirepvp.astralsorcery.common.constellation.IConstellation;
+import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 //import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
 //import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
 //import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
@@ -50,7 +50,7 @@ public class RegistriesAS {
     public static final ResourceLocation REGISTRY_NAME_CRYSTAL_USAGES = AstralSorcery.key("attribute_crystal_usages");
     public static final ResourceLocation REGISTRY_NAME_ALTAR_EFFECTS = AstralSorcery.key("altar_recipe_effects");
 
-    //public static IForgeRegistry<IConstellation> REGISTRY_CONSTELLATIONS;
+    public static IForgeRegistry<IConstellation> REGISTRY_CONSTELLATIONS;
     //public static IForgeRegistry<ConstellationEffectProvider> REGISTRY_CONSTELLATION_EFFECT;
     //public static IForgeRegistry<MantleEffect> REGISTRY_MANTLE_EFFECT;
     //public static IForgeRegistry<EngravingEffect> REGISTRY_ENGRAVING_EFFECT;

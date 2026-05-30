@@ -20,9 +20,10 @@ import javax.annotation.Nullable;
  * types pervasively expect to know their own {@link ResourceLocation} name, so we restore that
  * behaviour by storing it on the object itself (field-on-object approach) — see {@link ForgeRegistryEntry}.
  *
- * NOTE: the old {@code getRegistryType()} method is intentionally NOT reproduced yet — its only
- * consumers (the InternalRegistryPrimer mechanism and IConstellation) are not ported. Add it here
- * when that registry machinery is ported, with its real requirements visible.
+ * The old {@code getRegistryType()} method is restored here as a {@code null}-returning DEFAULT
+ * (not abstract): IConstellation overrides it with its real {@code IConstellation.class}, while the
+ * other element types (PropertyUsage, StructureType, ...) inherit the harmless null default — their
+ * only real consumer (the InternalRegistryPrimer mechanism) is not ported yet.
  *
  * This class is part of the Astral Sorcery Mod
  */
@@ -35,5 +36,10 @@ public interface IForgeRegistryEntry<V> {
 
     default V setRegistryName(String name) {
         return setRegistryName(new ResourceLocation(name));
+    }
+
+    @Nullable
+    default Class<V> getRegistryType() {
+        return null;
     }
 }

@@ -10,7 +10,7 @@ package hellfirepvp.astralsorcery.common.constellation;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -27,7 +27,9 @@ public class ConstellationRegistry {
     private static final SortedSet<IMajorConstellation> majorConstellations = new TreeSet<>();
     private static final SortedSet<IWeakConstellation> weakConstellations = new TreeSet<>();
     private static final SortedSet<IMinorConstellation> minorConstellations = new TreeSet<>();
-    private static final SortedSet<IConstellationSpecialShowup> specialShowupConstellations = new TreeSet<>();
+    // PORT (1.20.1, reduced big-bang): IConstellationSpecialShowup pulls the unported config
+    // subsystem (GeneralConfig). Re-enable the special-showup set + accessor when that lands.
+    //private static final SortedSet<IConstellationSpecialShowup> specialShowupConstellations = new TreeSet<>();
 
     public static <T extends IConstellation> void addConstellation(T constellation) {
         if (constellation instanceof IWeakConstellation) {
@@ -42,9 +44,9 @@ public class ConstellationRegistry {
             AstralSorcery.log.warn("Skipping specific constellation registration...");
             throw new IllegalArgumentException("Tried to register non-minor, non-weak and non-major constellation.");
         }
-        if (constellation instanceof IConstellationSpecialShowup) {
-            specialShowupConstellations.add((IConstellationSpecialShowup) constellation);
-        }
+        //if (constellation instanceof IConstellationSpecialShowup) {
+        //    specialShowupConstellations.add((IConstellationSpecialShowup) constellation);
+        //}
     }
 
     @Nullable
@@ -52,9 +54,9 @@ public class ConstellationRegistry {
         return RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(name);
     }
 
-    public static Collection<IConstellationSpecialShowup> getSpecialShowupConstellations() {
-        return Collections.unmodifiableCollection(specialShowupConstellations);
-    }
+    //public static Collection<IConstellationSpecialShowup> getSpecialShowupConstellations() {
+    //    return Collections.unmodifiableCollection(specialShowupConstellations);
+    //}
 
     public static Collection<IWeakConstellation> getWeakConstellations() {
         return Collections.unmodifiableCollection(weakConstellations);

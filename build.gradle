@@ -290,6 +290,14 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/research/PlayerPerkAllocation.java'
     include 'hellfirepvp/astralsorcery/common/constellation/star/StarConnection.java'
 
+    // constellation interface keystone (reduced big-bang): IConstellation + 3 sibling interfaces
+    // + ConstellationRegistry. PlayerProgress/EngravingEffect/Mantle/MoonPhase/special-showup edges stubbed.
+    include 'hellfirepvp/astralsorcery/common/constellation/IConstellation.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/IWeakConstellation.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/IMajorConstellation.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/IMinorConstellation.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/ConstellationRegistry.java'
+
     // block-base templates (stairs/slab/flower); harvest-tool overrides dropped (tag-driven now)
     include 'hellfirepvp/astralsorcery/common/block/base/template/BlockStairsTemplate.java'
     include 'hellfirepvp/astralsorcery/common/block/base/template/BlockSlabTemplate.java'

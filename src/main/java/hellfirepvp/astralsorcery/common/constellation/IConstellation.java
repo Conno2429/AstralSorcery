@@ -8,23 +8,26 @@
 
 package hellfirepvp.astralsorcery.common.constellation;
 
-import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
+// PORT (1.20.1, reduced big-bang): EngravingEffect + PlayerProgress edges are intentionally cut.
+// getEngravingEffect() is stubbed to return null (perk/ItemUtils subsystem unported), and
+// canDiscover dropped its PlayerProgress param (research/networking SCC unported). Re-enable both
+// when their subsystems land.
+//import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
+//import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.constellation.star.StarConnection;
 import hellfirepvp.astralsorcery.common.constellation.star.StarLocation;
-import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
-import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.tags.ITag;
-import net.minecraft.util.IItemProvider;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.IFormattableTextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
-import net.minecraftforge.registries.IForgeRegistryEntry;
+import hellfirepvp.astralsorcery.common.lib.registry.IForgeRegistryEntry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 
 import javax.annotation.Nullable;
 import java.awt.*;
@@ -65,11 +68,11 @@ public interface IConstellation extends IForgeRegistryEntry<IConstellation>, Com
 
     public String getTranslationKey();
 
-    default public IFormattableTextComponent getConstellationName() {
-        return new TranslationTextComponent(this.getTranslationKey());
+    default public MutableComponent getConstellationName() {
+        return Component.translatable(this.getTranslationKey());
     }
 
-    default public IFormattableTextComponent getConstellationTypeDescription() {
+    default public MutableComponent getConstellationTypeDescription() {
         String type = "unknown";
         if (this instanceof IMajorConstellation) {
             type = "major";
@@ -78,19 +81,19 @@ public interface IConstellation extends IForgeRegistryEntry<IConstellation>, Com
         } else if (this instanceof IMinorConstellation) {
             type = "minor";
         }
-        return new TranslationTextComponent(String.format("astralsorcery.journal.constellation.type.%s", type));
+        return Component.translatable(String.format("astralsorcery.journal.constellation.type.%s", type));
     }
 
-    default public IFormattableTextComponent getConstellationTag() {
-        return new TranslationTextComponent(this.getTranslationKey() + ".tag");
+    default public MutableComponent getConstellationTag() {
+        return Component.translatable(this.getTranslationKey() + ".tag");
     }
 
-    default public IFormattableTextComponent getConstellationDescription() {
-        return new TranslationTextComponent(this.getTranslationKey() + ".description");
+    default public MutableComponent getConstellationDescription() {
+        return Component.translatable(this.getTranslationKey() + ".description");
     }
 
-    default public IFormattableTextComponent getConstellationEnchantmentDescription() {
-        return new TranslationTextComponent(this.getTranslationKey() + ".enchantments");
+    default public MutableComponent getConstellationEnchantmentDescription() {
+        return Component.translatable(this.getTranslationKey() + ".enchantments");
     }
 
     public static String getDefaultSaveKey() {
@@ -100,20 +103,22 @@ public interface IConstellation extends IForgeRegistryEntry<IConstellation>, Com
     public List<Ingredient> getConstellationSignatureItems();
 
     @Nullable
-    default public EngravingEffect getEngravingEffect() {
-        return RegistriesAS.REGISTRY_ENGRAVING_EFFECT.getValue(this.getRegistryName());
+    default public Object getEngravingEffect() {
+        // PORT (1.20.1): EngravingEffect + REGISTRY_ENGRAVING_EFFECT unported (perk/ItemUtils SCC).
+        // Returns null until the engraving subsystem lands; restore the real lookup + return type then.
+        return null;
     }
 
     default public IConstellation addSignatureItem(ItemStack item) {
-        return this.addSignatureItem(() -> Ingredient.fromStacks(item));
+        return this.addSignatureItem(() -> Ingredient.of(item));
     }
 
-    default public IConstellation addSignatureItem(IItemProvider item) {
-        return this.addSignatureItem(() -> Ingredient.fromItems(item));
+    default public IConstellation addSignatureItem(ItemLike item) {
+        return this.addSignatureItem(() -> Ingredient.of(item));
     }
 
-    default public IConstellation addSignatureItem(ITag<Item> tag) {
-        return this.addSignatureItem(() -> Ingredient.fromTag(tag));
+    default public IConstellation addSignatureItem(TagKey<Item> tag) {
+        return this.addSignatureItem(() -> Ingredient.of(tag));
     }
 
     public IConstellation addSignatureItem(Supplier<Ingredient> ingredient);
@@ -130,23 +135,25 @@ public interface IConstellation extends IForgeRegistryEntry<IConstellation>, Com
         return ColorsAS.CONSTELLATION_TYPE_WEAK;
     }
 
-    boolean canDiscover(PlayerEntity player, PlayerProgress progress);
+    // PORT (1.20.1): dropped the PlayerProgress param (research/networking SCC unported). Restore the
+    // two-arg form canDiscover(Player, PlayerProgress) when the research subsystem lands.
+    boolean canDiscover(Player player);
 
-    default public void writeToNBT(CompoundNBT compound) {
+    default public void writeToNBT(CompoundTag compound) {
         writeToNBT(compound, getDefaultSaveKey());
     }
 
-    default public void writeToNBT(CompoundNBT compound, String key) {
+    default public void writeToNBT(CompoundTag compound, String key) {
         compound.putString(key, getRegistryName().toString());
     }
 
     @Nullable
-    public static IConstellation readFromNBT(CompoundNBT compound) {
+    public static IConstellation readFromNBT(CompoundTag compound) {
         return readFromNBT(compound, getDefaultSaveKey());
     }
 
     @Nullable
-    public static IConstellation readFromNBT(CompoundNBT compound, String key) {
+    public static IConstellation readFromNBT(CompoundTag compound, String key) {
         return ConstellationRegistry.getConstellation(new ResourceLocation(compound.getString(key)));
     }
 
