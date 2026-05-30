@@ -173,6 +173,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/tick/PlayerTickPerk.java'
     include 'hellfirepvp/astralsorcery/common/perk/CooldownPerk.java'
     include 'hellfirepvp/astralsorcery/common/perk/PerkLevelManager.java'
+    include 'hellfirepvp/astralsorcery/common/perk/AllocationStatus.java'
     include 'hellfirepvp/astralsorcery/common/item/wand/WandInteractable.java'
     include 'hellfirepvp/astralsorcery/common/container/slot/SlotUnclickable.java'
 
@@ -345,6 +346,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/tool/CrystalToolTier.java'
     include 'hellfirepvp/astralsorcery/common/event/EventFlags.java'
     include 'hellfirepvp/astralsorcery/client/screen/helper/ScalingPoint.java'
+    include 'hellfirepvp/astralsorcery/client/screen/helper/SizeHandler.java'
     include 'hellfirepvp/astralsorcery/client/screen/helper/ScreenRenderBoundingBox.java'
 
     // First incrementally re-added play packet (server->client step-assist sync)
@@ -466,6 +468,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/RenderingGuiUtils.java'
     include 'hellfirepvp/astralsorcery/client/lib/TexturesAS.java'
     include 'hellfirepvp/astralsorcery/client/lib/SpritesAS.java'
+    include 'hellfirepvp/astralsorcery/client/registry/RegistrySprites.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationBackgroundInfo.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/amulet/AmuletEnchantment.java'
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/SimpleShapelessRecipeBuilder.java'
