@@ -148,6 +148,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/source/ModifierSource.java'
     // lib reference-holders (self-contained static declarations):
     include 'hellfirepvp/astralsorcery/common/lib/ColorsAS.java'
+    include 'hellfirepvp/astralsorcery/common/lib/ConstellationsAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/DataSerializersAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/EnchantmentsAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/PerkNamesAS.java'
