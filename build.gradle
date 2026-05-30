@@ -356,6 +356,8 @@ sourceSets.main.java {
 
     // config-backed data registries (ConfigDataAdapter subclasses; entries already ported)
     include 'hellfirepvp/astralsorcery/common/data/config/registry/EntityTransmutationRegistry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/OreBlockRarityRegistry.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/registry/OreItemRarityRegistry.java'
     include 'hellfirepvp/astralsorcery/common/data/config/registry/FluidRarityRegistry.java'
     include 'hellfirepvp/astralsorcery/common/data/config/registry/AmuletEnchantmentRegistry.java'
     include 'hellfirepvp/astralsorcery/common/data/config/registry/TechnicalEntityRegistry.java'
