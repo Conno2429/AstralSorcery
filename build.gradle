@@ -183,6 +183,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/render/IDrawRenderTypeBuffer.java'
     include 'hellfirepvp/astralsorcery/client/lib/RenderTypesAS.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingUtils.java'
+    include 'hellfirepvp/astralsorcery/client/util/RenderingDrawUtils.java'
     include 'hellfirepvp/astralsorcery/client/effect/function/RefreshFunction.java'
     include 'hellfirepvp/astralsorcery/client/effect/EntityComplexFX.java'
     include 'hellfirepvp/astralsorcery/client/effect/function/VFXAlphaFunction.java'
