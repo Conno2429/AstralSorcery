@@ -360,6 +360,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/world/RockCrystalBuffer.java'
     include 'hellfirepvp/astralsorcery/common/tile/base/TileRequiresMultiblock.java'
     include 'hellfirepvp/astralsorcery/common/capability/ChunkFluidEntry.java'
+    include 'hellfirepvp/astralsorcery/common/lib/StructureTypesAS.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/progression/JournalCluster.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/bookmark/BookmarkProvider.java'
+    include 'hellfirepvp/astralsorcery/client/util/image/SkyImageGenerator.java'
 }
 
 mixin {
