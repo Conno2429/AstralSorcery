@@ -348,6 +348,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crafting/helper/CraftingFocusStack.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingVectorUtils.java'
     include 'hellfirepvp/astralsorcery/client/lib/TexturesAS.java'
+    include 'hellfirepvp/astralsorcery/client/constellation/ConstellationBackgroundInfo.java'
+    include 'hellfirepvp/astralsorcery/common/enchantment/amulet/AmuletEnchantment.java'
 }
 
 mixin {
