@@ -313,6 +313,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/loot/CopyConstellation.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationRenderInfos.java'
     include 'hellfirepvp/astralsorcery/common/constellation/world/ActiveCelestialsHandler.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/BlockStarlightRecipient.java'
 
     // block-base templates (stairs/slab/flower); harvest-tool overrides dropped (tag-driven now)
     include 'hellfirepvp/astralsorcery/common/block/base/template/BlockStairsTemplate.java'
