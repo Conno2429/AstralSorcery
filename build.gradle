@@ -365,6 +365,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/screen/journal/bookmark/BookmarkProvider.java'
     include 'hellfirepvp/astralsorcery/client/util/image/SkyImageGenerator.java'
     include 'hellfirepvp/astralsorcery/client/screen/base/InputScreen.java'
+    include 'hellfirepvp/astralsorcery/common/world/placement/config/ChanceConfig.java'
+    include 'hellfirepvp/astralsorcery/common/world/feature/config/ReplaceBlockConfig.java'
 }
 
 mixin {
