@@ -255,6 +255,7 @@ sourceSets.main.java {
 
     // Small standalone data/enum leaves
     include 'hellfirepvp/astralsorcery/common/constellation/star/StarLocation.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/starmap/ConnectionPattern.java'
     include 'hellfirepvp/astralsorcery/common/data/research/ProgressionTier.java'
     include 'hellfirepvp/astralsorcery/common/data/research/PerkRemovalResult.java'
     include 'hellfirepvp/astralsorcery/common/item/quality/GemQuality.java'
