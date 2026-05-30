@@ -160,6 +160,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/base/BlockDynamicColor.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/base/ClientData.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/base/ClientDataReader.java'
+    include 'hellfirepvp/astralsorcery/common/data/world/RockCrystalBuffer.java'
     include 'hellfirepvp/astralsorcery/common/data/world/StorageNetworkBuffer.java'
     include 'hellfirepvp/astralsorcery/common/item/base/AlignmentChargeRevealer.java'
     include 'hellfirepvp/astralsorcery/common/item/base/AlignmentChargeConsumer.java'
