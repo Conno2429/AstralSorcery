@@ -11,12 +11,12 @@ package hellfirepvp.astralsorcery.client.util.sound;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.sound.CategorizedSoundEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.ISound;
-import net.minecraft.client.audio.ITickableSound;
-import net.minecraft.client.audio.SimpleSound;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 
 import java.util.function.Predicate;
 
@@ -27,7 +27,7 @@ import java.util.function.Predicate;
  * Created by HellFirePvP
  * Date: 30.06.2019 / 22:59
  */
-public class PositionedLoopSound extends SimpleSound implements ITickableSound, ISound {
+public class PositionedLoopSound extends SimpleSoundInstance implements TickableSoundInstance {
 
     private Predicate<PositionedLoopSound> func = null;
     private boolean hasStoppedPlaying = false;
@@ -37,8 +37,8 @@ public class PositionedLoopSound extends SimpleSound implements ITickableSound, 
         this(sound, sound.getCategory(), volume, pitch, pos, isGlobal);
     }
 
-    public PositionedLoopSound(SoundEvent sound, SoundCategory category, float volume, float pitch, Vector3 pos, boolean isGlobal) {
-        super(sound.getName(), category, volume, pitch, true, 0, AttenuationType.LINEAR, (float) pos.getX(), (float) pos.getY(), (float) pos.getZ(), isGlobal);
+    public PositionedLoopSound(SoundEvent sound, SoundSource category, float volume, float pitch, Vector3 pos, boolean isGlobal) {
+        super(sound.getLocation(), category, volume, pitch, SoundInstance.createUnseededRandom(), true, 0, SoundInstance.Attenuation.LINEAR, pos.getX(), pos.getY(), pos.getZ(), isGlobal);
     }
 
     public void setRefreshFunction(Predicate<PositionedLoopSound> func) {
@@ -46,17 +46,17 @@ public class PositionedLoopSound extends SimpleSound implements ITickableSound, 
     }
 
     @Override
-    public boolean isDonePlaying() {
+    public boolean isStopped() {
         hasStoppedPlaying = func == null || func.test(this);
         return hasStoppedPlaying;
     }
 
     public boolean hasStoppedPlaying() {
-        return hasStoppedPlaying || !Minecraft.getInstance().getSoundHandler().isPlaying(this);
+        return hasStoppedPlaying || !Minecraft.getInstance().getSoundManager().isActive(this);
     }
 
     public void setVolumeMultiplier(float volumeMultiplier) {
-        this.volumeMultiplier = MathHelper.clamp(volumeMultiplier, 0F, 1F);
+        this.volumeMultiplier = Mth.clamp(volumeMultiplier, 0F, 1F);
     }
 
     @Override

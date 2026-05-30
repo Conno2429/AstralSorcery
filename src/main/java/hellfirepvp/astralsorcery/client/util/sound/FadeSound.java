@@ -11,16 +11,16 @@ package hellfirepvp.astralsorcery.client.util.sound;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.sound.CategorizedSoundEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.ISound;
-import net.minecraft.client.audio.ITickableSound;
-import net.minecraft.client.audio.SimpleSound;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvent;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 
 import java.util.function.Predicate;
 
-public class FadeSound extends SimpleSound implements ITickableSound, ISound {
+public class FadeSound extends SimpleSoundInstance implements TickableSoundInstance {
 
     private Predicate<FadeSound> func = null;
     private boolean hasStoppedPlaying = false;
@@ -36,8 +36,8 @@ public class FadeSound extends SimpleSound implements ITickableSound, ISound {
         this(sound, sound.getCategory(), volume, pitch, pos, isGlobal);
     }
 
-    public FadeSound(SoundEvent sound, SoundCategory category, float volume, float pitch, Vector3 pos, boolean isGlobal) {
-        super(sound.getName(), category, volume, pitch, true, 0, AttenuationType.LINEAR, (float) pos.getX(), (float) pos.getY(), (float) pos.getZ(), isGlobal);
+    public FadeSound(SoundEvent sound, SoundSource category, float volume, float pitch, Vector3 pos, boolean isGlobal) {
+        super(sound.getLocation(), category, volume, pitch, SoundInstance.createUnseededRandom(), true, 0, SoundInstance.Attenuation.LINEAR, pos.getX(), pos.getY(), pos.getZ(), isGlobal);
     }
 
     public void setRefreshFunction(Predicate<FadeSound> func) {
@@ -55,22 +55,22 @@ public class FadeSound extends SimpleSound implements ITickableSound, ISound {
     }
 
     @Override
-    public boolean isDonePlaying() {
+    public boolean isStopped() {
         return (this.hasStoppedPlaying = (func == null || func.test(this))) && this.stopTick > this.fadeOutTicks;
     }
 
     public boolean hasStoppedPlaying() {
-        return hasStoppedPlaying || !Minecraft.getInstance().getSoundHandler().isPlaying(this);
+        return hasStoppedPlaying || !Minecraft.getInstance().getSoundManager().isActive(this);
     }
 
     public void setVolumeMultiplier(float volumeMultiplier) {
-        this.volumeMultiplier = MathHelper.clamp(volumeMultiplier, 0F, 1F);
+        this.volumeMultiplier = Mth.clamp(volumeMultiplier, 0F, 1F);
     }
 
     @Override
     public float getVolume() {
-        float mulFadeIn = MathHelper.clamp(this.tick / this.fadeInTicks, 0F, 1F);
-        float mulFadeOut = MathHelper.clamp(1F - this.stopTick / this.fadeOutTicks, 0F, 1F);
+        float mulFadeIn = Mth.clamp(this.tick / this.fadeInTicks, 0F, 1F);
+        float mulFadeOut = Mth.clamp(1F - this.stopTick / this.fadeOutTicks, 0F, 1F);
         return mulFadeIn * mulFadeOut * super.getVolume()* volumeMultiplier;
     }
 
@@ -83,7 +83,7 @@ public class FadeSound extends SimpleSound implements ITickableSound, ISound {
     }
 
     @Override
-    public boolean canBeSilent() {
+    public boolean canStartSilent() {
         return true;
     }
 }
