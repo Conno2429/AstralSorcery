@@ -10,14 +10,17 @@ package hellfirepvp.astralsorcery.common.tile.base;
 
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import hellfirepvp.astralsorcery.common.util.log.LogCategory;
+//PORT: LogCategory pulls the unported config subsystem (ConfigEntry -> CommonConfig);
+//the single diagnostic STRUCTURE_MATCH log call below is commented out until it lands.
+//import hellfirepvp.astralsorcery.common.util.log.LogCategory;
 import hellfirepvp.observerlib.api.ChangeSubscriber;
 import hellfirepvp.observerlib.api.ObserverHelper;
 import hellfirepvp.observerlib.common.change.ChangeObserverStructure;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.tileentity.ITickableTileEntity;
-import net.minecraft.tileentity.TileEntityType;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nullable;
 
@@ -28,7 +31,7 @@ import javax.annotation.Nullable;
  * Created by HellFirePvP
  * Date: 02.08.2016 / 17:34
  */
-public abstract class TileEntityTick extends TileEntitySynchronized implements ITickableTileEntity, TileRequiresMultiblock {
+public abstract class TileEntityTick extends TileEntitySynchronized implements TileRequiresMultiblock {
 
     private boolean doesSeeSky = false;
     private int lastUpdateTick = -1;
@@ -38,11 +41,12 @@ public abstract class TileEntityTick extends TileEntitySynchronized implements I
 
     protected int ticksExisted = 0;
 
-    protected TileEntityTick(TileEntityType<?> tileEntityTypeIn) {
-        super(tileEntityTypeIn);
+    protected TileEntityTick(BlockEntityType<?> tileEntityTypeIn, BlockPos pos, BlockState state) {
+        super(tileEntityTypeIn, pos, state);
     }
 
-    @Override
+    //PORT: 1.18 removed ITickableTileEntity; ticking is now driven by a BlockEntityTicker
+    //supplied by the block's getTicker(). Kept as a plain tick() to wire up when blocks land.
     public void tick() {
         if (ticksExisted == 0) {
             onFirstTick();
@@ -70,7 +74,7 @@ public abstract class TileEntityTick extends TileEntitySynchronized implements I
     }
 
     public boolean doesSeeSky() {
-        if (getWorld().isRemote()) {
+        if (getLevel().isClientSide()) {
             return this.doesSeeSky;
         }
 
@@ -78,7 +82,7 @@ public abstract class TileEntityTick extends TileEntitySynchronized implements I
             lastUpdateTick = ticksExisted;
 
             boolean prevSky = doesSeeSky;
-            boolean newSky = MiscUtils.canSeeSky(this.getWorld(), this.getPos().up(), true, this.seesSkyInNoSkyWorlds(), this.doesSeeSky);
+            boolean newSky = MiscUtils.canSeeSky(this.getLevel(), this.getBlockPos().above(), true, this.seesSkyInNoSkyWorlds(), this.doesSeeSky);
             if (prevSky != newSky) {
                 this.notifySkyStateUpdate(prevSky, newSky);
                 this.doesSeeSky = newSky;
@@ -89,7 +93,7 @@ public abstract class TileEntityTick extends TileEntitySynchronized implements I
     }
 
     public boolean hasMultiblock() {
-        if (getWorld().isRemote()) {
+        if (getLevel().isClientSide()) {
             return this.hasMultiblock;
         }
 
@@ -101,14 +105,15 @@ public abstract class TileEntityTick extends TileEntitySynchronized implements I
 
         refreshMatcher();
         if (this.structureMatch == null) {
-            this.structureMatch = this.getRequiredStructureType().observe(getWorld(), getPos());
+            this.structureMatch = this.getRequiredStructureType().observe(getLevel(), getBlockPos());
         }
         boolean prevFound = this.hasMultiblock;
-        boolean found = this.structureMatch.isValid(getWorld());
+        boolean found = this.structureMatch.isValid(getLevel());
         if (prevFound != found) {
-            LogCategory.STRUCTURE_MATCH.info(() ->
-                    "Structure match updated: " + this.getClass().getName() + " at " + this.getPos() +
-                            " (" + this.hasMultiblock + " -> " + found + ")");
+            //PORT: re-enable when LogCategory/config subsystem lands
+            //LogCategory.STRUCTURE_MATCH.info(() ->
+            //        "Structure match updated: " + this.getClass().getName() + " at " + this.getBlockPos() +
+            //                " (" + this.hasMultiblock + " -> " + found + ")");
             this.notifyMultiblockStateUpdate(prevFound, found);
             this.hasMultiblock = found;
             this.markForUpdate();
@@ -122,12 +127,12 @@ public abstract class TileEntityTick extends TileEntitySynchronized implements I
             //Same registry name as the structure type.
             ResourceLocation key = this.structureMatch.getObserver().getProviderRegistryName();
             if (struct == null || !key.equals(struct.getRegistryName())) {
-                ObserverHelper.getHelper().removeObserver(getWorld(), getPos());
+                ObserverHelper.getHelper().removeObserver(getLevel(), getBlockPos());
                 this.structureMatch = null;
             }
         }
-        if (struct == null && ObserverHelper.getHelper().getSubscriber(getWorld(), getPos()) != null) {
-            ObserverHelper.getHelper().removeObserver(getWorld(), getPos());
+        if (struct == null && ObserverHelper.getHelper().getSubscriber(getLevel(), getBlockPos()) != null) {
+            ObserverHelper.getHelper().removeObserver(getLevel(), getBlockPos());
         }
     }
 
@@ -145,16 +150,16 @@ public abstract class TileEntityTick extends TileEntitySynchronized implements I
     protected void notifyMultiblockStateUpdate(boolean hadMultiblockPrev, boolean hasMultiblockNow) {}
 
     @Override
-    public void readCustomNBT(CompoundNBT compound) {
+    public void readCustomNBT(CompoundTag compound) {
         super.readCustomNBT(compound);
-        
+
         this.ticksExisted = compound.getInt("ticksExisted");
         this.doesSeeSky = compound.getBoolean("doesSeeSky");
         this.hasMultiblock = compound.getBoolean("hasMultiblock");
     }
 
     @Override
-    public void writeCustomNBT(CompoundNBT compound) {
+    public void writeCustomNBT(CompoundTag compound) {
         super.writeCustomNBT(compound);
 
         compound.putInt("ticksExisted", this.ticksExisted);
