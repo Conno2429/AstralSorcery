@@ -77,7 +77,7 @@ public abstract class FXSourceOrbital<E extends EntityVisualFX, T extends BatchR
 
     @Override
     public void tickSpawnFX(Function<Vector3, E> effectRegistrar) {
-        if (Minecraft.getInstance().isGamePaused()) {
+        if (Minecraft.getInstance().isPaused()) {
             return;
         }
         for (int branch = 0; branch < this.branches; branch++) {
