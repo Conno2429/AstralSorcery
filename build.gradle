@@ -368,6 +368,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/model/armor/CustomArmorModel.java'
     include 'hellfirepvp/astralsorcery/client/resource/AbstractRenderableTexture.java'
     include 'hellfirepvp/astralsorcery/client/sky/astral/AstralSkyRendererSetup.java'
+    include 'hellfirepvp/astralsorcery/client/event/ItemHeldEffectRenderer.java'
+    include 'hellfirepvp/astralsorcery/client/event/OverlayRenderer.java'
     include 'hellfirepvp/astralsorcery/client/util/word/RandomWordGenerator.java'
     include 'hellfirepvp/astralsorcery/client/util/word/WordGeneratorEnglish.java'
     include 'hellfirepvp/astralsorcery/client/util/word/WordGeneratorChinese.java'

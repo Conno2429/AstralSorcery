@@ -8,13 +8,13 @@
 
 package hellfirepvp.astralsorcery.client.event;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import hellfirepvp.astralsorcery.common.item.base.client.ItemHeldRender;
 import net.minecraft.client.Minecraft;
-import net.minecraft.inventory.EquipmentSlotType;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 
@@ -35,23 +35,26 @@ public class ItemHeldEffectRenderer {
         bus.addListener(EventPriority.LOWEST, this::onHeldRender);
     }
 
-    private void onHeldRender(RenderWorldLastEvent event) {
-        float pTicks = event.getPartialTicks();
-        MatrixStack renderStack = event.getMatrixStack();
+    private void onHeldRender(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) {
+            return;
+        }
+        float pTicks = event.getPartialTick();
+        PoseStack renderStack = event.getPoseStack();
 
-        if (Minecraft.getInstance().player == null || Minecraft.getInstance().world == null) {
+        if (Minecraft.getInstance().player == null || Minecraft.getInstance().level == null) {
             return;
         }
 
 
-        for (EquipmentSlotType type : EquipmentSlotType.values()) {
-            if (doHeldRender(Minecraft.getInstance().player.getItemStackFromSlot(type), renderStack, pTicks)) {
+        for (EquipmentSlot type : EquipmentSlot.values()) {
+            if (doHeldRender(Minecraft.getInstance().player.getItemBySlot(type), renderStack, pTicks)) {
                 break;
             }
         }
     }
 
-    private boolean doHeldRender(ItemStack heldItem, MatrixStack renderStack, float pTicks) {
+    private boolean doHeldRender(ItemStack heldItem, PoseStack renderStack, float pTicks) {
         if (heldItem.isEmpty()) {
             return false;
         }
