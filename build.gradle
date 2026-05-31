@@ -642,6 +642,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/screen/journal/perk/group/PerkPointHaloRenderGroup.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/perk/PerkTreeSizeHandler.java'
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktShootEntity.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/ConstellationGenerator.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/BlockCrystalContainer.java'
 }
 
 mixin {
