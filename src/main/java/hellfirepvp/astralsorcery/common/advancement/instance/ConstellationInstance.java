@@ -16,11 +16,11 @@ import hellfirepvp.astralsorcery.common.constellation.IMajorConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IMinorConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
-import net.minecraft.advancements.criterion.CriterionInstance;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.loot.ConditionArraySerializer;
-import net.minecraft.util.JSONUtils;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.critereon.SerializationContext;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -33,7 +33,7 @@ import java.util.Set;
  * Created by HellFirePvP
  * Date: 11.05.2020 / 20:26
  */
-public class ConstellationInstance extends CriterionInstance {
+public class ConstellationInstance extends AbstractCriterionTriggerInstance {
 
     private boolean constellationMajor = false;
     private boolean constellationWeak = false;
@@ -41,7 +41,7 @@ public class ConstellationInstance extends CriterionInstance {
     private final Set<IConstellation> constellations = new HashSet<>();
 
     private ConstellationInstance(ResourceLocation id) {
-        super(id, EntityPredicate.AndPredicate.ANY_AND);
+        super(id, ContextAwarePredicate.ANY);
     }
 
     public static ConstellationInstance any(ResourceLocation type) {
@@ -73,8 +73,8 @@ public class ConstellationInstance extends CriterionInstance {
     }
 
     @Override
-    public JsonObject serialize(ConditionArraySerializer conditions) {
-        JsonObject out = super.serialize(conditions);
+    public JsonObject serializeToJson(SerializationContext conditions) {
+        JsonObject out = super.serializeToJson(conditions);
         if (this.constellationMajor) {
             out.addProperty("major", true);
         }
@@ -96,13 +96,13 @@ public class ConstellationInstance extends CriterionInstance {
 
     public static ConstellationInstance deserialize(ResourceLocation id, JsonObject json) {
         ConstellationInstance instance = new ConstellationInstance(id);
-        instance.constellationMajor = JSONUtils.getBoolean(json, "major", false);
-        instance.constellationWeak  = JSONUtils.getBoolean(json, "weak", false);
-        instance.constellationMinor = JSONUtils.getBoolean(json, "minor", false);
-        JsonArray constellationNames = JSONUtils.getJsonArray(json, "constellations", new JsonArray());
+        instance.constellationMajor = GsonHelper.getAsBoolean(json, "major", false);
+        instance.constellationWeak  = GsonHelper.getAsBoolean(json, "weak", false);
+        instance.constellationMinor = GsonHelper.getAsBoolean(json, "minor", false);
+        JsonArray constellationNames = GsonHelper.getAsJsonArray(json, "constellations", new JsonArray());
         for (int idx = 0; idx < constellationNames.size(); idx++) {
             JsonElement element = constellationNames.get(idx);
-            String key = JSONUtils.getString(element, String.format("constellations[%s]", idx));
+            String key = GsonHelper.convertToString(element, String.format("constellations[%s]", idx));
             IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(new ResourceLocation(key));
             if (cst == null) {
                 throw new IllegalArgumentException(String.format("Unknown constellation: %s - at constellations[%s]", key, idx));

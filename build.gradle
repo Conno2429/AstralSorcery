@@ -600,6 +600,14 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/research/ResearchIOThread.java'
     include 'hellfirepvp/astralsorcery/common/data/research/ResearchSyncHelper.java'
     include 'hellfirepvp/astralsorcery/common/data/research/GatedKnowledge.java'
+
+    include 'hellfirepvp/astralsorcery/common/advancement/ListenerCriterionTrigger.java'
+    include 'hellfirepvp/astralsorcery/common/advancement/instance/ConstellationInstance.java'
+    include 'hellfirepvp/astralsorcery/common/advancement/instance/PerkLevelInstance.java'
+    include 'hellfirepvp/astralsorcery/common/advancement/AttuneCrystalTrigger.java'
+    include 'hellfirepvp/astralsorcery/common/advancement/AttuneSelfTrigger.java'
+    include 'hellfirepvp/astralsorcery/common/advancement/DiscoverConstellationTrigger.java'
+    include 'hellfirepvp/astralsorcery/common/advancement/PerkLevelTrigger.java'
     // perk core (AbstractPerk reduced: ScreenJournalPerkTree edge dropped)
     include 'hellfirepvp/astralsorcery/common/perk/AbstractPerk.java'
     include 'hellfirepvp/astralsorcery/common/perk/PerkTree.java'

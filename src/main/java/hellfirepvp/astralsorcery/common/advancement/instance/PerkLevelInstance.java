@@ -11,12 +11,12 @@ package hellfirepvp.astralsorcery.common.advancement.instance;
 import com.google.gson.JsonObject;
 import hellfirepvp.astralsorcery.common.advancement.PerkLevelTrigger;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
-import net.minecraft.advancements.criterion.CriterionInstance;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.loot.ConditionArraySerializer;
-import net.minecraft.util.JSONUtils;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.advancements.critereon.AbstractCriterionTriggerInstance;
+import net.minecraft.advancements.critereon.ContextAwarePredicate;
+import net.minecraft.advancements.critereon.SerializationContext;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.LogicalSide;
 
 /**
@@ -26,12 +26,12 @@ import net.minecraftforge.fml.LogicalSide;
  * Created by HellFirePvP
  * Date: 11.05.2020 / 20:23
  */
-public class PerkLevelInstance extends CriterionInstance {
+public class PerkLevelInstance extends AbstractCriterionTriggerInstance {
 
     private int levelNeeded = 0;
 
     private PerkLevelInstance(ResourceLocation criterionIn) {
-        super(criterionIn, EntityPredicate.AndPredicate.ANY_AND);
+        super(criterionIn, ContextAwarePredicate.ANY);
     }
 
     public static PerkLevelInstance reachLevel(int level) {
@@ -41,19 +41,19 @@ public class PerkLevelInstance extends CriterionInstance {
     }
 
     @Override
-    public JsonObject serialize(ConditionArraySerializer conditions) {
-        JsonObject out = super.serialize(conditions);
+    public JsonObject serializeToJson(SerializationContext conditions) {
+        JsonObject out = super.serializeToJson(conditions);
         out.addProperty("levelNeeded", this.levelNeeded);
         return out;
     }
 
     public static PerkLevelInstance deserialize(ResourceLocation id, JsonObject json) {
         PerkLevelInstance instance = new PerkLevelInstance(id);
-        instance.levelNeeded = JSONUtils.getInt(json, "levelNeeded");
+        instance.levelNeeded = GsonHelper.getAsInt(json, "levelNeeded");
         return instance;
     }
 
-    public boolean test(ServerPlayerEntity player) {
+    public boolean test(ServerPlayer player) {
         return ResearchHelper.getProgress(player, LogicalSide.SERVER).getPerkData().getPerkLevel(player, LogicalSide.SERVER) >= this.levelNeeded;
     }
 }
