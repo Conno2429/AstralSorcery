@@ -629,6 +629,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/data/ASDataSerializers.java'
     include 'hellfirepvp/astralsorcery/common/util/PlayerReference.java'
     include 'hellfirepvp/astralsorcery/common/perk/tick/PerkTickHelper.java'
+    include 'hellfirepvp/astralsorcery/common/crystal/CrystalProperty.java'
+    include 'hellfirepvp/astralsorcery/common/crystal/CrystalAttributes.java'
+    include 'hellfirepvp/astralsorcery/common/crystal/CrystalAttributeItem.java'
+    include 'hellfirepvp/astralsorcery/common/crystal/CrystalAttributeTile.java'
+    include 'hellfirepvp/astralsorcery/common/crystal/CrystalAttributeGenItem.java'
 }
 
 mixin {
