@@ -8,17 +8,16 @@
 
 package hellfirepvp.astralsorcery.common.item.quality;
 
-import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.util.Constants;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -34,19 +33,19 @@ import java.util.Optional;
 public class ItemDazzlingGem extends Item {
 
     public ItemDazzlingGem() {
+        // 1.20.1: creative tab membership (was CommonProxy.ITEM_GROUP_AS) is assigned via BuildCreativeModeTabContentsEvent
         super(new Properties()
-                .maxStackSize(1)
-                .group(CommonProxy.ITEM_GROUP_AS));
+                .stacksTo(1));
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void addInformation(ItemStack stack, @Nullable World worldIn, List<ITextComponent> tooltip, ITooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flag) {
         getQuality(stack).ifPresent(quality -> tooltip.add(quality.getDisplayName()));
     }
 
     @Override
-    public boolean hasEffect(ItemStack stack) {
+    public boolean isFoil(ItemStack stack) {
         return true;
     }
 
@@ -54,7 +53,7 @@ public class ItemDazzlingGem extends Item {
         if (stack.isEmpty() || !(stack.getItem() instanceof ItemDazzlingGem)) {
             return false;
         }
-        CompoundNBT tag = NBTHelper.getPersistentData(stack);
+        CompoundTag tag = NBTHelper.getPersistentData(stack);
         tag.putInt("quality", quality.ordinal());
         return true;
     }
@@ -63,8 +62,8 @@ public class ItemDazzlingGem extends Item {
         if (stack.isEmpty() || !(stack.getItem() instanceof ItemDazzlingGem)) {
             return Optional.empty();
         }
-        CompoundNBT tag = NBTHelper.getPersistentData(stack);
-        if (!tag.contains("quality", Constants.NBT.TAG_INT)) {
+        CompoundTag tag = NBTHelper.getPersistentData(stack);
+        if (!tag.contains("quality", Tag.TAG_INT)) {
             return Optional.empty();
         }
         int qualityId = tag.getInt("quality");

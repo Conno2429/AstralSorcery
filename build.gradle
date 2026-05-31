@@ -533,6 +533,17 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/world/feature/config/ReplaceBlockConfig.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/config/WorldFilterConfig.java'
     include 'hellfirepvp/astralsorcery/common/world/feature/ReplaceBlockFeature.java'
+
+    // Phase 2: creative-tab-gated simple items (tab membership deferred to BuildCreativeModeTabContentsEvent in 1.20.1)
+    include 'hellfirepvp/astralsorcery/common/item/ItemAquamarine.java'
+    include 'hellfirepvp/astralsorcery/common/item/ItemGlassLens.java'
+    include 'hellfirepvp/astralsorcery/common/item/ItemParchment.java'
+    include 'hellfirepvp/astralsorcery/common/item/ItemResonatingGem.java'
+    include 'hellfirepvp/astralsorcery/common/item/ItemStardust.java'
+    include 'hellfirepvp/astralsorcery/common/item/ItemChisel.java'
+    include 'hellfirepvp/astralsorcery/common/item/quality/ItemDazzlingFrame.java'
+    include 'hellfirepvp/astralsorcery/common/item/quality/ItemDazzlingGem.java'
+    include 'hellfirepvp/astralsorcery/common/item/dust/ItemUsableDust.java'
 }
 
 mixin {
