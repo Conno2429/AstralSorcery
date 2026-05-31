@@ -15,16 +15,16 @@ import com.google.common.collect.Table;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
+import hellfirepvp.astralsorcery.common.lib.registry.ForgeRegistryEntry;
 import hellfirepvp.astralsorcery.common.perk.PerkConverter;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.registries.ForgeRegistryEntry;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -131,12 +131,12 @@ public class PerkAttributeModifier extends ForgeRegistryEntry<PerkAttributeModif
         return value;
     }
 
-    public float getValue(PlayerEntity player, PlayerProgress progress) {
+    public float getValue(Player player, PlayerProgress progress) {
         return getRawValue();
     }
 
     @OnlyIn(Dist.CLIENT)
-    public float getValueForDisplay(PlayerEntity player, PlayerProgress progress) {
+    public float getValueForDisplay(Player player, PlayerProgress progress) {
         return getValue(player, progress);
     }
 
@@ -154,7 +154,7 @@ public class PerkAttributeModifier extends ForgeRegistryEntry<PerkAttributeModif
 
     @OnlyIn(Dist.CLIENT)
     public boolean hasDisplayString() {
-        return I18n.hasKey(getAttributeType().getUnlocalizedName());
+        return I18n.exists(getAttributeType().getUnlocalizedName());
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -164,12 +164,12 @@ public class PerkAttributeModifier extends ForgeRegistryEntry<PerkAttributeModif
 
     @OnlyIn(Dist.CLIENT)
     public String getLocalizedModifierName() {
-        return I18n.format(getMode().getUnlocalizedModifierName(getValueForDisplay(Minecraft.getInstance().player, ResearchHelper.getClientProgress())));
+        return I18n.get(getMode().getUnlocalizedModifierName(getValueForDisplay(Minecraft.getInstance().player, ResearchHelper.getClientProgress())));
     }
 
     @OnlyIn(Dist.CLIENT)
     public String getAttributeDisplayFormat() {
-        return I18n.format("perk.modifier.astralsorcery.format");
+        return I18n.get("perk.modifier.astralsorcery.format");
     }
 
     @Nullable
@@ -181,7 +181,7 @@ public class PerkAttributeModifier extends ForgeRegistryEntry<PerkAttributeModif
         return String.format(getAttributeDisplayFormat(),
                 getLocalizedAttributeValue(),
                 getLocalizedModifierName(),
-                I18n.format(getUnlocalizedAttributeName()));
+                I18n.get(getUnlocalizedAttributeName()));
     }
 
     @Override

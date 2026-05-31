@@ -648,6 +648,15 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/event/handler/EventHandlerInteract.java'
     include 'hellfirepvp/astralsorcery/common/perk/tree/PerkTreeConstellation.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/progression/JournalProgressionClusterMapping.java'
+
+    // --- Perk-attribute foundation (type/modifier/converter/map/reader core) ---
+    include 'hellfirepvp/astralsorcery/common/perk/type/PerkAttributeType.java'
+    include 'hellfirepvp/astralsorcery/common/perk/modifier/PerkAttributeModifier.java'
+    include 'hellfirepvp/astralsorcery/common/perk/PerkConverter.java'
+    include 'hellfirepvp/astralsorcery/common/lib/PerkAttributeTypesAS.java'
+    include 'hellfirepvp/astralsorcery/common/perk/reader/PerkStatistic.java'
+    include 'hellfirepvp/astralsorcery/common/perk/reader/PerkAttributeReader.java'
+    include 'hellfirepvp/astralsorcery/common/perk/PerkAttributeMap.java'
 }
 
 mixin {

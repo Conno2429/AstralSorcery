@@ -10,19 +10,18 @@ package hellfirepvp.astralsorcery.common.perk.type;
 
 import com.google.common.collect.Maps;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.lib.registry.ForgeRegistryEntry;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
 import hellfirepvp.astralsorcery.common.perk.source.ModifierSource;
 import hellfirepvp.astralsorcery.common.util.ReadWriteLockable;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.registries.ForgeRegistryEntry;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -67,8 +66,8 @@ public class PerkAttributeType extends ForgeRegistryEntry<PerkAttributeType> imp
         return isOnlyMultiplicative;
     }
 
-    public ITextComponent getTranslatedName() {
-        return new TranslationTextComponent(this.getUnlocalizedName());
+    public Component getTranslatedName() {
+        return Component.translatable(this.getUnlocalizedName());
     }
 
     public String getUnlocalizedName() {
@@ -81,7 +80,7 @@ public class PerkAttributeType extends ForgeRegistryEntry<PerkAttributeType> imp
     protected void attachListeners(IEventBus eventBus) {}
 
     protected LogicalSide getSide(Entity entity) {
-        return entity.getEntityWorld().isRemote() ? LogicalSide.CLIENT : LogicalSide.SERVER;
+        return entity.level().isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER;
     }
 
     @Nullable
@@ -97,30 +96,30 @@ public class PerkAttributeType extends ForgeRegistryEntry<PerkAttributeType> imp
         return new PerkAttributeModifier(this, mode, modifier);
     }
 
-    public void onApply(PlayerEntity player, LogicalSide side, ModifierSource source) {
+    public void onApply(Player player, LogicalSide side, ModifierSource source) {
         this.write(() -> {
-            applicationCache.computeIfAbsent(side, s -> new HashSet<>()).add(player.getUniqueID());
+            applicationCache.computeIfAbsent(side, s -> new HashSet<>()).add(player.getUUID());
         });
     }
 
-    public void onRemove(PlayerEntity player, LogicalSide side, boolean removedCompletely, ModifierSource source) {
+    public void onRemove(Player player, LogicalSide side, boolean removedCompletely, ModifierSource source) {
         if (removedCompletely) {
             this.write(() -> {
-                applicationCache.getOrDefault(side, Collections.emptySet()).remove(player.getUniqueID());
+                applicationCache.getOrDefault(side, Collections.emptySet()).remove(player.getUUID());
             });
         }
     }
 
     //Called if no modifiers of this type were applied on the player, but now there is at least 1 added.
     //Called before any modifiers are actually applied!
-    public void onModeApply(PlayerEntity player, ModifierType mode, LogicalSide side) {}
+    public void onModeApply(Player player, ModifierType mode, LogicalSide side) {}
 
     //Called if no more modifiers of this type are applied on the player.
     //Called after that last modifier is removed!
-    public void onModeRemove(PlayerEntity player, ModifierType mode, LogicalSide side, boolean removedCompletely) {}
+    public void onModeRemove(Player player, ModifierType mode, LogicalSide side, boolean removedCompletely) {}
 
-    public boolean hasTypeApplied(PlayerEntity player, LogicalSide side) {
-        return this.read(() -> applicationCache.getOrDefault(side, Collections.emptySet()).contains(player.getUniqueID()));
+    public boolean hasTypeApplied(Player player, LogicalSide side) {
+        return this.read(() -> applicationCache.getOrDefault(side, Collections.emptySet()).contains(player.getUUID()));
     }
 
     private void clear(LogicalSide side) {
