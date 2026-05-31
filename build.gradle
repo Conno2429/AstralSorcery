@@ -562,6 +562,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarbleChiseled.java'
     include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarbleEngraved.java'
     include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarbleRuned.java'
+    include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarblePillar.java'
     // concrete black marble blocks
     include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleRaw.java'
     include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleArch.java'
@@ -569,6 +570,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleChiseled.java'
     include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleEngraved.java'
     include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleRuned.java'
+    include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarblePillar.java'
     // concrete infused wood blocks
     include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWood.java'
     include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodArch.java'
@@ -576,6 +578,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodEnriched.java'
     include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodInfused.java'
     include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodPlanks.java'
+    include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodColumn.java'
     // ores + glow flower
     include 'hellfirepvp/astralsorcery/common/block/ore/BlockAquamarineSandOre.java'
     include 'hellfirepvp/astralsorcery/common/block/ore/BlockRockCrystalOre.java'

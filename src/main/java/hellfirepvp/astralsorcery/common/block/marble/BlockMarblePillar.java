@@ -10,27 +10,27 @@ package hellfirepvp.astralsorcery.common.block.marble;
 
 import hellfirepvp.astralsorcery.common.block.base.template.BlockMarbleTemplate;
 import hellfirepvp.astralsorcery.common.util.VoxelUtils;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.IWaterLoggable;
-import net.minecraft.entity.MobEntity;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.fluid.Fluids;
-import net.minecraft.item.BlockItemUseContext;
-import net.minecraft.pathfinding.PathNodeType;
-import net.minecraft.state.BooleanProperty;
-import net.minecraft.state.EnumProperty;
-import net.minecraft.state.StateContainer;
-import net.minecraft.state.properties.BlockStateProperties;
-import net.minecraft.util.Direction;
-import net.minecraft.util.IStringSerializable;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.shapes.IBooleanFunction;
-import net.minecraft.util.math.shapes.ISelectionContext;
-import net.minecraft.util.math.shapes.VoxelShape;
-import net.minecraft.world.IBlockReader;
-import net.minecraft.world.IWorld;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 import java.util.Locale;
@@ -42,7 +42,7 @@ import java.util.Locale;
  * Created by HellFirePvP
  * Date: 01.06.2019 / 12:41
  */
-public class BlockMarblePillar extends BlockMarbleTemplate implements IWaterLoggable {
+public class BlockMarblePillar extends BlockMarbleTemplate implements SimpleWaterloggedBlock {
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final EnumProperty<PillarType> PILLAR_TYPE = EnumProperty.create("pillartype", PillarType.class);
@@ -50,41 +50,41 @@ public class BlockMarblePillar extends BlockMarbleTemplate implements IWaterLogg
     private final VoxelShape middleShape, bottomShape, topShape;
 
     public BlockMarblePillar() {
-        this.setDefaultState(this.getStateContainer().getBaseState().with(PILLAR_TYPE, PillarType.MIDDLE).with(WATERLOGGED, false));
+        this.registerDefaultState(this.getStateDefinition().any().setValue(PILLAR_TYPE, PillarType.MIDDLE).setValue(WATERLOGGED, false));
         this.middleShape = createPillarShape();
         this.topShape    = createPillarTopShape();
         this.bottomShape = createPillarBottomShape();
     }
 
     protected VoxelShape createPillarShape() {
-        return Block.makeCuboidShape(2, 0, 2, 14, 16, 14);
+        return Block.box(2, 0, 2, 14, 16, 14);
     }
 
     protected VoxelShape createPillarTopShape() {
-        VoxelShape column = Block.makeCuboidShape(2, 0, 2, 14, 12, 14);
-        VoxelShape top = Block.makeCuboidShape(0, 12, 0, 16, 16, 16);
+        VoxelShape column = Block.box(2, 0, 2, 14, 12, 14);
+        VoxelShape top = Block.box(0, 12, 0, 16, 16, 16);
 
-        return VoxelUtils.combineAll(IBooleanFunction.OR,
+        return VoxelUtils.combineAll(BooleanOp.OR,
                 column, top);
     }
 
     protected VoxelShape createPillarBottomShape() {
-        VoxelShape column = Block.makeCuboidShape(2, 4, 2, 14, 16, 14);
-        VoxelShape bottom = Block.makeCuboidShape(0, 0, 0, 16, 4, 16);
+        VoxelShape column = Block.box(2, 4, 2, 14, 16, 14);
+        VoxelShape bottom = Block.box(0, 0, 0, 16, 4, 16);
 
-        return VoxelUtils.combineAll(IBooleanFunction.OR,
+        return VoxelUtils.combineAll(BooleanOp.OR,
                 column, bottom);
     }
 
     @Override
-    protected void fillStateContainer(StateContainer.Builder<Block, BlockState> builder) {
-        super.fillStateContainer(builder);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(PILLAR_TYPE, WATERLOGGED);
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, IBlockReader world, BlockPos pos, ISelectionContext ctx) {
-        switch (state.get(PILLAR_TYPE)) {
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext ctx) {
+        switch (state.getValue(PILLAR_TYPE)) {
             case TOP:
                 return this.topShape;
             case BOTTOM:
@@ -96,60 +96,60 @@ public class BlockMarblePillar extends BlockMarbleTemplate implements IWaterLogg
     }
 
     @Override
-    public BlockState updatePostPlacement(BlockState thisState, Direction otherBlockFacing, BlockState otherBlockState, IWorld world, BlockPos thisPos, BlockPos otherBlockPos) {
-        if (thisState.get(WATERLOGGED)) {
-            world.getPendingFluidTicks().scheduleTick(thisPos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+    public BlockState updateShape(BlockState thisState, Direction otherBlockFacing, BlockState otherBlockState, LevelAccessor world, BlockPos thisPos, BlockPos otherBlockPos) {
+        if (thisState.getValue(WATERLOGGED)) {
+            world.scheduleTick(thisPos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
         }
-        return this.getThisState(world, thisPos).with(WATERLOGGED, thisState.get(WATERLOGGED));
+        return this.getThisState(world, thisPos).setValue(WATERLOGGED, thisState.getValue(WATERLOGGED));
     }
 
     @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockItemUseContext ctx) {
-        BlockPos blockpos = ctx.getPos();
-        World world = ctx.getWorld();
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        BlockPos blockpos = ctx.getClickedPos();
+        Level world = ctx.getLevel();
         FluidState ifluidstate = world.getFluidState(blockpos);
-        return this.getThisState(world, blockpos).with(WATERLOGGED, ifluidstate.getFluid() == Fluids.WATER);
+        return this.getThisState(world, blockpos).setValue(WATERLOGGED, ifluidstate.getType() == Fluids.WATER);
     }
 
-    private BlockState getThisState(IBlockReader world, BlockPos pos) {
-        boolean hasUp   = world.getBlockState(pos.up()).getBlock()   instanceof BlockMarblePillar;
-        boolean hasDown = world.getBlockState(pos.down()).getBlock() instanceof BlockMarblePillar;
+    private BlockState getThisState(BlockGetter world, BlockPos pos) {
+        boolean hasUp   = world.getBlockState(pos.above()).getBlock() instanceof BlockMarblePillar;
+        boolean hasDown = world.getBlockState(pos.below()).getBlock() instanceof BlockMarblePillar;
         if (hasUp) {
             if (hasDown) {
-                return this.getDefaultState().with(PILLAR_TYPE, PillarType.MIDDLE);
+                return this.defaultBlockState().setValue(PILLAR_TYPE, PillarType.MIDDLE);
             }
-            return this.getDefaultState().with(PILLAR_TYPE, PillarType.BOTTOM);
+            return this.defaultBlockState().setValue(PILLAR_TYPE, PillarType.BOTTOM);
         } else if (hasDown) {
-            return this.getDefaultState().with(PILLAR_TYPE, PillarType.TOP);
+            return this.defaultBlockState().setValue(PILLAR_TYPE, PillarType.TOP);
         }
-        return this.getDefaultState().with(PILLAR_TYPE, PillarType.MIDDLE);
+        return this.defaultBlockState().setValue(PILLAR_TYPE, PillarType.MIDDLE);
     }
 
     public FluidState getFluidState(BlockState state) {
-        return state.get(WATERLOGGED) ? Fluids.WATER.getStillFluidState(false) : super.getFluidState(state);
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Nullable
     @Override
-    public PathNodeType getAiPathNodeType(BlockState state, IBlockReader world, BlockPos pos, @Nullable MobEntity entity) {
-        return PathNodeType.BLOCKED;
+    public BlockPathTypes getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, @Nullable Mob entity) {
+        return BlockPathTypes.BLOCKED;
     }
 
-    public static enum PillarType implements IStringSerializable {
+    public static enum PillarType implements StringRepresentable {
 
         TOP,
         MIDDLE,
         BOTTOM;
 
         @Override
-        public String getString() {
+        public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
         }
 
         @Override
         public String toString() {
-            return this.getString();
+            return this.getSerializedName();
         }
     }
 
