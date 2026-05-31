@@ -8,10 +8,12 @@
 
 package hellfirepvp.astralsorcery.common.data.research;
 
-import hellfirepvp.astralsorcery.client.event.PerkExperienceRenderer;
+// PORT: PerkExperienceRenderer (client level-up reveal overlay) deferred. The reveal call in
+// recieveProgressFromServer is commented; client research still syncs via updateClientResearch.
+//import hellfirepvp.astralsorcery.client.event.PerkExperienceRenderer;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktSyncKnowledge;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
@@ -25,19 +27,19 @@ import net.minecraftforge.fml.LogicalSide;
  */
 public class ResearchSyncHelper {
 
-    public static void pushProgressToClientUnsafe(PlayerProgress progress, PlayerEntity p) {
+    public static void pushProgressToClientUnsafe(PlayerProgress progress, Player p) {
         PktSyncKnowledge pkt = new PktSyncKnowledge(PktSyncKnowledge.STATE_ADD);
         pkt.load(progress);
         PacketChannel.CHANNEL.sendToPlayer(p, pkt);
     }
 
     @OnlyIn(Dist.CLIENT)
-    public static void recieveProgressFromServer(PktSyncKnowledge packet, PlayerEntity player) {
+    public static void recieveProgressFromServer(PktSyncKnowledge packet, Player player) {
         PlayerPerkData perkData = ResearchHelper.getClientProgress().getPerkData();
         int currentLvl = perkData.getPerkLevel(player, LogicalSide.CLIENT);
         ResearchHelper.updateClientResearch(packet);
         if (perkData.getPerkLevel(player, LogicalSide.CLIENT) > currentLvl) {
-            PerkExperienceRenderer.INSTANCE.revealExperience(160);
+            // PORT: PerkExperienceRenderer.INSTANCE.revealExperience(160); deferred (client overlay).
         }
     }
 

@@ -9,8 +9,8 @@
 package hellfirepvp.astralsorcery.client.util.draw;
 
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.VertexFormat;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -28,18 +28,16 @@ public class BufferContext extends BufferBuilder {
     }
 
     @Override
-    public void begin(int mode, VertexFormat format) {
+    // 1.20.1: BufferBuilder.begin(int,VertexFormat) -> begin(VertexFormat.Mode,VertexFormat)
+    public void begin(VertexFormat.Mode mode, VertexFormat format) {
         super.begin(mode, format);
 
         this.inDrawing = true;
     }
 
-    @Override
-    public void sortVertexData(float x, float y, float z) {
-        if (this.inDrawing) {
-            super.sortVertexData(x, y, z);
-        }
-    }
+    // PORT: 1.16 BufferBuilder.sortVertexData(float,float,float) was REMOVED in 1.20.1
+    // (replaced by setQuadSorting(VertexSorting)). The guarded override is dropped; the
+    // perk-tree batch render does not depend on translucency sorting.
 
     public void draw() {
         if (this.inDrawing) {

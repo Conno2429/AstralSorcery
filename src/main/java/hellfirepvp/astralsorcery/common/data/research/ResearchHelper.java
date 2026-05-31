@@ -15,20 +15,19 @@ import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktProgressionUpdate;
 import hellfirepvp.astralsorcery.common.network.play.server.PktSyncKnowledge;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.command.ICommandSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.nbt.CompressedStreamTools;
+import net.minecraft.commands.CommandSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Util;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -52,11 +51,11 @@ public class ResearchHelper {
     private static final Map<UUID, PlayerProgress> playerProgressServer = new HashMap<>();
 
     @Nonnull
-    public static PlayerProgress getProgress(@Nullable PlayerEntity player, LogicalSide side) {
+    public static PlayerProgress getProgress(@Nullable Player player, LogicalSide side) {
         if (side.isClient()) {
             return getClientProgress();
-        } else if (player instanceof ServerPlayerEntity) {
-            return getProgressServer((ServerPlayerEntity) player);
+        } else if (player instanceof ServerPlayer) {
+            return getProgressServer((ServerPlayer) player);
         } else {
             return new PlayerProgressTestAccess();
         }
@@ -68,11 +67,11 @@ public class ResearchHelper {
     }
 
     @Nonnull
-    private static PlayerProgress getProgressServer(ServerPlayerEntity player) {
+    private static PlayerProgress getProgressServer(ServerPlayer player) {
         if (MiscUtils.isPlayerFakeMP(player)) {
             return new PlayerProgressTestAccess();
         }
-        return getProgress(player.getUniqueID());
+        return getProgress(player.getUUID());
     }
 
     @Nonnull
@@ -96,9 +95,9 @@ public class ResearchHelper {
         }
     }
 
-    public static void loadPlayerKnowledge(ServerPlayerEntity p) {
+    public static void loadPlayerKnowledge(ServerPlayer p) {
         if (!MiscUtils.isPlayerFakeMP(p)) {
-            loadPlayerKnowledge(p.getUniqueID());
+            loadPlayerKnowledge(p.getUUID());
         }
     }
 
@@ -144,11 +143,11 @@ public class ResearchHelper {
     }
 
     private static void load_unsafe(UUID pUUID, File playerFile) throws Exception {
-        CompoundNBT compound = CompressedStreamTools.read(playerFile); //IO-Exc thrown only here.
+        CompoundTag compound = NbtIo.read(playerFile); //IO-Exc thrown only here.
         load_unsafeFromNBT(pUUID, compound);
     }
 
-    private static void load_unsafeFromNBT(UUID pUUID, @Nullable CompoundNBT compound) {
+    private static void load_unsafeFromNBT(UUID pUUID, @Nullable CompoundTag compound) {
         PlayerProgress progress = new PlayerProgress();
         if (compound != null && !compound.isEmpty()) {
             progress.load(compound);
@@ -159,44 +158,41 @@ public class ResearchHelper {
     }
 
     private static void informPlayersAboutProgressionLoss(UUID pUUID) {
-        MinecraftServer server = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
-            ServerPlayerEntity player = server.getPlayerList().getPlayerByUUID(pUUID);
+            ServerPlayer player = server.getPlayerList().getPlayer(pUUID);
             if (player != null) {
-                player.sendMessage(new StringTextComponent("AstralSorcery: Your progression could not be loaded and can't be recovered from backup. Please contact an administrator to lookup what went wrong and/or potentially recover your data from a backup.").mergeStyle(TextFormatting.RED), Util.DUMMY_UUID);
+                player.sendSystemMessage(Component.literal("AstralSorcery: Your progression could not be loaded and can't be recovered from backup. Please contact an administrator to lookup what went wrong and/or potentially recover your data from a backup.").withStyle(ChatFormatting.RED));
             }
             String resolvedName = player != null ? player.getGameProfile().getName() : pUUID.toString() + " (Not online)";
-            for (String opName : server.getPlayerList().getOppedPlayerNames()) {
-                PlayerEntity pl = server.getPlayerList().getPlayerByUsername(opName);
+            for (String opName : server.getPlayerList().getOpNames()) {
+                Player pl = server.getPlayerList().getPlayerByName(opName);
                 if (pl != null) {
-                    pl.sendMessage(new StringTextComponent("AstralSorcery: The progression of " + resolvedName + " could not be loaded and can't be recovered from backup. Error files might be created from the unloadable progression files, check the console for additional information!").mergeStyle(TextFormatting.RED), Util.DUMMY_UUID);
+                    pl.sendSystemMessage(Component.literal("AstralSorcery: The progression of " + resolvedName + " could not be loaded and can't be recovered from backup. Error files might be created from the unloadable progression files, check the console for additional information!").withStyle(ChatFormatting.RED));
                 }
             }
         }
     }
 
-    public static void sendConstellationDiscoveryMessage(ICommandSource src, IConstellation cst) {
-        src.sendMessage(new TranslationTextComponent("astralsorcery.progress.constellation.discover.chat",
-                        cst.getConstellationName().mergeStyle(TextFormatting.GRAY))
-                        .mergeStyle(TextFormatting.BLUE),
-                Util.DUMMY_UUID);
+    public static void sendConstellationDiscoveryMessage(CommandSource src, IConstellation cst) {
+        src.sendSystemMessage(Component.translatable("astralsorcery.progress.constellation.discover.chat",
+                        cst.getConstellationName().withStyle(ChatFormatting.GRAY))
+                        .withStyle(ChatFormatting.BLUE));
     }
 
-    public static void sendConstellationMemorizationMessage(ICommandSource src, PlayerProgress progress, IConstellation cst) {
-        src.sendMessage(
-                new TranslationTextComponent("astralsorcery.progress.constellation.seen.chat",
-                        cst.getConstellationName().mergeStyle(TextFormatting.GRAY))
-                        .mergeStyle(TextFormatting.BLUE),
-                Util.DUMMY_UUID);
+    public static void sendConstellationMemorizationMessage(CommandSource src, PlayerProgress progress, IConstellation cst) {
+        src.sendSystemMessage(
+                Component.translatable("astralsorcery.progress.constellation.seen.chat",
+                        cst.getConstellationName().withStyle(ChatFormatting.GRAY))
+                        .withStyle(ChatFormatting.BLUE));
         if (progress.getSeenConstellations().size() == 1) {
-            src.sendMessage(
-                    new TranslationTextComponent("astralsorcery.progress.constellation.seen.track")
-                            .mergeStyle(TextFormatting.BLUE),
-                    Util.DUMMY_UUID);
+            src.sendSystemMessage(
+                    Component.translatable("astralsorcery.progress.constellation.seen.track")
+                            .withStyle(ChatFormatting.BLUE));
         }
     }
 
-    public static boolean mergeApplyPlayerprogress(PlayerProgress toMergeFrom, PlayerEntity player) {
+    public static boolean mergeApplyPlayerprogress(PlayerProgress toMergeFrom, Player player) {
         PlayerProgress progress = ResearchHelper.getProgress(player, LogicalSide.SERVER);
         if (!progress.isValid()) return false;
 
@@ -207,10 +203,12 @@ public class ResearchHelper {
         return true;
     }
 
-    public static void wipeKnowledge(ServerPlayerEntity p) {
-        ResearchManager.resetPerks(p);
+    public static void wipeKnowledge(ServerPlayer p) {
+        // PORT: ResearchManager.resetPerks(p) deferred (ResearchManager drags altar/recipe/tile).
+        // Re-add when ResearchManager lands; the file wipe + re-sync below still run.
+        //ResearchManager.resetPerks(p);
         wipeFile(p);
-        playerProgressServer.remove(p.getUniqueID());
+        playerProgressServer.remove(p.getUUID());
         PktProgressionUpdate pkt = new PktProgressionUpdate();
         PacketChannel.CHANNEL.sendToPlayer(p, pkt);
         PktSyncKnowledge pk = new PktSyncKnowledge(PktSyncKnowledge.STATE_WIPE);
@@ -219,14 +217,14 @@ public class ResearchHelper {
         ResearchSyncHelper.pushProgressToClientUnsafe(getProgressServer(p), p);
     }
 
-    private static void wipeFile(ServerPlayerEntity player) {
+    private static void wipeFile(ServerPlayer player) {
         getPlayerFile(player).delete();
-        ResearchIOThread.cancelSave(player.getUniqueID());
+        ResearchIOThread.cancelSave(player.getUUID());
     }
 
-    public static void savePlayerKnowledge(PlayerEntity p) {
-        if (p instanceof ServerPlayerEntity && !MiscUtils.isPlayerFakeMP((ServerPlayerEntity) p)) {
-            savePlayerKnowledge(p.getUniqueID(), false);
+    public static void savePlayerKnowledge(Player p) {
+        if (p instanceof ServerPlayer && !MiscUtils.isPlayerFakeMP((ServerPlayer) p)) {
+            savePlayerKnowledge(p.getUUID(), false);
         }
     }
 
@@ -244,40 +242,47 @@ public class ResearchHelper {
         playerProgressServer.clear();
     }
 
-    public static File getPlayerFile(PlayerEntity player) {
-        return getPlayerFile(player.getUniqueID());
+    public static File getPlayerFile(Player player) {
+        return getPlayerFile(player.getUUID());
     }
 
     public static File getPlayerFile(UUID pUUID) {
         File f = new File(getPlayerDirectory(), pUUID.toString() + ".astral");
         if (!f.exists()) {
             try {
-                CompressedStreamTools.write(new CompoundNBT(), f);
+                NbtIo.write(new CompoundTag(), f);
             } catch (IOException ignored) {} //Will be created later anyway... just as fail-safe.
         }
         return f;
     }
 
-    public static boolean doesPlayerFileExist(PlayerEntity player) {
-        return new File(getPlayerDirectory(), player.getUniqueID().toString() + ".astral").exists();
+    public static boolean doesPlayerFileExist(Player player) {
+        return new File(getPlayerDirectory(), player.getUUID().toString() + ".astral").exists();
     }
 
-    public static File getPlayerBackupFile(PlayerEntity player) {
-        return getPlayerBackupFile(player.getUniqueID());
+    public static File getPlayerBackupFile(Player player) {
+        return getPlayerBackupFile(player.getUUID());
     }
 
     public static File getPlayerBackupFile(UUID pUUID) {
         File f = new File(getPlayerDirectory(), pUUID.toString() + ".astralback");
         if (!f.exists()) {
             try {
-                CompressedStreamTools.write(new CompoundNBT(), f);
+                NbtIo.write(new CompoundTag(), f);
             } catch (IOException ignored) {} //Will be created later anyway... just as fail-safe.
         }
         return f;
     }
 
     private static File getPlayerDirectory() {
-        File pDir = new File(AstralSorcery.getProxy().getASServerDataDirectory(), "playerdata");
+        // PORT: AstralSorcery.getProxy().getASServerDataDirectory() — the proxy is disabled while
+        // CommonProxy is unported, so inline the proxy logic here. getWorldPath(LevelResource.ROOT)
+        // resolves to the active level directory; the MODID subdir matches the original
+        // server.getWorldPath(new LevelResource(MODID)) (the LevelResource(String) ctor is
+        // package-private in 1.20.1, so ROOT + File child is used instead).
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        File asDataDir = new File(server.getWorldPath(LevelResource.ROOT).toFile(), AstralSorcery.MODID);
+        File pDir = new File(asDataDir, "playerdata");
         if (!pDir.exists()) {
             pDir.mkdirs();
         }

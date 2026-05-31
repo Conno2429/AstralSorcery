@@ -8,17 +8,18 @@
 
 package hellfirepvp.astralsorcery.common.network.play.server;
 
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.IMajorConstellation;
 import hellfirepvp.astralsorcery.common.data.research.*;
 import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.network.NetworkEvent;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -77,7 +78,10 @@ public class PktSyncKnowledge extends ASPacket<PktSyncKnowledge> {
             ByteBufUtils.writeCollection(buffer, packet.seenConstellations, ByteBufUtils::writeResourceLocation);
             ByteBufUtils.writeCollection(buffer, packet.storedConstellationPapers, ByteBufUtils::writeResourceLocation);
             ByteBufUtils.writeCollection(buffer, packet.researchProgression, ByteBufUtils::writeEnumValue);
-            ByteBufUtils.writeOptional(buffer, packet.attunedConstellation, ByteBufUtils::writeRegistryEntry);
+            // PORT: constellation serialized by its own ResourceLocation (ByteBufUtils.writeRegistryEntry
+            // dropped — IForgeRegistryEntry removed in 1.20.1).
+            ByteBufUtils.writeOptional(buffer, packet.attunedConstellation,
+                    (buf, cst) -> ByteBufUtils.writeResourceLocation(buf, cst.getRegistryName()));
             buffer.writeBoolean(packet.wasOnceAttuned);
             buffer.writeInt(packet.progressTier);
             buffer.writeBoolean(packet.doPerkAbilities);
@@ -95,7 +99,8 @@ public class PktSyncKnowledge extends ASPacket<PktSyncKnowledge> {
             pkt.seenConstellations = ByteBufUtils.readList(buffer, ByteBufUtils::readResourceLocation);
             pkt.storedConstellationPapers = ByteBufUtils.readList(buffer, ByteBufUtils::readResourceLocation);
             pkt.researchProgression = ByteBufUtils.readList(buffer, buf -> ByteBufUtils.readEnumValue(buf, ResearchProgression.class));
-            pkt.attunedConstellation = ByteBufUtils.readOptional(buffer, ByteBufUtils::readRegistryEntry);
+            pkt.attunedConstellation = ByteBufUtils.readOptional(buffer,
+                    buf -> (IMajorConstellation) ConstellationRegistry.getConstellation(ByteBufUtils.readResourceLocation(buf)));
             pkt.wasOnceAttuned = buffer.readBoolean();
             pkt.progressTier = buffer.readInt();
             pkt.doPerkAbilities = buffer.readBoolean();
@@ -112,7 +117,7 @@ public class PktSyncKnowledge extends ASPacket<PktSyncKnowledge> {
             @OnlyIn(Dist.CLIENT)
             public void handleClient(PktSyncKnowledge packet, NetworkEvent.Context context) {
                 context.enqueueWork(() -> {
-                    PlayerEntity player = Minecraft.getInstance().player;
+                    Player player = Minecraft.getInstance().player;
                     if (player != null) {
                         if (packet.state == STATE_ADD) {
                             ResearchSyncHelper.recieveProgressFromServer(packet, player);

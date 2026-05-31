@@ -8,16 +8,11 @@
 
 package hellfirepvp.astralsorcery.common.data.research;
 
-import com.google.common.collect.Lists;
 import hellfirepvp.astralsorcery.AstralSorcery;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.IExtensibleEnum;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.*;
-import java.util.function.Consumer;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -37,7 +32,11 @@ public enum ResearchProgression implements IExtensibleEnum {
     ;
 
     private final List<ResearchProgression> preConditions = new LinkedList<>();
-    private final List<ResearchNode> researchNodes = new LinkedList<>();
+    // PORT: List<ResearchNode> researchNodes dropped — ResearchNode is book/journal/asset-gated
+    // (AssetLoader/SpriteQuery/TextureQuery/BookLookupRegistry/JournalPage). The research-NODE
+    // structure (journal layout) is render-side; the data layer (tier/preconditions/membership)
+    // is unaffected. Re-add the field + getRegistrar/addResearchToGroup/getResearchNodes/
+    // findNode/findProgression when ResearchNode lands.
     private final ProgressionTier requiredProgress;
     private final String unlocName;
 
@@ -51,27 +50,8 @@ public enum ResearchProgression implements IExtensibleEnum {
         this.unlocName = AstralSorcery.MODID + ".journal.research." + name().toLowerCase(Locale.ROOT);
     }
 
-    public Consumer<ResearchNode> getRegistrar() {
-        return this::addResearchToGroup;
-    }
-
-    void addResearchToGroup(ResearchNode res) {
-        for (ResearchNode node : researchNodes) {
-            if (node.renderPosX == res.renderPosX &&
-                    node.renderPosZ == res.renderPosZ) {
-                throw new IllegalArgumentException("Tried to register 2 Research Nodes at the same position at x=" + res.renderPosX + ", z=" + res.renderPosZ + "! " +
-                        "Present: " + node.getKey() + " - Tried to set: " + res.getKey());
-            }
-        }
-        this.researchNodes.add(res);
-    }
-
     public static ResearchProgression create(String name, ProgressionTier tier, List<ResearchProgression> preConditions) {
         throw new IllegalStateException("Enum not extended");
-    }
-
-    public List<ResearchNode> getResearchNodes() {
-        return researchNodes;
     }
 
     /*public boolean tryStepTo(PlayerEntity player, boolean force) {
@@ -94,30 +74,10 @@ public enum ResearchProgression implements IExtensibleEnum {
         return Collections.unmodifiableList(preConditions);
     }
 
-    public ITextComponent getName() {
-        return new TranslationTextComponent(this.unlocName);
+    public Component getName() {
+        return Component.translatable(this.unlocName);
     }
 
-    @Nullable
-    public static ResearchNode findNode(String name) {
-        for (ResearchProgression prog : values()) {
-            for (ResearchNode node : prog.getResearchNodes()) {
-                if (node.getKey().equals(name)) {
-                    return node;
-                }
-            }
-        }
-        return null;
-    }
-
-    @Nonnull
-    public static Collection<ResearchProgression> findProgression(ResearchNode n) {
-        Collection<ResearchProgression> progressions = Lists.newArrayList();
-        for (ResearchProgression prog : values()) {
-            if (prog.getResearchNodes().contains(n)) {
-                progressions.add(prog);
-            }
-        }
-        return progressions;
-    }
+    // PORT: findNode(String) / findProgression(ResearchNode) dropped with the ResearchNode
+    // field above. Re-add when ResearchNode lands.
 }

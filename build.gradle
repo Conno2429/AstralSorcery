@@ -589,6 +589,43 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/foliage/BlockGlowFlower.java'
     // first TILE-BLOCK: ContainerBlock->BaseEntityBlock + getTicker pattern (drives TileEntityTick.tick())
     include 'hellfirepvp/astralsorcery/common/block/tile/BlockRitualLink.java'
+
+    // ===== RESEARCH-DATA / PERK MEGA-SCC (the deepest convergent root keystone) =====
+    // research-data core (reduced: ResearchNode/ResearchManager deferred)
+    include 'hellfirepvp/astralsorcery/common/data/research/ResearchProgression.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/PlayerProgress.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/PlayerPerkData.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/PlayerProgressTestAccess.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/ResearchHelper.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/ResearchIOThread.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/ResearchSyncHelper.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/GatedKnowledge.java'
+    // perk core (AbstractPerk reduced: ScreenJournalPerkTree edge dropped)
+    include 'hellfirepvp/astralsorcery/common/perk/AbstractPerk.java'
+    include 'hellfirepvp/astralsorcery/common/perk/PerkTree.java'
+    include 'hellfirepvp/astralsorcery/common/perk/PerkCooldownHelper.java'
+    include 'hellfirepvp/astralsorcery/common/perk/ProgressGatedPerk.java'
+    // perk/data (PreparedPerkTreeData reduced: RootPerk deferred -> rootPerks empty)
+    include 'hellfirepvp/astralsorcery/common/perk/data/LoadedPerkData.java'
+    include 'hellfirepvp/astralsorcery/common/perk/data/PerkTreeData.java'
+    include 'hellfirepvp/astralsorcery/common/perk/data/PreparedPerkTreeData.java'
+    // perk/source (ModifierManager reduced: equipment provider deferred; ModifierSourceProvider reduced: updateSource dropped)
+    include 'hellfirepvp/astralsorcery/common/perk/source/ModifierManager.java'
+    include 'hellfirepvp/astralsorcery/common/perk/source/ModifierSourceProvider.java'
+    include 'hellfirepvp/astralsorcery/common/perk/source/provider/PerkSourceProvider.java'
+    // perk-tree render point + its render base (no screen/asset coupling)
+    include 'hellfirepvp/astralsorcery/common/perk/tree/PerkTreePoint.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/perk/PerkRender.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/perk/PerkRenderGroup.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/perk/BatchPerkContext.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/perk/group/PerkPointRenderGroup.java'
+    include 'hellfirepvp/astralsorcery/client/util/draw/BufferContext.java'
+    include 'hellfirepvp/astralsorcery/client/util/draw/BufferBatchHelper.java'
+    // network/event boundary (ByteBufUtils reduced: registry-entry/blockstate helpers dropped)
+    include 'hellfirepvp/astralsorcery/common/util/data/ByteBufUtils.java'
+    include 'hellfirepvp/astralsorcery/common/event/ASRegistryEvents.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncKnowledge.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/server/PktProgressionUpdate.java'
 }
 
 mixin {

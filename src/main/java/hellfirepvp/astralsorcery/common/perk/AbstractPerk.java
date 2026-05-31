@@ -10,7 +10,9 @@ package hellfirepvp.astralsorcery.common.perk;
 
 import com.google.common.collect.Lists;
 import com.google.gson.JsonObject;
-import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournalPerkTree;
+// PORT: ScreenJournalPerkTree (journal perk-tree GUI) deferred. The @OnlyIn(CLIENT)
+// handleMouseClick(ScreenJournalPerkTree,...) hook is dropped until that screen lands;
+// it is only invoked from the journal screen and overridden by deferred concrete perks.
 import hellfirepvp.astralsorcery.common.data.research.PerkAllocationType;
 import hellfirepvp.astralsorcery.common.data.research.PlayerPerkData;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
@@ -19,15 +21,14 @@ import hellfirepvp.astralsorcery.common.perk.source.ModifierManager;
 import hellfirepvp.astralsorcery.common.perk.source.ModifierSource;
 import hellfirepvp.astralsorcery.common.perk.tree.PerkTreePoint;
 import hellfirepvp.astralsorcery.common.util.CacheEventBus;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.IFormattableTextComponent;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.ChatFormatting;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.MinecraftForge;
@@ -53,12 +54,12 @@ public class AbstractPerk implements ModifierSource {
 
     protected static final Random rand = new Random();
 
-    public static final PerkCategory CATEGORY_BASE = new PerkCategory("base", TextFormatting.WHITE);
-    public static final PerkCategory CATEGORY_ROOT = new PerkCategory("root", TextFormatting.WHITE);
-    public static final PerkCategory CATEGORY_MAJOR = new PerkCategory("major", TextFormatting.WHITE);
-    public static final PerkCategory CATEGORY_KEY = new PerkCategory("key", TextFormatting.GOLD);
-    public static final PerkCategory CATEGORY_EPIPHANY = new PerkCategory("epiphany", TextFormatting.GOLD);
-    public static final PerkCategory CATEGORY_FOCUS = new PerkCategory("focus", TextFormatting.GOLD);
+    public static final PerkCategory CATEGORY_BASE = new PerkCategory("base", ChatFormatting.WHITE);
+    public static final PerkCategory CATEGORY_ROOT = new PerkCategory("root", ChatFormatting.WHITE);
+    public static final PerkCategory CATEGORY_MAJOR = new PerkCategory("major", ChatFormatting.WHITE);
+    public static final PerkCategory CATEGORY_KEY = new PerkCategory("key", ChatFormatting.GOLD);
+    public static final PerkCategory CATEGORY_EPIPHANY = new PerkCategory("epiphany", ChatFormatting.GOLD);
+    public static final PerkCategory CATEGORY_FOCUS = new PerkCategory("focus", ChatFormatting.GOLD);
 
     private final ResourceLocation registryName;
     private final CacheEventBus busWrapper;
@@ -70,7 +71,7 @@ public class AbstractPerk implements ModifierSource {
 
     private ResourceLocation customPerkType = null;
 
-    private List<IFormattableTextComponent> tooltipCache = null;
+    private List<MutableComponent> tooltipCache = null;
     private boolean cacheTooltip = true;
 
     public AbstractPerk(ResourceLocation name, float x, float y) {
@@ -122,46 +123,46 @@ public class AbstractPerk implements ModifierSource {
     }
 
     @Override
-    public boolean canApplySource(PlayerEntity player, LogicalSide dist) {
+    public boolean canApplySource(Player player, LogicalSide dist) {
         return !ResearchHelper.getProgress(player, dist).getPerkData().isPerkSealed(this);
     }
 
     @Override
-    public final void onApply(PlayerEntity player, LogicalSide dist) {
+    public final void onApply(Player player, LogicalSide dist) {
         this.applyPerkLogic(player, dist);
     }
 
     @Override
-    public final void onRemove(PlayerEntity player, LogicalSide dist) {
+    public final void onRemove(Player player, LogicalSide dist) {
         this.removePerkLogic(player, dist);
     }
 
-    protected void applyPerkLogic(PlayerEntity player, LogicalSide dist) {}
+    protected void applyPerkLogic(Player player, LogicalSide dist) {}
 
-    protected void removePerkLogic(PlayerEntity player, LogicalSide dist) {}
+    protected void removePerkLogic(Player player, LogicalSide dist) {}
 
     protected LogicalSide getSide(Entity entity) {
-        return entity.getEntityWorld().isRemote() ? LogicalSide.CLIENT : LogicalSide.SERVER;
+        return entity.level().isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER;
     }
 
     @Nullable
-    public CompoundNBT getPerkData(PlayerEntity player, LogicalSide dist) {
+    public CompoundTag getPerkData(Player player, LogicalSide dist) {
         return ResearchHelper.getProgress(player, dist).getPerkData().getData(this);
     }
 
     /**
      * Called ONCE when the perk is unlocked
-     * You may use the CompoundNBT to save data to remove it again later
+     * You may use the CompoundTag to save data to remove it again later
      * The player might be null for root perks on occasion.
      */
-    public void onUnlockPerkServer(@Nullable PlayerEntity player, PerkAllocationType allocationType, PlayerProgress progress, CompoundNBT dataStorage) {}
+    public void onUnlockPerkServer(@Nullable Player player, PerkAllocationType allocationType, PlayerProgress progress, CompoundTag dataStorage) {}
 
     /**
      * Clean up and remove the perk from that single player.
      * Data in the dataStorage is filled with the data set in onUnlockPerkServer
      * Called after the perk is already removed from the player, but still in the player's perkData
      */
-    public void onRemovePerkServer(PlayerEntity player, PerkAllocationType allocationType, PlayerProgress progress, CompoundNBT dataStorage) {}
+    public void onRemovePerkServer(Player player, PerkAllocationType allocationType, PlayerProgress progress, CompoundTag dataStorage) {}
 
     public <T extends AbstractPerk> T setName(String name) {
         this.unlocalizedKey = name;
@@ -173,7 +174,7 @@ public class AbstractPerk implements ModifierSource {
         return category;
     }
 
-    public AllocationStatus getPerkStatus(@Nullable PlayerEntity player, LogicalSide side) {
+    public AllocationStatus getPerkStatus(@Nullable Player player, LogicalSide side) {
         if (player == null) {
             return AllocationStatus.UNALLOCATED;
         }
@@ -192,7 +193,7 @@ public class AbstractPerk implements ModifierSource {
         return mayUnlockPerk(progress, player) ? AllocationStatus.UNLOCKABLE : AllocationStatus.UNALLOCATED;
     }
 
-    public boolean mayUnlockPerk(PlayerProgress progress, PlayerEntity player) {
+    public boolean mayUnlockPerk(PlayerProgress progress, Player player) {
         PlayerPerkData perkData = progress.getPerkData();
         if (!perkData.hasFreeAllocationPoint(player, getSide(player))) return false;
 
@@ -205,29 +206,29 @@ public class AbstractPerk implements ModifierSource {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public boolean isVisible(PlayerProgress progress, PlayerEntity player) {
+    public boolean isVisible(PlayerProgress progress, Player player) {
         return !this.hiddenUnlessAllocated || progress.getPerkData().hasPerkAllocation(this);
     }
 
-    public IFormattableTextComponent getName() {
-        return new TranslationTextComponent(this.unlocalizedKey + ".name")
-                .mergeStyle(this.getCategory().getTextFormatting());
+    public MutableComponent getName() {
+        return Component.translatable(this.unlocalizedKey + ".name")
+                .withStyle(this.getCategory().getChatFormatting());
     }
 
     @Nonnull
     @OnlyIn(Dist.CLIENT)
-    public Collection<IFormattableTextComponent> getDescription() {
-        List<IFormattableTextComponent> toolTip = new ArrayList<>();
-        if (I18n.hasKey(this.unlocalizedKey + ".desc.1")) { // Might have a indexed list there
+    public Collection<MutableComponent> getDescription() {
+        List<MutableComponent> toolTip = new ArrayList<>();
+        if (I18n.exists(this.unlocalizedKey + ".desc.1")) { // Might have a indexed list there
             int count = 1;
-            while (I18n.hasKey(this.unlocalizedKey + ".desc." + count)) {
-                toolTip.add(new TranslationTextComponent(this.unlocalizedKey + ".desc." + count));
+            while (I18n.exists(this.unlocalizedKey + ".desc." + count)) {
+                toolTip.add(Component.translatable(this.unlocalizedKey + ".desc." + count));
                 count++;
             }
-            toolTip.add(new StringTextComponent(""));
-        } else if (I18n.hasKey(this.unlocalizedKey + ".desc")) {
-            toolTip.add(new TranslationTextComponent(this.unlocalizedKey + ".desc"));
-            toolTip.add(new StringTextComponent(""));
+            toolTip.add(Component.literal(""));
+        } else if (I18n.exists(this.unlocalizedKey + ".desc")) {
+            toolTip.add(Component.translatable(this.unlocalizedKey + ".desc"));
+            toolTip.add(Component.literal(""));
         }
         return toolTip;
     }
@@ -238,7 +239,7 @@ public class AbstractPerk implements ModifierSource {
     }
 
     @OnlyIn(Dist.CLIENT)
-    public final Collection<IFormattableTextComponent> getLocalizedTooltip() {
+    public final Collection<MutableComponent> getLocalizedTooltip() {
         if (cacheTooltip && tooltipCache != null) {
             return tooltipCache;
         }
@@ -250,18 +251,18 @@ public class AbstractPerk implements ModifierSource {
             int prevLength = tooltipCache.size();
             boolean shouldAdd = addLocalizedTooltip(tooltipCache);
             if (shouldAdd && prevLength != tooltipCache.size()) {
-                tooltipCache.add(new StringTextComponent(""));
+                tooltipCache.add(Component.literal(""));
             }
             tooltipCache.addAll(this.getDescription());
         } else {
-            tooltipCache.add(new TranslationTextComponent("perk.info.astralsorcery.missing_progress")
-                    .mergeStyle(TextFormatting.RED));
+            tooltipCache.add(Component.translatable("perk.info.astralsorcery.missing_progress")
+                    .withStyle(ChatFormatting.RED));
         }
         return tooltipCache;
     }
 
     @OnlyIn(Dist.CLIENT)
-    public boolean addLocalizedTooltip(Collection<IFormattableTextComponent> tooltip) {
+    public boolean addLocalizedTooltip(Collection<MutableComponent> tooltip) {
         return false;
     }
 
@@ -269,11 +270,11 @@ public class AbstractPerk implements ModifierSource {
     //Default: modname of added mod
     @Nullable
     @OnlyIn(Dist.CLIENT)
-    public Collection<IFormattableTextComponent> getSource() {
+    public Collection<MutableComponent> getSource() {
         String modid = getRegistryName().getNamespace();
         ModContainer mod = ModList.get().getModContainerById(modid).orElse(null);
         if (mod != null) {
-            return Lists.newArrayList(new StringTextComponent(mod.getModInfo().getDisplayName()));
+            return Lists.newArrayList(Component.literal(mod.getModInfo().getDisplayName()));
         }
         return null;
     }
@@ -308,11 +309,8 @@ public class AbstractPerk implements ModifierSource {
         return Objects.hash(getRegistryName());
     }
 
-    //Return true to prevent further, other interactions when left-clicking this perk
-    @OnlyIn(Dist.CLIENT)
-    public boolean handleMouseClick(ScreenJournalPerkTree gui, double mouseX, double mouseY) {
-        return false;
-    }
+    // PORT: handleMouseClick(ScreenJournalPerkTree, double, double) dropped with the journal
+    // perk-tree screen. Re-add when ScreenJournalPerkTree lands.
 
     /**
      * Deserialize data from Json to the perk.
@@ -353,19 +351,19 @@ public class AbstractPerk implements ModifierSource {
 
     public static class PerkCategory {
 
-        private final IFormattableTextComponent name;
-        private final TextFormatting color;
+        private final MutableComponent name;
+        private final ChatFormatting color;
 
-        public PerkCategory(@Nonnull String unlocName, @Nonnull TextFormatting color) {
-            this.name = new TranslationTextComponent("perk.category.astralsorcery." + unlocName + ".name");
+        public PerkCategory(@Nonnull String unlocName, @Nonnull ChatFormatting color) {
+            this.name = Component.translatable("perk.category.astralsorcery." + unlocName + ".name");
             this.color = color;
         }
 
-        public TextFormatting getTextFormatting() {
+        public ChatFormatting getChatFormatting() {
             return color;
         }
 
-        public IFormattableTextComponent getName() {
+        public MutableComponent getName() {
             return this.name;
         }
 

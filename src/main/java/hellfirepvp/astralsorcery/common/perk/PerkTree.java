@@ -13,10 +13,12 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.perk.data.PerkTreeData;
 import hellfirepvp.astralsorcery.common.perk.data.PreparedPerkTreeData;
-import hellfirepvp.astralsorcery.common.perk.node.RootPerk;
+// PORT: RootPerk deferred (perk modifier/node tree). getRootPerk() now returns the base
+// AbstractPerk type; the underlying rootPerks map is empty until RootPerk/PerkTypeHandler land.
+//import hellfirepvp.astralsorcery.common.perk.node.RootPerk;
 import hellfirepvp.astralsorcery.common.perk.tree.PerkTreePoint;
 import hellfirepvp.astralsorcery.common.util.SidedReference;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -63,7 +65,7 @@ public class PerkTree {
     }
 
     @Nullable
-    public RootPerk getRootPerk(LogicalSide side, IConstellation constellation) {
+    public AbstractPerk getRootPerk(LogicalSide side, IConstellation constellation) {
         return this.getData(side).map(data -> data.getRootPerk(constellation)).orElse(null);
     }
 

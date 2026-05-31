@@ -21,6 +21,8 @@ import hellfirepvp.astralsorcery.common.network.login.client.PktLoginAcknowledge
 //import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncPerkInformation;
 //import hellfirepvp.astralsorcery.common.network.play.client.*;
 //import hellfirepvp.astralsorcery.common.network.play.server.*;
+import hellfirepvp.astralsorcery.common.network.play.server.PktProgressionUpdate;
+import hellfirepvp.astralsorcery.common.network.play.server.PktSyncKnowledge;
 import hellfirepvp.astralsorcery.common.network.play.server.PktSyncStepAssist;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceKey;
@@ -65,11 +67,11 @@ public class PacketChannel {
         // PLAY DEDICATED_SERVER -> CLIENT
         //registerMessage(PktOreScan::new);
         //registerMessage(PktPlayEffect::new);
-        //registerMessage(PktProgressionUpdate::new);
+        registerMessage(PktProgressionUpdate::new);
         //registerMessage(PktShootEntity::new);
         //registerMessage(PktSyncCharge::new);
         //registerMessage(PktSyncData::new);
-        //registerMessage(PktSyncKnowledge::new);
+        registerMessage(PktSyncKnowledge::new);
         //registerMessage(PktSyncModifierSource::new);
         //registerMessage(PktSyncPerkActivity::new);
         registerMessage(PktSyncStepAssist::new);
