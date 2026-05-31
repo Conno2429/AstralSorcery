@@ -12,9 +12,11 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.LogicalSide;
@@ -41,10 +43,10 @@ public class AttributeTypeAllElementalResist extends PerkAttributeType {
     }
 
     private void onDamageTaken(LivingHurtEvent event) {
-        if (!(event.getEntityLiving() instanceof PlayerEntity)) {
+        if (!(event.getEntity() instanceof Player)) {
             return;
         }
-        PlayerEntity player = (PlayerEntity) event.getEntityLiving();
+        Player player = (Player) event.getEntity();
         LogicalSide side = this.getSide(player);
         if (!hasTypeApplied(player, side)) {
             return;
@@ -55,17 +57,17 @@ public class AttributeTypeAllElementalResist extends PerkAttributeType {
                     .modifyValue(player, ResearchHelper.getProgress(player, side), this, 1F);
             multiplier -= 1F;
             multiplier = AttributeEvent.postProcessModded(player, this, multiplier);
-            multiplier = 1F - MathHelper.clamp(multiplier, 0F, 1F);
+            multiplier = 1F - Mth.clamp(multiplier, 0F, 1F);
             event.setAmount(event.getAmount() * multiplier);
         }
     }
 
     private boolean isMaybeElementalDamage(DamageSource source) {
         // "Magic" is often used for any kinds of damages... poison for example
-        if (source.isFireDamage() || source.isMagicDamage()) {
+        if (source.is(DamageTypeTags.IS_FIRE) || (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.INDIRECT_MAGIC))) {
             return true;
         }
-        String key = source.getDamageType();
+        String key = source.getMsgId();
         if (key == null) {
             return false;
         }

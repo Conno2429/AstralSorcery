@@ -682,6 +682,17 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeMaxReach.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeSwimSpeed.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypePerkEffect.java'
+    // Event-attaching modded perk attribute types:
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeAllElementalResist.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeArrowSpeed.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeBreakSpeed.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeCooldown.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeCritChance.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeCritMultiplier.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeEnchantmentEffectiveness.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeLifeLeech.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeLifeRecovery.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeProjectileAttackDamage.java'
 }
 
 mixin {

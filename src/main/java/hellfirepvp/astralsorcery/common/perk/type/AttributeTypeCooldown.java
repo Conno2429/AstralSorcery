@@ -15,10 +15,10 @@ import hellfirepvp.astralsorcery.common.event.CooldownSetEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.LogicalSide;
 
@@ -43,18 +43,18 @@ public class AttributeTypeCooldown extends PerkAttributeType {
     }
 
     private void onCooldown(CooldownSetEvent event) {
-        PlayerEntity player = event.getPlayer();
-        World world = player.getEntityWorld();
+        Player player = event.getPlayer();
+        Level world = player.level();
 
-        if (world.isRemote()) {
+        if (world.isClientSide()) {
             return;
         }
         PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
         if (!prog.isValid()) {
             return;
         }
-        if (player instanceof ServerPlayerEntity) {
-            if (MiscUtils.isPlayerFakeMP((ServerPlayerEntity) player)) {
+        if (player instanceof ServerPlayer) {
+            if (MiscUtils.isPlayerFakeMP((ServerPlayer) player)) {
                 return;
             }
         }
@@ -63,7 +63,7 @@ public class AttributeTypeCooldown extends PerkAttributeType {
                 .modifyValue(player, prog, this, 1F);
         multiplier -= 1F;
         multiplier = AttributeEvent.postProcessModded(player, this, multiplier);
-        multiplier = 1F - MathHelper.clamp(multiplier, 0F, 1F);
+        multiplier = 1F - Mth.clamp(multiplier, 0F, 1F);
         event.setCooldown(Math.round(event.getResultCooldown() * multiplier));
     }
 
