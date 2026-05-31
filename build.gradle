@@ -644,6 +644,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktShootEntity.java'
     include 'hellfirepvp/astralsorcery/common/constellation/ConstellationGenerator.java'
     include 'hellfirepvp/astralsorcery/common/block/base/BlockCrystalContainer.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/BlockInventory.java'
+    include 'hellfirepvp/astralsorcery/common/event/handler/EventHandlerInteract.java'
 }
 
 mixin {

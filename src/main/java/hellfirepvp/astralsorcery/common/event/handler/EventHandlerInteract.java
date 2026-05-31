@@ -11,14 +11,14 @@ package hellfirepvp.astralsorcery.common.event.handler;
 import hellfirepvp.astralsorcery.common.item.base.OverrideInteractItem;
 import hellfirepvp.astralsorcery.common.tile.base.TileOwned;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ActionResultType;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IWorld;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.world.BlockEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 
 /**
@@ -43,10 +43,10 @@ public class EventHandlerInteract {
         ItemStack held = event.getItemStack();
         if (held.getItem() instanceof OverrideInteractItem) {
             OverrideInteractItem item = (OverrideInteractItem) held.getItem();
-            if (item.shouldInterceptEntityInteract(event.getSide(), event.getPlayer(), event.getHand(), event.getTarget()) &&
-                    item.doEntityInteract(event.getSide(), event.getPlayer(), event.getHand(), event.getTarget())) {
+            if (item.shouldInterceptEntityInteract(event.getSide(), event.getEntity(), event.getHand(), event.getTarget()) &&
+                    item.doEntityInteract(event.getSide(), event.getEntity(), event.getHand(), event.getTarget())) {
                 event.setCanceled(true);
-                event.setCancellationResult(ActionResultType.SUCCESS);
+                event.setCancellationResult(InteractionResult.SUCCESS);
             }
         }
     }
@@ -55,10 +55,10 @@ public class EventHandlerInteract {
         ItemStack held = event.getItemStack();
         if (held.getItem() instanceof OverrideInteractItem) {
             OverrideInteractItem item = (OverrideInteractItem) held.getItem();
-            if (item.shouldInterceptBlockInteract(event.getSide(), event.getPlayer(), event.getHand(), event.getPos(), event.getFace()) &&
-                    item.doBlockInteract(event.getSide(), event.getPlayer(), event.getHand(), event.getPos(), event.getFace())) {
+            if (item.shouldInterceptBlockInteract(event.getSide(), event.getEntity(), event.getHand(), event.getPos(), event.getFace()) &&
+                    item.doBlockInteract(event.getSide(), event.getEntity(), event.getHand(), event.getPos(), event.getFace())) {
                 event.setCanceled(true);
-                event.setCancellationResult(ActionResultType.SUCCESS);
+                event.setCancellationResult(InteractionResult.SUCCESS);
             }
         }
     }
@@ -67,25 +67,25 @@ public class EventHandlerInteract {
         if (event instanceof BlockEvent.EntityMultiPlaceEvent) {
             return; //Handled 1 method below.
         }
-        IWorld world = event.getWorld();
-        if (world.isRemote() || !(event.getEntity() instanceof PlayerEntity)) {
+        LevelAccessor world = event.getLevel();
+        if (world.isClientSide() || !(event.getEntity() instanceof Player)) {
             return;
         }
-        handleOwnerPlacement(world, event.getPos(), (PlayerEntity) event.getEntity());
+        handleOwnerPlacement(world, event.getPos(), (Player) event.getEntity());
     }
 
     private static void onMultiPlace(BlockEvent.EntityMultiPlaceEvent event) {
-        IWorld world = event.getWorld();
-        if (world.isRemote() || !(event.getEntity() instanceof PlayerEntity)) {
+        LevelAccessor world = event.getLevel();
+        if (world.isClientSide() || !(event.getEntity() instanceof Player)) {
             return;
         }
-        PlayerEntity placer = (PlayerEntity) event.getEntity();
+        Player placer = (Player) event.getEntity();
         for (BlockSnapshot snapshot : event.getReplacedBlockSnapshots()) {
             handleOwnerPlacement(world, snapshot.getPos(), placer);
         }
     }
 
-    private static void handleOwnerPlacement(IWorld world, BlockPos pos, PlayerEntity placer) {
+    private static void handleOwnerPlacement(LevelAccessor world, BlockPos pos, Player placer) {
         TileOwned owned = MiscUtils.getTileAt(world, pos, TileOwned.class, true);
         if (owned != null) {
             owned.setOwner(placer);
