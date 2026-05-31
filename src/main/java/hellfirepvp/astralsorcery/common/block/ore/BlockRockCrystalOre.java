@@ -10,12 +10,12 @@ package hellfirepvp.astralsorcery.common.block.ore;
 
 import hellfirepvp.astralsorcery.common.block.base.CustomItemBlock;
 import hellfirepvp.astralsorcery.common.block.properties.PropertiesMisc;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.IWorldReader;
-import net.minecraftforge.common.ToolType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -27,13 +27,12 @@ import net.minecraftforge.common.ToolType;
 public class BlockRockCrystalOre extends Block implements CustomItemBlock {
 
     public BlockRockCrystalOre() {
-        super(PropertiesMisc.defaultRock()
-                .harvestLevel(2)
-                .harvestTool(ToolType.PICKAXE));
+        // 1.20.1: harvestLevel(2)/harvestTool(PICKAXE) removed -> datapack mineable/needs_iron_tool tags
+        super(PropertiesMisc.defaultRock());
     }
 
     @Override
-    public int getExpDrop(BlockState state, IWorldReader world, BlockPos pos, int fortune, int silktouch) {
-        return fortune * MathHelper.nextInt(RANDOM, 8, 14);
+    public int getExpDrop(BlockState state, LevelReader world, RandomSource randomSource, BlockPos pos, int fortune, int silktouch) {
+        return fortune * Mth.nextInt(randomSource, 8, 14);
     }
 }

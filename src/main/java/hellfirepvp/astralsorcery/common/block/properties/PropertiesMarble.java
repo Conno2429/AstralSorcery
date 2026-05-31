@@ -8,10 +8,9 @@
 
 package hellfirepvp.astralsorcery.common.block.properties;
 
-import hellfirepvp.astralsorcery.common.lib.MaterialsAS;
-import net.minecraft.block.Block;
-import net.minecraft.block.SoundType;
-import net.minecraftforge.common.ToolType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -22,21 +21,25 @@ import net.minecraftforge.common.ToolType;
  */
 public class PropertiesMarble {
 
+    // 1.20.1: net.minecraft.block.material.Material is removed. MaterialsAS.MARBLE
+    // (MaterialBuilderAS color WHITE_TERRACOTTA, solid stone-like, no special flags)
+    // unfolds into Block.Properties.of() with .mapColor(...); harvestTool(PICKAXE)/harvestLevel
+    // moved to datapack mineable tags; setRequiresTool() -> requiresCorrectToolForDrops().
     public static Block.Properties defaultMarble() {
-        return Block.Properties.create(MaterialsAS.MARBLE)
-                .hardnessAndResistance(3F, 5F)
-                .harvestLevel(0)
-                .setRequiresTool()
-                .harvestTool(ToolType.PICKAXE)
+        return Block.Properties.of()
+                .mapColor(MapColor.TERRACOTTA_WHITE)
+                .strength(3F, 5F)
+                .requiresCorrectToolForDrops()
                 .sound(SoundType.STONE);
     }
 
     public static Block.Properties defaultBlackMarble() {
-        return Block.Properties.create(MaterialsAS.MARBLE)
-                .hardnessAndResistance(3F, 5F)
-                .harvestLevel(0)
-                .setRequiresTool()
-                .harvestTool(ToolType.PICKAXE)
+        // Faithful to the 1.16 source: defaultBlackMarble used create(MaterialsAS.MARBLE)
+        // (the white-terracotta material), not BLACK_MARBLE.
+        return Block.Properties.of()
+                .mapColor(MapColor.TERRACOTTA_WHITE)
+                .strength(3F, 5F)
+                .requiresCorrectToolForDrops()
                 .sound(SoundType.STONE);
     }
 

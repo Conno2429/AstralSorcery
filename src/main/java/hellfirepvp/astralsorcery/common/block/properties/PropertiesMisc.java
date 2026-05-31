@@ -8,11 +8,10 @@
 
 package hellfirepvp.astralsorcery.common.block.properties;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.SoundType;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.material.MaterialColor;
-import net.minecraftforge.common.ToolType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -23,51 +22,61 @@ import net.minecraftforge.common.ToolType;
  */
 public class PropertiesMisc {
 
+    // 1.20.1: net.minecraft.block.material.Material is removed -- each Material's encoded behaviors
+    // unfold into Block.Properties.of() builder calls. harvestTool/harvestLevel -> datapack mineable
+    // tags (dropped here); setRequiresTool() -> requiresCorrectToolForDrops(); doesNotBlockMovement()
+    // -> noCollission(); tickRandomly() -> randomTicks(); hardnessAndResistance() -> strength().
+    // Material.AIR/PLANTS carried a DESTROY/replaceable/push behavior that becomes explicit Properties calls.
+
     public static Block.Properties defaultAir() {
-        return Block.Properties.create(Material.AIR, MaterialColor.AIR)
-                .doesNotBlockMovement();
+        return Block.Properties.of()
+                .mapColor(MapColor.NONE)
+                .noCollission()
+                .replaceable();
     }
 
     public static Block.Properties defaultSand() {
-        return Block.Properties.create(Material.SAND, MaterialColor.SAND)
-                .hardnessAndResistance(0.5F)
-                .harvestTool(ToolType.SHOVEL)
+        return Block.Properties.of()
+                .mapColor(MapColor.SAND)
+                .strength(0.5F)
                 .sound(SoundType.SAND);
     }
 
     public static Block.Properties defaultRock() {
-        return Block.Properties.create(Material.ROCK, MaterialColor.STONE)
-                .hardnessAndResistance(1.5F, 6.0F)
-                .harvestTool(ToolType.PICKAXE)
+        return Block.Properties.of()
+                .mapColor(MapColor.STONE)
+                .strength(1.5F, 6.0F)
                 .sound(SoundType.STONE);
     }
 
-    public static Block.Properties defaultMetal(MaterialColor color) {
-        return Block.Properties.create(Material.IRON, color)
-                .hardnessAndResistance(1.5F, 6.0F)
-                .harvestTool(ToolType.PICKAXE)
-                .harvestLevel(1)
+    public static Block.Properties defaultMetal(MapColor color) {
+        return Block.Properties.of()
+                .mapColor(color)
+                .strength(1.5F, 6.0F)
                 .sound(SoundType.METAL);
     }
 
     public static Block.Properties defaultPlant() {
-        return Block.Properties.create(Material.PLANTS)
-                .doesNotBlockMovement()
-                .hardnessAndResistance(0)
-                .sound(SoundType.PLANT);
+        return Block.Properties.of()
+                .noCollission()
+                .instabreak()
+                .sound(SoundType.GRASS)
+                .pushReaction(PushReaction.DESTROY);
     }
 
     public static Block.Properties defaultTickingPlant() {
-        return Block.Properties.create(Material.PLANTS)
-                .doesNotBlockMovement()
-                .tickRandomly()
-                .hardnessAndResistance(0)
-                .sound(SoundType.PLANT);
+        return Block.Properties.of()
+                .noCollission()
+                .randomTicks()
+                .instabreak()
+                .sound(SoundType.GRASS)
+                .pushReaction(PushReaction.DESTROY);
     }
 
     public static Block.Properties defaultGoldMachinery() {
-        return Block.Properties.create(Material.IRON, MaterialColor.GOLD)
-                .hardnessAndResistance(1.0F, 4.0F)
+        return Block.Properties.of()
+                .mapColor(MapColor.GOLD)
+                .strength(1.0F, 4.0F)
                 .sound(SoundType.STONE);
     }
 

@@ -10,11 +10,7 @@ package hellfirepvp.astralsorcery.common.block.base.template;
 
 import hellfirepvp.astralsorcery.common.block.base.CustomItemBlock;
 import hellfirepvp.astralsorcery.common.block.properties.PropertiesMarble;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraftforge.common.ToolType;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.level.block.Block;
 
 /**
  * This class is part of the Astral Sorcery Mod

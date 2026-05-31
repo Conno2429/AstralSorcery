@@ -544,6 +544,44 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/quality/ItemDazzlingFrame.java'
     include 'hellfirepvp/astralsorcery/common/item/quality/ItemDazzlingGem.java'
     include 'hellfirepvp/astralsorcery/common/item/dust/ItemUsableDust.java'
+
+    // block-properties redesign: Material removed -> unfolded into Block.Properties.of()
+    // (mapColor/strength/requiresCorrectToolForDrops/sound); harvestTool/harvestLevel -> datapack tags.
+    include 'hellfirepvp/astralsorcery/common/block/properties/PropertiesMarble.java'
+    include 'hellfirepvp/astralsorcery/common/block/properties/PropertiesWood.java'
+    include 'hellfirepvp/astralsorcery/common/block/properties/PropertiesMisc.java'
+    // marble/blackmarble/infusedwood/sand template bases
+    include 'hellfirepvp/astralsorcery/common/block/base/template/BlockMarbleTemplate.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/template/BlockBlackMarbleTemplate.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/template/BlockInfusedWoodTemplate.java'
+    include 'hellfirepvp/astralsorcery/common/block/base/template/BlockSandTemplate.java'
+    // concrete marble blocks
+    include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarbleRaw.java'
+    include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarbleArch.java'
+    include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarbleBricks.java'
+    include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarbleChiseled.java'
+    include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarbleEngraved.java'
+    include 'hellfirepvp/astralsorcery/common/block/marble/BlockMarbleRuned.java'
+    // concrete black marble blocks
+    include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleRaw.java'
+    include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleArch.java'
+    include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleBricks.java'
+    include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleChiseled.java'
+    include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleEngraved.java'
+    include 'hellfirepvp/astralsorcery/common/block/blackmarble/BlockBlackMarbleRuned.java'
+    // concrete infused wood blocks
+    include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWood.java'
+    include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodArch.java'
+    include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodEngraved.java'
+    include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodEnriched.java'
+    include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodInfused.java'
+    include 'hellfirepvp/astralsorcery/common/block/infusedwood/BlockInfusedWoodPlanks.java'
+    // ores + glow flower
+    include 'hellfirepvp/astralsorcery/common/block/ore/BlockAquamarineSandOre.java'
+    include 'hellfirepvp/astralsorcery/common/block/ore/BlockRockCrystalOre.java'
+    include 'hellfirepvp/astralsorcery/common/block/ore/BlockStarmetalOre.java'
+    include 'hellfirepvp/astralsorcery/common/block/ore/BlockStarmetal.java'
+    include 'hellfirepvp/astralsorcery/common/block/foliage/BlockGlowFlower.java'
 }
 
 mixin {
