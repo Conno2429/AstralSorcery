@@ -437,6 +437,7 @@ sourceSets.main.java {
     // crystal calc context + small util/container/recipe leaves
     include 'hellfirepvp/astralsorcery/common/crystal/CalculationContext.java'
     include 'hellfirepvp/astralsorcery/client/util/LightmapUtil.java'
+    include 'hellfirepvp/astralsorcery/client/util/AreaOfInfluencePreview.java'
     include 'hellfirepvp/astralsorcery/client/util/EmptyRenderWorld.java'
     include 'hellfirepvp/astralsorcery/common/container/ContainerTileEntity.java'
     include 'hellfirepvp/astralsorcery/common/crafting/helper/IHandlerRecipe.java'
