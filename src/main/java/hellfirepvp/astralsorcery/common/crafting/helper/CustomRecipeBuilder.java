@@ -10,11 +10,11 @@ package hellfirepvp.astralsorcery.common.crafting.helper;
 
 import com.google.gson.JsonObject;
 import hellfirepvp.astralsorcery.AstralSorcery;
-import net.minecraft.data.IFinishedRecipe;
-import net.minecraft.item.crafting.IRecipeSerializer;
-import net.minecraft.item.crafting.IRecipeType;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.registry.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import org.apache.logging.log4j.Level;
 
 import javax.annotation.Nonnull;
@@ -34,13 +34,13 @@ import java.util.function.Consumer;
  */
 public abstract class CustomRecipeBuilder<R extends CustomMatcherRecipe> {
 
-    private static final Map<IRecipeType<?>, Set<ResourceLocation>> builtRecipes = new HashMap<>();
+    private static final Map<RecipeType<?>, Set<ResourceLocation>> builtRecipes = new HashMap<>();
 
-    public void build(Consumer<IFinishedRecipe> consumerIn) {
+    public void build(Consumer<FinishedRecipe> consumerIn) {
         this.build(consumerIn, null);
     }
 
-    public void build(Consumer<IFinishedRecipe> consumerIn, @Nullable String directory) {
+    public void build(Consumer<FinishedRecipe> consumerIn, @Nullable String directory) {
         R recipe = this.validateAndGet();
 
         String saveId = recipe.getId().getPath();
@@ -51,7 +51,7 @@ public abstract class CustomRecipeBuilder<R extends CustomMatcherRecipe> {
         ResourceLocation id = new ResourceLocation(recipe.getId().getNamespace(), saveId);
 
         if (!builtRecipes.computeIfAbsent(recipe.getType(), type -> new HashSet<>()).add(id)) {
-            throw new IllegalArgumentException("Tried to register recipe with id " + id + " twice for type " + Registry.RECIPE_TYPE.getKey(recipe.getType()));
+            throw new IllegalArgumentException("Tried to register recipe with id " + id + " twice for type " + BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType()));
         }
         consumerIn.accept(new WrappedCustomRecipe(recipe, id));
     }
@@ -61,7 +61,7 @@ public abstract class CustomRecipeBuilder<R extends CustomMatcherRecipe> {
 
     protected abstract CustomRecipeSerializer<R> getSerializer();
 
-    private class WrappedCustomRecipe implements IFinishedRecipe {
+    private class WrappedCustomRecipe implements FinishedRecipe {
 
         private final R recipe;
         private final ResourceLocation id;
@@ -72,30 +72,30 @@ public abstract class CustomRecipeBuilder<R extends CustomMatcherRecipe> {
         }
 
         @Override
-        public void serialize(JsonObject json) {
+        public void serializeRecipeData(JsonObject json) {
             AstralSorcery.log.log(Level.INFO, this.id.toString());
             CustomRecipeBuilder.this.getSerializer().write(json, this.recipe);
         }
 
         @Override
-        public ResourceLocation getID() {
+        public ResourceLocation getId() {
             return id;
         }
 
         @Override
-        public IRecipeSerializer<?> getSerializer() {
+        public RecipeSerializer<?> getType() {
             return this.recipe.getSerializer();
         }
 
         @Nullable
         @Override
-        public JsonObject getAdvancementJson() {
+        public JsonObject serializeAdvancement() {
             return null;
         }
 
         @Nullable
         @Override
-        public ResourceLocation getAdvancementID() {
+        public ResourceLocation getAdvancementId() {
             return new ResourceLocation("");
         }
     }
