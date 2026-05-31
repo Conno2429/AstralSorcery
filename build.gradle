@@ -669,6 +669,19 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/modifier/AttributeModifierDodge.java'
     include 'hellfirepvp/astralsorcery/common/perk/modifier/AttributeModifierLifeLeech.java'
     include 'hellfirepvp/astralsorcery/common/perk/modifier/AttributeModifierThorns.java'
+
+    // --- Perk attribute types: vanilla-backed + PerkEffect ---
+    include 'hellfirepvp/astralsorcery/common/perk/type/vanilla/VanillaAttributeType.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeArmor.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeArmorToughness.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeAttackSpeed.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeLuck.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeMaxHealth.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeMeleeAttackDamage.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeMovementSpeed.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeMaxReach.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeSwimSpeed.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypePerkEffect.java'
 }
 
 mixin {
