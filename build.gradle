@@ -318,8 +318,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightBlockEndpoints.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightConnections.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/freezing/WorldFreezingRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/freezing/BlockFreezingRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/meltable/WorldMeltableRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/meltable/ItemMeltableRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/meltable/BlockMeltableRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/LiquidStarlightRecipe.java'
 
     // Reduced-foundation push: field-on-object replacement for removed IForgeRegistryEntry/ForgeRegistryEntry
