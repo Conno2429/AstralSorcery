@@ -734,6 +734,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyReducedFood.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyStepAssist.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyVoidTrash.java'
+
+    // --- Alignment charge subsystem (unblocks 6 charge-gated key perks + charge-type perks) ---
+    include 'hellfirepvp/astralsorcery/common/auxiliary/charge/AlignmentChargeHandler.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncCharge.java'
 }
 
 mixin {
