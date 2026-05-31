@@ -58,7 +58,7 @@ public class EffectTemplatesAS {
     public static BatchRenderContext<FXBlock> BLOCK_TRANSLUCENT;
     public static BatchRenderContext<FXBlock> BLOCK_TRANSLUCENT_IGNORE_DEPTH;
 
-    // 1.20.1 port note: COLOR_SPHERE reduced — FXColorEffectSphere is still blocked (SphereBuilder). Re-add when it lands.
-    //public static BatchRenderContext<FXColorEffectSphere> COLOR_SPHERE;
+    // 1.20.1 port: FXColorEffectSphere landed (session #19); declared-but-null until the populator lands (LIST_ALL_RENDER_CONTEXT).
+    public static BatchRenderContext<FXColorEffectSphere> COLOR_SPHERE;
 
 }

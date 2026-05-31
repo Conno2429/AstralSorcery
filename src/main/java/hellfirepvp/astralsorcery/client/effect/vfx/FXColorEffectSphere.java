@@ -8,8 +8,8 @@
 
 package hellfirepvp.astralsorcery.client.effect.vfx;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
-import com.mojang.blaze3d.vertex.IVertexBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import hellfirepvp.astralsorcery.client.effect.EntityVisualFX;
 import hellfirepvp.astralsorcery.client.effect.context.base.BatchRenderContext;
 import hellfirepvp.astralsorcery.client.effect.function.VFXAlphaFunction;
@@ -17,9 +17,9 @@ import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
 import hellfirepvp.astralsorcery.client.util.SphereBuilder;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.vector.Matrix4f;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
 
 import java.awt.*;
 import java.util.LinkedList;
@@ -51,8 +51,8 @@ public class FXColorEffectSphere extends EntityVisualFX {
         this.setScaleMultiplier(scale);
 
         Vector3 actAxis = axis.clone().normalize().multiply(scale);
-        fractionsSplit = MathHelper.clamp(fractionsSplit, 2, Integer.MAX_VALUE);
-        fractionsCircle = MathHelper.clamp(fractionsCircle, 3, Integer.MAX_VALUE);
+        fractionsSplit = Mth.clamp(fractionsSplit, 2, Integer.MAX_VALUE);
+        fractionsCircle = Mth.clamp(fractionsCircle, 3, Integer.MAX_VALUE);
         this.sphereFaces = SphereBuilder.buildFaces(actAxis, fractionsSplit, fractionsCircle);
         return this;
     }
@@ -61,7 +61,7 @@ public class FXColorEffectSphere extends EntityVisualFX {
         if (fadeDistance > 0) {
             this.alphaFadeMaxDist = fadeDistance;
             this.alpha((fx, alpha, pTicks) -> {
-                Entity rView = Minecraft.getInstance().getRenderViewEntity();
+                Entity rView = Minecraft.getInstance().getCameraEntity();
                 if (rView == null) {
                     rView = Minecraft.getInstance().player;
                 }
@@ -69,7 +69,7 @@ public class FXColorEffectSphere extends EntityVisualFX {
                 double dst = plVec.distance(getRenderPosition(pTicks)) - 1.2;
 
                 alpha *= 1D - (dst / this.alphaFadeMaxDist);
-                alpha = MathHelper.clamp(alpha, 0, 1);
+                alpha = Mth.clamp(alpha, 0F, 1F);
                 return alpha;
             });
         } else {
@@ -84,7 +84,7 @@ public class FXColorEffectSphere extends EntityVisualFX {
     }
 
     @Override
-    public <T extends EntityVisualFX> void render(BatchRenderContext<T> ctx, MatrixStack renderStack, IVertexBuilder vb, float pTicks) {
+    public <T extends EntityVisualFX> void render(BatchRenderContext<T> ctx, PoseStack renderStack, VertexConsumer vb, float pTicks) {
         int alpha = this.getAlpha(pTicks);
         if (this.removeIfInvisible && alpha <= 0) {
             this.requestRemoval();
@@ -95,7 +95,7 @@ public class FXColorEffectSphere extends EntityVisualFX {
         int g = c.getGreen();
         int b = c.getBlue();
 
-        Matrix4f matr = renderStack.getLast().getMatrix();
+        Matrix4f matr = renderStack.last().pose();
         Vector3 pos = this.getRenderPosition(pTicks);
         pos.subtract(RenderingVectorUtils.getStandardTranslationRemovalVector(pTicks));
         for (SphereBuilder.TriangleFace face : this.sphereFaces) {

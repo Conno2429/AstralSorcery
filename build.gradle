@@ -221,6 +221,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/effect/vfx/FXCube.java'
     include 'hellfirepvp/astralsorcery/client/effect/vfx/FXSpritePlane.java'
     include 'hellfirepvp/astralsorcery/client/effect/vfx/FXBlock.java'
+    include 'hellfirepvp/astralsorcery/client/effect/vfx/FXColorEffectSphere.java'
     include 'hellfirepvp/astralsorcery/client/effect/source/FXSource.java'
     include 'hellfirepvp/astralsorcery/client/effect/source/FXSourceOrbital.java'
     include 'hellfirepvp/astralsorcery/client/effect/source/orbital/FXOrbitalArmara.java'
