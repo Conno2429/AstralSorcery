@@ -585,6 +585,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/ore/BlockStarmetalOre.java'
     include 'hellfirepvp/astralsorcery/common/block/ore/BlockStarmetal.java'
     include 'hellfirepvp/astralsorcery/common/block/foliage/BlockGlowFlower.java'
+    // first TILE-BLOCK: ContainerBlock->BaseEntityBlock + getTicker pattern (drives TileEntityTick.tick())
+    include 'hellfirepvp/astralsorcery/common/block/tile/BlockRitualLink.java'
 }
 
 mixin {
