@@ -626,6 +626,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/event/ASRegistryEvents.java'
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncKnowledge.java'
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktProgressionUpdate.java'
+    include 'hellfirepvp/astralsorcery/common/util/data/ASDataSerializers.java'
+    include 'hellfirepvp/astralsorcery/common/util/PlayerReference.java'
+    include 'hellfirepvp/astralsorcery/common/perk/tick/PerkTickHelper.java'
 }
 
 mixin {
