@@ -638,6 +638,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/loot/CopyCrystalProperties.java'
     include 'hellfirepvp/astralsorcery/common/cmd/sub/CommandReset.java'
     include 'hellfirepvp/astralsorcery/common/cmd/argument/ArgumentTypeConstellation.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/recipe/GatedRecipe.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/perk/group/PerkPointHaloRenderGroup.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/perk/PerkTreeSizeHandler.java'
 }
 
 mixin {
