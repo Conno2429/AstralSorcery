@@ -709,6 +709,12 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/node/KeyPerk.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/ConstellationPerk.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/RootPerk.java'
+    // focus perks (constellation-attunement keys):
+    include 'hellfirepvp/astralsorcery/common/perk/node/focus/FocusPerk.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/focus/KeyAlcara.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/focus/KeyGelu.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/focus/KeyUlteria.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/focus/KeyVorux.java'
 }
 
 mixin {
