@@ -10,11 +10,12 @@ package hellfirepvp.astralsorcery.common.perk.node.key;
 
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigEntry;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
-import net.minecraft.block.Blocks;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,7 +67,7 @@ public class KeyVoidTrash extends KeyPerk {
                     .comment("List items that should count as trash and should be voided.")
                     .translation(translationKey("trashItems"))
                     .define("trashItems", defaultTrashItems.stream()
-                            .map(item -> item.getRegistryName().toString())
+                            .map(item -> ForgeRegistries.ITEMS.getKey(item).toString())
                             .collect(Collectors.toList()));
 
             this.oreChance = cfgBuilder
@@ -76,7 +77,7 @@ public class KeyVoidTrash extends KeyPerk {
         }
 
         public boolean isTrash(ItemStack stack) {
-            String key = stack.getItem().getRegistryName().toString();
+            String key = ForgeRegistries.ITEMS.getKey(stack.getItem()).toString();
             return this.trashItems.get().contains(key);
         }
 

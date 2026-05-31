@@ -13,12 +13,12 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.potion.EffectInstance;
-import net.minecraft.potion.EffectType;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -48,17 +48,17 @@ public class KeyCleanseBadPotions extends KeyPerk {
     }
 
     private void onHeal(LivingHealEvent event) {
-        LivingEntity entity = event.getEntityLiving();
-        if (entity instanceof PlayerEntity && !entity.world.isRemote()) {
-            PlayerEntity player = (PlayerEntity) entity;
-            List<EffectInstance> badEffects = player.getActivePotionEffects()
+        LivingEntity entity = event.getEntity();
+        if (entity instanceof Player && !entity.level().isClientSide()) {
+            Player player = (Player) entity;
+            List<MobEffectInstance> badEffects = player.getActiveEffects()
                     .stream()
-                    .filter(p -> p.getPotion().getEffectType() == EffectType.HARMFUL)
+                    .filter(p -> p.getEffect().getCategory() == MobEffectCategory.HARMFUL)
                     .collect(Collectors.toList());
             if (badEffects.isEmpty()) {
                 return;
             }
-            EffectInstance effect = badEffects.get(rand.nextInt(badEffects.size()));
+            MobEffectInstance effect = badEffects.get(rand.nextInt(badEffects.size()));
             PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
             if (prog.getPerkData().hasPerkEffect(this)) {
                 float inclChance = 0.1F;
@@ -66,7 +66,7 @@ public class KeyCleanseBadPotions extends KeyPerk {
                         .modifyValue(player, prog, PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, inclChance);
                 float chance = getChance(event.getAmount()) * inclChance;
                 if (rand.nextFloat() < chance) {
-                    player.removePotionEffect(effect.getPotion());
+                    player.removeEffect(effect.getEffect());
                 }
             }
         }
@@ -77,6 +77,6 @@ public class KeyCleanseBadPotions extends KeyPerk {
             return 0;
         }
         float chance = ((3F / (healed * -0.66666667F)) + 5F) / 5F;
-        return MathHelper.clamp(chance, 0F, 1F);
+        return Mth.clamp(chance, 0F, 1F);
     }
 }

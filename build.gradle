@@ -715,6 +715,25 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/node/focus/KeyGelu.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/focus/KeyUlteria.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/focus/KeyVorux.java'
+    // key perks (import-closure-clean subset):
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyAddEnchantment.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyChargeBalancing.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyCleanseBadPotions.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyDamageArmor.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyDamageEffects.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyDisarm.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyEntityReach.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyLastBreath.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyMagnetDrops.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyMantleFlight.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyNoArmor.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyNoKnockback.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyProjectileDistance.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyProjectileProximity.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyRampage.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyReducedFood.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyStepAssist.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyVoidTrash.java'
 }
 
 mixin {
