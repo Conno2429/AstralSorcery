@@ -702,6 +702,13 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/reader/ReaderBreakSpeed.java'
     include 'hellfirepvp/astralsorcery/common/perk/reader/ReaderVanillaAttribute.java'
     include 'hellfirepvp/astralsorcery/common/perk/reader/PerkAttributeInterpreter.java'
+
+    // --- Perk node tree bases (re-adds RootPerk -> restores PreparedPerkTreeData rootPerks population) ---
+    include 'hellfirepvp/astralsorcery/common/perk/tree/PerkTreeMajor.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/MajorPerk.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/KeyPerk.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/ConstellationPerk.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/RootPerk.java'
 }
 
 mixin {

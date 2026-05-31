@@ -12,11 +12,7 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonParseException;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.perk.AbstractPerk;
-// PORT: RootPerk deferred (drags the perk modifier/node/attribute tree). The rootPerks map
-// stays empty until PerkTypeHandler/PerkTreeLoader land — the loaded tree is empty anyway in
-// this reduced state, so no root perk is ever queryable yet. Re-add the instanceof RootPerk
-// population + getConstellation() typing when RootPerk lands.
-//import hellfirepvp.astralsorcery.common.perk.node.RootPerk;
+import hellfirepvp.astralsorcery.common.perk.node.RootPerk;
 import hellfirepvp.astralsorcery.common.perk.tree.PerkTreePoint;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
@@ -41,7 +37,7 @@ public class PreparedPerkTreeData {
     private final Map<AbstractPerk, Collection<AbstractPerk>> doubleConnections = new HashMap<>();
     private final List<Tuple<AbstractPerk, AbstractPerk>> connections = new LinkedList<>();
 
-    private final Map<IConstellation, AbstractPerk> rootPerks = new HashMap<>();
+    private final Map<IConstellation, RootPerk> rootPerks = new HashMap<>();
 
     private long version = 0;
 
@@ -51,7 +47,9 @@ public class PreparedPerkTreeData {
         PreparedPerkTreeData treeData = new PreparedPerkTreeData();
 
         perks.stream().map(LoadedPerkData::getPerk).forEach(perk -> {
-            // PORT: root-perk indexing deferred with RootPerk (see import note).
+            if (perk instanceof RootPerk) {
+                treeData.rootPerks.put(((RootPerk) perk).getConstellation(), (RootPerk) perk);
+            }
             PerkTreePoint<? extends AbstractPerk> offsetPoint = perk.getPoint();
             if (treeData.treePoints.contains(offsetPoint)) {
                 throw new IllegalArgumentException("Tried to register perk-point at already placed position: " + offsetPoint.getOffset().toString());
@@ -88,7 +86,7 @@ public class PreparedPerkTreeData {
     }
 
     @Nullable
-    public AbstractPerk getRootPerk(IConstellation constellation) {
+    public RootPerk getRootPerk(IConstellation constellation) {
         return rootPerks.get(constellation);
     }
 
