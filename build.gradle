@@ -738,6 +738,12 @@ sourceSets.main.java {
     // --- Alignment charge subsystem (unblocks 6 charge-gated key perks + charge-type perks) ---
     include 'hellfirepvp/astralsorcery/common/auxiliary/charge/AlignmentChargeHandler.java'
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncCharge.java'
+    // charge-gated perks now unblocked:
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeChargeMaximum.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeDodge.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyCullingAttack.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyMending.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyStoneEnrichment.java'
 }
 
 mixin {
