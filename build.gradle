@@ -634,6 +634,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crystal/CrystalAttributeItem.java'
     include 'hellfirepvp/astralsorcery/common/crystal/CrystalAttributeTile.java'
     include 'hellfirepvp/astralsorcery/common/crystal/CrystalAttributeGenItem.java'
+    include 'hellfirepvp/astralsorcery/common/tile/base/TileOwned.java'
+    include 'hellfirepvp/astralsorcery/common/loot/CopyCrystalProperties.java'
+    include 'hellfirepvp/astralsorcery/common/cmd/sub/CommandReset.java'
+    include 'hellfirepvp/astralsorcery/common/cmd/argument/ArgumentTypeConstellation.java'
 }
 
 mixin {
