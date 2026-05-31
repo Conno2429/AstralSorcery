@@ -693,6 +693,15 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeLifeLeech.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeLifeRecovery.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeProjectileAttackDamage.java'
+
+    // --- Perk attribute readers (client stat display) ---
+    include 'hellfirepvp/astralsorcery/common/perk/PerkAttributeLimiter.java'
+    include 'hellfirepvp/astralsorcery/common/perk/reader/ReaderFlatAttribute.java'
+    include 'hellfirepvp/astralsorcery/common/perk/reader/ReaderPercentageAttribute.java'
+    include 'hellfirepvp/astralsorcery/common/perk/reader/ReaderAddedPercentage.java'
+    include 'hellfirepvp/astralsorcery/common/perk/reader/ReaderBreakSpeed.java'
+    include 'hellfirepvp/astralsorcery/common/perk/reader/ReaderVanillaAttribute.java'
+    include 'hellfirepvp/astralsorcery/common/perk/reader/PerkAttributeInterpreter.java'
 }
 
 mixin {
