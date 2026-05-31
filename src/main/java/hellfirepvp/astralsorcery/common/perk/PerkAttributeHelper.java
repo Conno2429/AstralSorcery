@@ -8,7 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.perk;
 
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
@@ -33,11 +33,11 @@ public class PerkAttributeHelper {
     private PerkAttributeHelper() {}
 
     @Nonnull
-    public static PerkAttributeMap getOrCreateMap(PlayerEntity player, LogicalSide dist) {
+    public static PerkAttributeMap getOrCreateMap(Player player, LogicalSide dist) {
         if (dist.isClient()) {
-            return playerPerkAttributesClient.computeIfAbsent(player.getUniqueID(), (uuid) -> new PerkAttributeMap(dist));
+            return playerPerkAttributesClient.computeIfAbsent(player.getUUID(), (uuid) -> new PerkAttributeMap(dist));
         } else {
-            return playerPerkAttributes.computeIfAbsent(player.getUniqueID(), (uuid) -> new PerkAttributeMap(dist));
+            return playerPerkAttributes.computeIfAbsent(player.getUUID(), (uuid) -> new PerkAttributeMap(dist));
         }
     }
 

@@ -657,6 +657,18 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/reader/PerkStatistic.java'
     include 'hellfirepvp/astralsorcery/common/perk/reader/PerkAttributeReader.java'
     include 'hellfirepvp/astralsorcery/common/perk/PerkAttributeMap.java'
+    include 'hellfirepvp/astralsorcery/common/perk/PerkAttributeHelper.java'
+    include 'hellfirepvp/astralsorcery/common/perk/type/PerkAttributeTypeHelper.java'
+    include 'hellfirepvp/astralsorcery/common/event/AttributeEvent.java'
+    include 'hellfirepvp/astralsorcery/common/perk/source/AttributeModifierProvider.java'
+    include 'hellfirepvp/astralsorcery/common/perk/source/AttributeConverterProvider.java'
+    include 'hellfirepvp/astralsorcery/common/perk/modifier/AttributeConverterPerk.java'
+    include 'hellfirepvp/astralsorcery/common/perk/modifier/AttributeModifierPerk.java'
+    include 'hellfirepvp/astralsorcery/common/perk/modifier/DynamicAttributeModifier.java'
+    include 'hellfirepvp/astralsorcery/common/perk/modifier/AttributeModifierCritChance.java'
+    include 'hellfirepvp/astralsorcery/common/perk/modifier/AttributeModifierDodge.java'
+    include 'hellfirepvp/astralsorcery/common/perk/modifier/AttributeModifierLifeLeech.java'
+    include 'hellfirepvp/astralsorcery/common/perk/modifier/AttributeModifierThorns.java'
 }
 
 mixin {
