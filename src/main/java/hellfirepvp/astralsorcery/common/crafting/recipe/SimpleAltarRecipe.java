@@ -317,6 +317,6 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
 
     @Override
     public CustomRecipeSerializer<?> getSerializer() {
-        return null; /* PORT (1.20.1): SimpleAltarRecipeSerializer not yet in build cut */
+        return RecipeSerializersAS.ALTAR_RECIPE_SERIALIZER;
     }
 }
