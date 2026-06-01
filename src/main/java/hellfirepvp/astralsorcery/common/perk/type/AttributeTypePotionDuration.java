@@ -12,11 +12,11 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.AttributeEvent;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.potion.EffectInstance;
-import net.minecraft.potion.EffectType;
-import net.minecraft.util.math.MathHelper;
-import net.minecraftforge.event.entity.living.PotionEvent;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.Mth;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.LogicalSide;
 
@@ -39,23 +39,23 @@ public class AttributeTypePotionDuration extends PerkAttributeType {
         eventBus.addListener(this::onEffect);
     }
 
-    private void onEffect(PotionEvent.PotionAddedEvent event) {
-        if (event.getEntityLiving() instanceof PlayerEntity) {
-            if (event.getOldPotionEffect() == null) {
+    private void onEffect(MobEffectEvent.Added event) {
+        if (event.getEntity() instanceof Player) {
+            if (event.getOldEffectInstance() == null) {
                 //New effect
-                modifyPotionDuration((PlayerEntity) event.getEntityLiving(), event.getPotionEffect(), event.getPotionEffect());
+                modifyPotionDuration((Player) event.getEntity(), event.getEffectInstance(), event.getEffectInstance());
             } else {
                 //Existing effect
-                if (new EffectInstance(event.getOldPotionEffect()).combine(event.getPotionEffect())) {
-                    modifyPotionDuration((PlayerEntity) event.getEntityLiving(), event.getPotionEffect(), event.getOldPotionEffect());
+                if (new MobEffectInstance(event.getOldEffectInstance()).update(event.getEffectInstance())) {
+                    modifyPotionDuration((Player) event.getEntity(), event.getEffectInstance(), event.getOldEffectInstance());
                 }
             }
         }
     }
 
-    private void modifyPotionDuration(PlayerEntity player, EffectInstance newSetEffect, EffectInstance existingEffect) {
-        if (player.getEntityWorld().isRemote() ||
-                newSetEffect.getPotion().getEffectType().equals(EffectType.HARMFUL) ||
+    private void modifyPotionDuration(Player player, MobEffectInstance newSetEffect, MobEffectInstance existingEffect) {
+        if (player.level().isClientSide() ||
+                newSetEffect.getEffect().getCategory().equals(MobEffectCategory.HARMFUL) ||
                 existingEffect.getAmplifier() < newSetEffect.getAmplifier()) {
             return;
         }
@@ -66,7 +66,7 @@ public class AttributeTypePotionDuration extends PerkAttributeType {
         newDuration = AttributeEvent.postProcessModded(player, this, newDuration);
 
         if (newSetEffect.getDuration() < newDuration) {
-            newSetEffect.duration = MathHelper.floor(newDuration);
+            newSetEffect.duration = Mth.floor(newDuration);
         }
     }
 
