@@ -1051,6 +1051,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/mixin/MixinModifiableAttributeInstance.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinAttributeModifierManager.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinServerPlayNetHandler.java'
+    include 'hellfirepvp/astralsorcery/MixinConnector.java'
 }
 
 mixin {
