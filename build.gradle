@@ -113,6 +113,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/nbt/NBTComparator.java'
     include 'hellfirepvp/astralsorcery/common/util/item/ItemComparator.java'
     include 'hellfirepvp/astralsorcery/common/util/item/ItemUtils.java'
+    include 'hellfirepvp/astralsorcery/common/util/ColorUtils.java'
     include 'hellfirepvp/astralsorcery/common/util/tile/TileInventory.java'
     include 'hellfirepvp/astralsorcery/common/util/tile/TileInventoryFiltered.java'
     // Layer 0 batch 3 (block geometry/iterators):
@@ -461,6 +462,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/constellation/world/event/StarFall.java'
     include 'hellfirepvp/astralsorcery/common/constellation/SkyHandler.java'
     include 'hellfirepvp/astralsorcery/common/util/world/WorldSeedCache.java'
+    include 'hellfirepvp/astralsorcery/common/util/world/SkyCollectionHelper.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktRequestSeed.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryArgumentTypes.java'
     include 'hellfirepvp/astralsorcery/common/block/base/BlockStarlightRecipient.java'

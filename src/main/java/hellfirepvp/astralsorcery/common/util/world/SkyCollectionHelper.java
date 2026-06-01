@@ -9,11 +9,11 @@
 package hellfirepvp.astralsorcery.common.util.world;
 
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.ISeedReader;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -33,11 +33,11 @@ public class SkyCollectionHelper {
     private static final Random sharedRand = new Random();
 
     @OnlyIn(Dist.CLIENT)
-    public static Optional<Float> getSkyNoiseDistributionClient(RegistryKey<World> dim, BlockPos pos) {
+    public static Optional<Float> getSkyNoiseDistributionClient(ResourceKey<Level> dim, BlockPos pos) {
         return WorldSeedCache.getSeedIfPresent(dim).map(seed -> getDistributionInternal(seed, pos));
     }
 
-    public static float getSkyNoiseDistribution(ISeedReader world, BlockPos pos) {
+    public static float getSkyNoiseDistribution(WorldGenLevel world, BlockPos pos) {
         return getDistributionInternal(MiscUtils.getRandomWorldSeed(world), pos);
     }
 
@@ -48,9 +48,9 @@ public class SkyCollectionHelper {
                 (int) Math.floor((float) pos.getZ() / accuracy) * accuracy);
         float layer0 = getNoiseDistribution(seed,
                 lowerAnchorPoint,
-                lowerAnchorPoint.add(accuracy, 0, 0),
-                lowerAnchorPoint.add(0, 0, accuracy),
-                lowerAnchorPoint.add(accuracy, 0, accuracy),
+                lowerAnchorPoint.offset(accuracy, 0, 0),
+                lowerAnchorPoint.offset(0, 0, accuracy),
+                lowerAnchorPoint.offset(accuracy, 0, accuracy),
                 pos);
         return layer0 * layer0;
     }
@@ -68,7 +68,7 @@ public class SkyCollectionHelper {
     }
 
     private static float cosInterpolate(float l, float h, float partial) {
-        float t2 = (1F - MathHelper.cos((float) (partial * Math.PI))) / 2F;
+        float t2 = (1F - Mth.cos((float) (partial * Math.PI))) / 2F;
         return (l * (1F - t2) + h * t2);
     }
 

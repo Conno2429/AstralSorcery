@@ -10,18 +10,18 @@ package hellfirepvp.astralsorcery.common.util;
 
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
-import net.minecraft.block.BlockState;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.DyeColor;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.IFormattableTextComponent;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidStack;
 
 import javax.annotation.Nonnull;
@@ -41,7 +41,7 @@ public class ColorUtils {
     }
 
     public static int blendColors(int color1, int color2, float color1Ratio) {
-        float ratio1 = MathHelper.clamp(color1Ratio, 0F, 1F);
+        float ratio1 = Mth.clamp(color1Ratio, 0F, 1F);
         float ratio2 = 1F - ratio1;
 
         int a1 = (color1 & 0xFF000000) >> 24;
@@ -54,10 +54,10 @@ public class ColorUtils {
         int g2 = (color2 & 0x0000FF00) >>  8;
         int b2 = (color2 & 0x000000FF);
 
-        int a = MathHelper.clamp(Math.round(a1 * ratio1 + a2 * ratio2), 0, 255);
-        int r = MathHelper.clamp(Math.round(r1 * ratio1 + r2 * ratio2), 0, 255);
-        int g = MathHelper.clamp(Math.round(g1 * ratio1 + g2 * ratio2), 0, 255);
-        int b = MathHelper.clamp(Math.round(b1 * ratio1 + b2 * ratio2), 0, 255);
+        int a = Mth.clamp(Math.round(a1 * ratio1 + a2 * ratio2), 0, 255);
+        int r = Mth.clamp(Math.round(r1 * ratio1 + r2 * ratio2), 0, 255);
+        int g = Mth.clamp(Math.round(g1 * ratio1 + g2 * ratio2), 0, 255);
+        int b = Mth.clamp(Math.round(b1 * ratio1 + b2 * ratio2), 0, 255);
 
         return a << 24 | r << 16 | g << 8 | b;
     }
@@ -84,11 +84,13 @@ public class ColorUtils {
         return alpha << 24 | r << 16 | g << 8 | b;
     }
 
+    @OnlyIn(Dist.CLIENT)
     public static int getOverlayColor(FluidStack stack) {
         if (stack.isEmpty()) {
             return 0xFFFFFFFF;
         }
-        return stack.getFluid().getAttributes().getColor(stack);
+        // 1.20.1: FluidStack#getAttributes() removed; fluid tint is a client-only extension.
+        return IClientFluidTypeExtensions.of(stack.getFluid()).getTintColor(stack);
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -108,8 +110,8 @@ public class ColorUtils {
     }
 
     @Nonnull
-    public static IFormattableTextComponent getTranslation(DyeColor color) {
-        return new TranslationTextComponent(String.format("color.minecraft.%s", color.getTranslationKey()));
+    public static MutableComponent getTranslation(DyeColor color) {
+        return Component.translatable(String.format("color.minecraft.%s", color.getName()));
     }
 
     @Nonnull
@@ -118,42 +120,42 @@ public class ColorUtils {
     }
 
     @Nonnull
-    public static TextFormatting textFormattingForDye(DyeColor color) {
+    public static ChatFormatting textFormattingForDye(DyeColor color) {
         switch (color) {
             case WHITE:
-                return TextFormatting.WHITE;
+                return ChatFormatting.WHITE;
             case ORANGE:
-                return TextFormatting.GOLD;
+                return ChatFormatting.GOLD;
             case MAGENTA:
-                return TextFormatting.DARK_PURPLE;
+                return ChatFormatting.DARK_PURPLE;
             case LIGHT_BLUE:
-                return TextFormatting.DARK_AQUA;
+                return ChatFormatting.DARK_AQUA;
             case YELLOW:
-                return TextFormatting.YELLOW;
+                return ChatFormatting.YELLOW;
             case LIME:
-                return TextFormatting.GREEN;
+                return ChatFormatting.GREEN;
             case PINK:
-                return TextFormatting.LIGHT_PURPLE;
+                return ChatFormatting.LIGHT_PURPLE;
             case GRAY:
-                return TextFormatting.DARK_GRAY;
+                return ChatFormatting.DARK_GRAY;
             case LIGHT_GRAY:
-                return TextFormatting.GRAY;
+                return ChatFormatting.GRAY;
             case CYAN:
-                return TextFormatting.BLUE;
+                return ChatFormatting.BLUE;
             case PURPLE:
-                return TextFormatting.DARK_PURPLE;
+                return ChatFormatting.DARK_PURPLE;
             case BLUE:
-                return TextFormatting.DARK_BLUE;
+                return ChatFormatting.DARK_BLUE;
             case BROWN:
-                return TextFormatting.GOLD;
+                return ChatFormatting.GOLD;
             case GREEN:
-                return TextFormatting.DARK_GREEN;
+                return ChatFormatting.DARK_GREEN;
             case RED:
-                return TextFormatting.DARK_RED;
+                return ChatFormatting.DARK_RED;
             case BLACK:
-                return TextFormatting.DARK_GRAY; //Black is unreadable. fck that.
+                return ChatFormatting.DARK_GRAY; //Black is unreadable. fck that.
             default:
-                return TextFormatting.WHITE;
+                return ChatFormatting.WHITE;
         }
     }
 }
