@@ -60,7 +60,7 @@ public class PktDiscoverConstellation extends ASPacket<PktDiscoverConstellation>
                     Player player = context.getSender();
                     PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
                     if (prog.isValid() &&
-                            packet.constellation.canDiscover(player) &&
+                            packet.constellation.canDiscover(player, prog) &&
                             ResearchManager.discoverConstellation(packet.constellation, player)) {
                         ResearchHelper.sendConstellationDiscoveryMessage(player, packet.constellation);
                     }

@@ -12,6 +12,7 @@ import com.google.common.collect.Lists;
 import hellfirepvp.astralsorcery.client.util.word.RandomWordGenerator;
 import hellfirepvp.astralsorcery.common.constellation.star.StarConnection;
 import hellfirepvp.astralsorcery.common.constellation.star.StarLocation;
+import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -159,10 +160,8 @@ public class ConstellationGenerator {
             return ColorsAS.CONSTELLATION_TYPE_WEAK;
         }
 
-        // 1.20.1 (reduced): canDiscover dropped its PlayerProgress param to match the reduced
-        // IConstellation.canDiscover(Player) — re-add the progress arg when the research SCC re-expands.
         @Override
-        public boolean canDiscover(Player player) {
+        public boolean canDiscover(Player player, PlayerProgress progress) {
             return true;
         }
 

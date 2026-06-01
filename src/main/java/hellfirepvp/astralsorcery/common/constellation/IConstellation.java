@@ -13,7 +13,7 @@ package hellfirepvp.astralsorcery.common.constellation;
 // canDiscover dropped its PlayerProgress param (research/networking SCC unported). Re-enable both
 // when their subsystems land.
 //import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
-//import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
+import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.constellation.star.StarConnection;
 import hellfirepvp.astralsorcery.common.constellation.star.StarLocation;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
@@ -135,9 +135,7 @@ public interface IConstellation extends IForgeRegistryEntry<IConstellation>, Com
         return ColorsAS.CONSTELLATION_TYPE_WEAK;
     }
 
-    // PORT (1.20.1): dropped the PlayerProgress param (research/networking SCC unported). Restore the
-    // two-arg form canDiscover(Player, PlayerProgress) when the research subsystem lands.
-    boolean canDiscover(Player player);
+    boolean canDiscover(Player player, PlayerProgress progress);
 
     default public void writeToNBT(CompoundTag compound) {
         writeToNBT(compound, getDefaultSaveKey());
