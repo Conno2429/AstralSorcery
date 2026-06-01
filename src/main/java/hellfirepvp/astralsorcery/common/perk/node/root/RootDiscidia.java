@@ -17,10 +17,10 @@ import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeHelper;
 import hellfirepvp.astralsorcery.common.perk.node.RootPerk;
 import hellfirepvp.astralsorcery.common.util.DiminishingMultiplier;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.CombatTracker;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.damagesource.CombatTracker;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -58,14 +58,14 @@ public class RootDiscidia extends RootPerk {
 
     private void onDamage(LivingDamageEvent event) {
         DamageSource ds = event.getSource();
-        PlayerEntity player = null;
-        if (ds.getImmediateSource() != null &&
-                ds.getImmediateSource() instanceof PlayerEntity) {
-            player = (PlayerEntity) ds.getImmediateSource();
+        Player player = null;
+        if (ds.getDirectEntity() != null &&
+                ds.getDirectEntity() instanceof Player) {
+            player = (Player) ds.getDirectEntity();
         }
-        if (player == null && ds.getTrueSource() != null &&
-                ds.getTrueSource() instanceof PlayerEntity) {
-            player = (PlayerEntity) ds.getTrueSource();
+        if (player == null && ds.getEntity() != null &&
+                ds.getEntity() instanceof Player) {
+            player = (Player) ds.getEntity();
         }
         if (player == null) {
             return;
@@ -82,7 +82,7 @@ public class RootDiscidia extends RootPerk {
         }
 
         float mul = 4.0F;
-        CombatTracker combat = event.getEntityLiving().getCombatTracker();
+        CombatTracker combat = event.getEntity().getCombatTracker();
         if (combat.inCombat) {
             if (combat.getCombatDuration() > (2 * 60 * 20)) {
                 mul = 0.01F;
