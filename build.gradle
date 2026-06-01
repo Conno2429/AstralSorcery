@@ -310,6 +310,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/tile/TileTelescope.java'
     include 'hellfirepvp/astralsorcery/common/tile/TileTranslucentBlock.java'
     include 'hellfirepvp/astralsorcery/common/lib/TileEntityTypesAS.java'
+    include 'hellfirepvp/astralsorcery/common/lib/EntityTypesAS.java'
+    include 'hellfirepvp/astralsorcery/common/entity/EntityShootingStar.java'
     include 'hellfirepvp/astralsorcery/common/tile/altar/AltarCollectionCategory.java'
     include 'hellfirepvp/astralsorcery/common/event/PlayerAffectionFlags.java'
     include 'hellfirepvp/astralsorcery/common/event/helper/EventHelperEnchantmentTick.java'
