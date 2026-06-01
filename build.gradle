@@ -502,6 +502,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/GrowCrystalSizeRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/MergeCrystalsRecipe.java'
     include 'hellfirepvp/astralsorcery/common/loot/CopyConstellation.java'
+    // Phase 2: constellation effects (Vicio + entity-collect base)
+    include 'hellfirepvp/astralsorcery/common/constellation/effect/base/ConstellationEffectEntityCollect.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectVicio.java'
     include 'hellfirepvp/astralsorcery/common/loot/CopyGatewayColor.java'
     include 'hellfirepvp/astralsorcery/common/loot/RandomCrystalProperty.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationRenderInfos.java'
