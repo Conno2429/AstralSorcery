@@ -1048,6 +1048,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/mixin/MixinCooldownTracker.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinItemStack.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinWorld.java'
+    include 'hellfirepvp/astralsorcery/mixin/MixinModifiableAttributeInstance.java'
+    include 'hellfirepvp/astralsorcery/mixin/MixinAttributeModifierManager.java'
 }
 
 mixin {
