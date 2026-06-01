@@ -19,7 +19,9 @@ import hellfirepvp.astralsorcery.common.advancement.*;
  */
 public class AdvancementsAS {
 
-    public static AltarCraftTrigger             ALTAR_CRAFT;
+    // PORT (1.20.1): ALTAR_CRAFT reduced out — AltarCraftTrigger is gated on the altar-recipe
+    // subsystem (SimpleAltarRecipe + AltarRecipeInstance, not yet in build). Re-add the field +
+    // its RegistryAdvancements.init() registration when the altar recipe system lands.
     public static AttuneCrystalTrigger          ATTUNE_CRYSTAL;
     public static AttuneSelfTrigger             ATTUNE_SELF;
     public static DiscoverConstellationTrigger  DISCOVER_CONSTELLATION;

@@ -641,6 +641,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/advancement/AttuneSelfTrigger.java'
     include 'hellfirepvp/astralsorcery/common/advancement/DiscoverConstellationTrigger.java'
     include 'hellfirepvp/astralsorcery/common/advancement/PerkLevelTrigger.java'
+    // advancement holder + registrar (ALTAR_CRAFT reduced: altar-recipe-gated)
+    include 'hellfirepvp/astralsorcery/common/lib/AdvancementsAS.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryAdvancements.java'
     // perk core (AbstractPerk reduced: ScreenJournalPerkTree edge dropped)
     include 'hellfirepvp/astralsorcery/common/perk/AbstractPerk.java'
     include 'hellfirepvp/astralsorcery/common/perk/PerkTree.java'
