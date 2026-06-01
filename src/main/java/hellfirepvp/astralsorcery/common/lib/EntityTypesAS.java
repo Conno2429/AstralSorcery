@@ -9,6 +9,8 @@
 package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.common.entity.EntityShootingStar;
+import hellfirepvp.astralsorcery.common.entity.item.EntityItemExplosionResistant;
+import hellfirepvp.astralsorcery.common.entity.item.EntityItemHighlighted;
 import net.minecraft.world.entity.EntityType;
 
 /**
@@ -30,8 +32,8 @@ public class EntityTypesAS {
     //public static EntityType<EntitySpectralTool> SPECTRAL_TOOL;
     public static EntityType<EntityShootingStar> SHOOTING_STAR;
 
-    //public static EntityType<EntityItemHighlighted> ITEM_HIGHLIGHT;
-    //public static EntityType<EntityItemExplosionResistant> ITEM_EXPLOSION_RESISTANT;
+    public static EntityType<EntityItemHighlighted> ITEM_HIGHLIGHT;
+    public static EntityType<EntityItemExplosionResistant> ITEM_EXPLOSION_RESISTANT;
     //public static EntityType<EntityCrystal> ITEM_CRYSTAL;
     //public static EntityType<EntityDazzlingGem> ITEM_DAZZLING_GEM;
     //public static EntityType<EntityStarmetal> ITEM_STARMETAL_INGOT;
