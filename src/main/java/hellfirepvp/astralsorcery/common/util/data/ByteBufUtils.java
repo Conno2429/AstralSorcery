@@ -19,6 +19,9 @@ import io.netty.buffer.ByteBufOutputStream;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
@@ -257,10 +260,14 @@ public class ByteBufUtils {
         }
     }
 
-    // PORT: writeBlockState / readBlockState dropped — they relied on the removed
-    // writeRegistryEntry (above) plus Property.parseValue / BlockState.with / Block.getDefaultState
-    // changes. No included file uses them. Re-add (e.g. via NbtUtils.writeBlockState /
-    // BlockState codec) when a consumer needs block-state networking.
+    public static void writeBlockState(FriendlyByteBuf byteBuf, @Nonnull BlockState state) {
+        writeNBTTag(byteBuf, NbtUtils.writeBlockState(state));
+    }
+
+    @Nonnull
+    public static BlockState readBlockState(FriendlyByteBuf byteBuf) {
+        return NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), readNBTTag(byteBuf));
+    }
 
     public static void writeFluidStack(FriendlyByteBuf byteBuf, @Nonnull FluidStack stack) {
         stack.writeToPacket(byteBuf);

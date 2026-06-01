@@ -14,14 +14,15 @@ import com.google.gson.JsonSyntaxException;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.JsonHelper;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
-import net.minecraft.block.AirBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.tags.ITag;
-import net.minecraft.tags.TagCollectionManager;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.level.block.AirBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nonnull;
 import java.util.function.Predicate;
@@ -40,21 +41,18 @@ public class BlockMatchInformation implements Predicate<BlockState> {
     private BlockState matchState;
     private boolean matchExact;
 
-    private ITag<Block> matchTag;
+    private TagKey<Block> matchTag;
     private ResourceLocation matchTagKey;
 
-    public BlockMatchInformation(ITag<Block> matchTag) {
+    public BlockMatchInformation(TagKey<Block> matchTag) {
         this(matchTag, createDisplayStack(matchTag));
     }
 
-    public BlockMatchInformation(ITag<Block> matchTag, ItemStack display) {
+    public BlockMatchInformation(TagKey<Block> matchTag, ItemStack display) {
         this.matchTag = matchTag;
-        this.matchTagKey = TagCollectionManager.getManager().getBlockTags().getDirectIdFromTag(matchTag);
+        this.matchTagKey = matchTag.location();
         this.display = display;
 
-        if (this.matchTagKey == null) {
-            throw new IllegalArgumentException("Unknown block tag name!");
-        }
         if (this.display.isEmpty()) {
             throw new IllegalArgumentException("No display ItemStack passed, and unable to create valid itemstack from block tag " + this.matchTagKey.toString() + "!");
         }
@@ -70,13 +68,13 @@ public class BlockMatchInformation implements Predicate<BlockState> {
         this.matchExact = matchExact;
 
         if (this.display.isEmpty()) {
-            throw new IllegalArgumentException("No display ItemStack passed, and " + matchState.getBlock().getRegistryName() + " has no associated ItemBlock!");
+            throw new IllegalArgumentException("No display ItemStack passed, and " + ForgeRegistries.BLOCKS.getKey(matchState.getBlock()) + " has no associated ItemBlock!");
         }
     }
 
-    private static ItemStack createDisplayStack(ITag<Block> blockTag) {
-        for (Block block : blockTag.getAllElements()) {
-            ItemStack blockStack = ItemUtils.createBlockStack(block.getDefaultState());
+    private static ItemStack createDisplayStack(TagKey<Block> blockTag) {
+        for (Block block : ForgeRegistries.BLOCKS.tags().getTag(blockTag)) {
+            ItemStack blockStack = ItemUtils.createBlockStack(block.defaultBlockState());
             if (!blockStack.isEmpty()) {
                 return blockStack;
             }
@@ -102,7 +100,7 @@ public class BlockMatchInformation implements Predicate<BlockState> {
             return this.matchExact ? BlockUtils.matchStateExact(state, this.matchState) : state.getBlock().equals(this.matchState.getBlock());
         }
         if (this.matchTag != null) {
-            return this.matchTag.contains(state.getBlock());
+            return state.is(this.matchTag);
         }
         return false;
     }
@@ -117,7 +115,7 @@ public class BlockMatchInformation implements Predicate<BlockState> {
             }
             return new BlockMatchInformation(state, display, fullyDefined);
         } else if (object.has("tag")) {
-            ITag<Block> blockTag = TagCollectionManager.getManager().getBlockTags().get(new ResourceLocation(object.get("tag").getAsString()));
+            TagKey<Block> blockTag = BlockTags.create(new ResourceLocation(object.get("tag").getAsString()));
             if (object.has("display")) {
                 ItemStack display = JsonHelper.getItemStack(object, "display");
                 return new BlockMatchInformation(blockTag, display);
@@ -138,7 +136,7 @@ public class BlockMatchInformation implements Predicate<BlockState> {
         return out;
     }
 
-    public static BlockMatchInformation read(PacketBuffer buf) {
+    public static BlockMatchInformation read(FriendlyByteBuf buf) {
         int type = buf.readInt();
         ItemStack display = ByteBufUtils.readItemStack(buf);
         switch (type) {
@@ -148,13 +146,13 @@ public class BlockMatchInformation implements Predicate<BlockState> {
                 return new BlockMatchInformation(state, display, exactMatch);
             case 1:
                 String tagName = ByteBufUtils.readString(buf);
-                ITag<Block> blockTag = TagCollectionManager.getManager().getBlockTags().get(new ResourceLocation(tagName));
+                TagKey<Block> blockTag = BlockTags.create(new ResourceLocation(tagName));
                 return new BlockMatchInformation(blockTag, display);
         }
         throw new IllegalArgumentException("Unknown block transmutation match type: " + type);
     }
 
-    public void serialize(PacketBuffer buf) {
+    public void serialize(FriendlyByteBuf buf) {
         int type = this.matchState != null ? 0 /*state*/ : 1 /*type*/;
         buf.writeInt(type);
         ByteBufUtils.writeItemStack(buf, this.display);
