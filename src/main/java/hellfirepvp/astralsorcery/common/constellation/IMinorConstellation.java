@@ -8,13 +8,12 @@
 
 package hellfirepvp.astralsorcery.common.constellation;
 
-// PORT (1.20.1, reduced big-bang): getShowupMoonPhases() is cut — base.MoonPhase pulls the
-// unported client texture cluster (AbstractRenderableTexture/AssetLibrary/AssetLoader). Restore it
-// when MoonPhase lands.
-//import hellfirepvp.astralsorcery.common.base.MoonPhase;
+import hellfirepvp.astralsorcery.common.base.MoonPhase;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProperties;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+
+import java.util.List;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -25,7 +24,7 @@ import net.minecraft.network.chat.MutableComponent;
  */
 public interface IMinorConstellation extends IConstellation {
 
-    //public List<MoonPhase> getShowupMoonPhases(long rSeed);
+    public List<MoonPhase> getShowupMoonPhases(long rSeed);
 
     default public MutableComponent getInfoTraitEffect() {
         return Component.translatable(this.getTranslationKey() + ".trait");

@@ -450,6 +450,15 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationRenderInfos.java'
     include 'hellfirepvp/astralsorcery/common/constellation/world/ActiveCelestialsHandler.java'
     include 'hellfirepvp/astralsorcery/common/constellation/world/DayTimeHelper.java'
+    include 'hellfirepvp/astralsorcery/common/base/MoonPhase.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/world/WorldContext.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/world/CelestialEventHandler.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/world/ConstellationHandler.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/world/DistributionHandler.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/world/event/CelestialEvent.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/world/event/SolarEclipse.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/world/event/LunarEclipse.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/world/event/StarFall.java'
     include 'hellfirepvp/astralsorcery/common/block/base/BlockStarlightRecipient.java'
 
     // block-base templates (stairs/slab/flower); harvest-tool overrides dropped (tag-driven now)
