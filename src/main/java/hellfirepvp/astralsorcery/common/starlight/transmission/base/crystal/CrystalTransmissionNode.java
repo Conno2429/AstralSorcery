@@ -13,8 +13,7 @@ import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.starlight.transmission.IPrismTransmissionNode;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.SimpleTransmissionNode;
 import hellfirepvp.astralsorcery.common.starlight.transmission.registry.TransmissionProvider;
-// PORT: TileLens (tile subsystem) not yet in build — re-add when tiles land
-//import hellfirepvp.astralsorcery.common.tile.TileLens;
+import hellfirepvp.astralsorcery.common.tile.TileLens;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
@@ -49,11 +48,10 @@ public class CrystalTransmissionNode extends SimpleTransmissionNode {
 
     @Override
     public void onTransmissionTick(Level world, float starlightAmt, IWeakConstellation type) {
-        // PORT: TileLens not yet in build — restore lens.transmissionTick(starlightAmt, type) when tiles land
-//        TileLens lens = MiscUtils.getTileAt(world, getLocationPos(), TileLens.class, false);
-//        if (lens != null) {
-//            lens.transmissionTick(starlightAmt, type);
-//        }
+        TileLens lens = MiscUtils.getTileAt(world, getLocationPos(), TileLens.class, false);
+        if (lens != null) {
+            lens.transmissionTick(starlightAmt, type);
+        }
     }
 
     @Override

@@ -24,17 +24,16 @@ import hellfirepvp.astralsorcery.common.util.PartialEffectExecutor;
 import hellfirepvp.astralsorcery.common.util.RaytraceAssist;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.tileentity.TileEntityType;
-import net.minecraft.util.Direction;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.util.Constants;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -59,12 +58,12 @@ public class TileLens extends TileTransmissionBase<IPrismTransmissionNode> imple
     //So we can tell the client to render beams eventhough the actual connection doesn't exist.
     private List<BlockPos> occupiedConnections = new LinkedList<>();
 
-    protected TileLens(TileEntityType<?> tileEntityTypeIn) {
-        super(tileEntityTypeIn);
+    protected TileLens(BlockEntityType<?> tileEntityTypeIn, BlockPos pos, BlockState state) {
+        super(tileEntityTypeIn, pos, state);
     }
 
-    public TileLens() {
-        super(TileEntityTypesAS.LENS);
+    public TileLens(BlockPos pos, BlockState state) {
+        super(TileEntityTypesAS.LENS, pos, state);
     }
 
     @Override
@@ -72,7 +71,7 @@ public class TileLens extends TileTransmissionBase<IPrismTransmissionNode> imple
         super.tick();
 
         if (colorType != null) {
-            if (world.isRemote()) {
+            if (getLevel().isClientSide()) {
                 playColorEffects();
             }
             doColorEffects();
@@ -96,8 +95,8 @@ public class TileLens extends TileTransmissionBase<IPrismTransmissionNode> imple
     }
 
     private void doColorEffects() {
-        World world = this.getWorld();
-        if (!world.isRemote() && !this.occupiedConnections.isEmpty()) {
+        Level world = this.getLevel();
+        if (!world.isClientSide() && !this.occupiedConnections.isEmpty()) {
             this.occupiedConnections.clear();
             markForUpdate();
             preventNetworkSync();
@@ -128,11 +127,11 @@ public class TileLens extends TileTransmissionBase<IPrismTransmissionNode> imple
                     BlockState stateHit = world.getBlockState(posHit);
                     colorType.blockInBeam(world, posHit, stateHit, exec);
 
-                    if (!world.isRemote()) {
+                    if (!world.isClientSide()) {
                         this.occupiedConnections.add(posHit);
                     }
                 } else {
-                    if (!world.isRemote()) {
+                    if (!world.isClientSide()) {
                         this.occupiedConnections.add(linkedTo);
                     }
                 }
@@ -187,11 +186,11 @@ public class TileLens extends TileTransmissionBase<IPrismTransmissionNode> imple
     }
 
     public Direction getPlacedAgainst() {
-        BlockState state = world.getBlockState(getPos());
+        BlockState state = getLevel().getBlockState(getBlockPos());
         if (!(state.getBlock() instanceof BlockLens)) {
             return Direction.DOWN;
         }
-        return state.get(BlockLens.PLACED_AGAINST);
+        return state.getValue(BlockLens.PLACED_AGAINST);
     }
 
     @Override
@@ -211,7 +210,7 @@ public class TileLens extends TileTransmissionBase<IPrismTransmissionNode> imple
     }
 
     @Override
-    public void readCustomNBT(CompoundNBT compound) {
+    public void readCustomNBT(CompoundTag compound) {
         super.readCustomNBT(compound);
 
         this.attributes = CrystalAttributes.getCrystalAttributes(compound);
@@ -220,18 +219,18 @@ public class TileLens extends TileTransmissionBase<IPrismTransmissionNode> imple
         } else {
             this.colorType = null;
         }
-        this.occupiedConnections = NBTHelper.readList(compound, "occupiedConnections", Constants.NBT.TAG_COMPOUND,
-                nbt -> NBTHelper.readBlockPosFromNBT((CompoundNBT) nbt));
+        this.occupiedConnections = NBTHelper.readList(compound, "occupiedConnections", net.minecraft.nbt.Tag.TAG_COMPOUND,
+                nbt -> NBTHelper.readBlockPosFromNBT((CompoundTag) nbt));
     }
 
     @Override
-    public void readNetNBT(CompoundNBT compound) {
+    public void readNetNBT(CompoundTag compound) {
         super.readNetNBT(compound);
         this.accumulatedStarlight = compound.getFloat("accumulatedStarlight");
     }
 
     @Override
-    public void writeCustomNBT(CompoundNBT compound) {
+    public void writeCustomNBT(CompoundTag compound) {
         super.writeCustomNBT(compound);
 
         if (this.attributes != null) {
@@ -241,11 +240,11 @@ public class TileLens extends TileTransmissionBase<IPrismTransmissionNode> imple
             compound.putString("colorType", this.colorType.getName().toString());
         }
         NBTHelper.writeList(compound, "occupiedConnections", this.occupiedConnections,
-                pos -> NBTHelper.writeBlockPosToNBT(pos, new CompoundNBT()));
+                pos -> NBTHelper.writeBlockPosToNBT(pos, new CompoundTag()));
     }
 
     @Override
-    public void writeNetNBT(CompoundNBT compound) {
+    public void writeNetNBT(CompoundTag compound) {
         super.writeNetNBT(compound);
         compound.putFloat("accumulatedStarlight", this.accumulatedStarlight);
     }

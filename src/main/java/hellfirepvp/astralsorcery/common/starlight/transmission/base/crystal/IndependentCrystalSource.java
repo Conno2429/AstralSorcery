@@ -15,14 +15,14 @@ import hellfirepvp.astralsorcery.common.constellation.SkyHandler;
 import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.constellation.world.WorldContext;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
-// PORT: PktPlayEffect/PacketChannel (effect packet), TileCollectorCrystal (tile subsystem) not yet in build —
-// re-add + restore the stubbed bodies when they land. CrystalCalculations is now in build (restored below).
+// PORT: PktPlayEffect/PacketChannel (effect packet) not yet in build — re-add + restore the LIGHTNING fx
+// when it lands. CrystalCalculations + TileCollectorCrystal are now in build (state-pull restored below).
 import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 //import hellfirepvp.astralsorcery.common.network.PacketChannel;
 //import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.starlight.IIndependentStarlightSource;
 import hellfirepvp.astralsorcery.common.starlight.transmission.registry.SourceClassRegistry;
-//import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
+import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
@@ -112,16 +112,15 @@ public class IndependentCrystalSource implements IIndependentStarlightSource {
 
     @Override
     public <T extends BlockEntity> boolean updateFromTileEntity(T tile) {
-        // PORT: TileCollectorCrystal (tile subsystem) not yet in build — restore the state-pull when it lands
-//        if (!(tile instanceof TileCollectorCrystal)) {
-//            return true;
-//        }
-//        TileCollectorCrystal tcc = (TileCollectorCrystal) tile;
-//        this.doesSeeSky = tcc.doesSeeSky();
-//        this.doesAutoLink = !tcc.isPlayerMade(); //Structural, not player-placed.
-//        this.enhanced = tcc.isEnhanced();
-//        this.constellation = tcc.getAttunedConstellation();
-//        this.crystalAttributes = tcc.getAttributes();
+        if (!(tile instanceof TileCollectorCrystal)) {
+            return true;
+        }
+        TileCollectorCrystal tcc = (TileCollectorCrystal) tile;
+        this.doesSeeSky = tcc.doesSeeSky();
+        this.doesAutoLink = !tcc.isPlayerMade(); //Structural, not player-placed.
+        this.enhanced = tcc.isEnhanced();
+        this.constellation = tcc.getAttunedConstellation();
+        this.crystalAttributes = tcc.getAttributes();
         return true;
     }
 

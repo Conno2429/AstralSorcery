@@ -14,8 +14,10 @@ import hellfirepvp.astralsorcery.common.starlight.transmission.base.SimpleTransm
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.SimpleTransmissionSourceNode;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.crystal.CrystalPrismTransmissionNode;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.crystal.CrystalTransmissionNode;
-// PORT: tile/network/* (tile subsystem) not yet in build — re-add wildcard + the 6 provider registrations below when tiles land
-//import hellfirepvp.astralsorcery.common.tile.network.*;
+// PORT: remaining tile/network/* receivers (Well/RitualPedestal/Altar/TreeBeacon) not yet in build —
+// re-add their registrations below when those tiles land. Lens/Prism transmission nodes are in build.
+import hellfirepvp.astralsorcery.common.tile.network.StarlightTransmissionLens;
+import hellfirepvp.astralsorcery.common.tile.network.StarlightTransmissionPrism;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -62,13 +64,14 @@ public class TransmissionClassRegistry {
         register(new CrystalTransmissionNode.Provider());
         register(new CrystalPrismTransmissionNode.Provider());
 
-        // PORT: tile/network/* providers not yet in build (tile subsystem) — re-add when tiles land
+        register(new StarlightTransmissionLens.Provider());
+        register(new StarlightTransmissionPrism.Provider());
+
+        // PORT: remaining tile/network/* receivers not yet in build (tile subsystem) — re-add when tiles land
 //        register(new StarlightReceiverWell.Provider());
 //        register(new StarlightReceiverRitualPedestal.Provider());
 //        register(new StarlightReceiverAltar.Provider());
 //        register(new StarlightReceiverTreeBeacon.Provider());
-//        register(new StarlightTransmissionLens.Provider());
-//        register(new StarlightTransmissionPrism.Provider());
 
         MinecraftForge.EVENT_BUS.post(new StarlightNetworkEvent.TransmissionRegister(eventInstance));
     }
