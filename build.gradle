@@ -766,6 +766,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/source/provider/equipment/EquipmentAttributeModifierProvider.java'
     include 'hellfirepvp/astralsorcery/common/data/config/registry/sets/PerkAttributeEntry.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypePotionDuration.java'
+
+    // --- misc unblocked leaves ---
+    include 'hellfirepvp/astralsorcery/client/screen/journal/progression/GalaxySizeHandler.java'
+    include 'hellfirepvp/astralsorcery/client/render/entity/RenderEntityItemHighlighted.java'
 }
 
 mixin {
