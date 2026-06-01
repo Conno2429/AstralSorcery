@@ -462,6 +462,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/constellation/SkyHandler.java'
     include 'hellfirepvp/astralsorcery/common/util/world/WorldSeedCache.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktRequestSeed.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryArgumentTypes.java'
     include 'hellfirepvp/astralsorcery/common/block/base/BlockStarlightRecipient.java'
 
     // block-base templates (stairs/slab/flower); harvest-tool overrides dropped (tag-driven now)

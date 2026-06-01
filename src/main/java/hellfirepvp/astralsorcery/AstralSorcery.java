@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery;
 
+import hellfirepvp.astralsorcery.common.registry.RegistryArgumentTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryDataSerializers;
 import hellfirepvp.astralsorcery.common.registry.RegistryEnchantments;
 import hellfirepvp.astralsorcery.common.registry.RegistryBlocks;
@@ -76,6 +77,7 @@ public class AstralSorcery {
         RegistryPerkConverters.register(modEventBus);
         RegistryPerkCustomModifiers.register(modEventBus);
         RegistryPerkAttributeReaders.register(modEventBus);
+        RegistryArgumentTypes.register(modEventBus);
 
         // this.proxy = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
         // this.proxy.initialize();

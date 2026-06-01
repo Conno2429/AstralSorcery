@@ -8,13 +8,14 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.cmd.argument.ArgumentTypeConstellation;
-import net.minecraft.command.arguments.ArgumentSerializer;
-import net.minecraft.command.arguments.ArgumentTypes;
-import net.minecraft.command.arguments.IArgumentSerializer;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.synchronization.ArgumentTypeInfos;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.core.registries.Registries;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -25,13 +26,22 @@ import net.minecraft.util.ResourceLocation;
  */
 public class RegistryArgumentTypes {
 
-    private RegistryArgumentTypes() {}
+    // PORT (1.20.1): the static ArgumentTypes.register(name, class, IArgumentSerializer) flow was
+    // removed; command argument types are now a vanilla registry (Registries.COMMAND_ARGUMENT_TYPE).
+    // Register an ArgumentTypeInfo via DeferredRegister, mapping the class through
+    // ArgumentTypeInfos.registerByClass. Singleton (context-free) types use SingletonArgumentInfo.
+    private static final DeferredRegister<ArgumentTypeInfo<?, ?>> ARGUMENT_TYPES =
+            DeferredRegister.create(Registries.COMMAND_ARGUMENT_TYPE, AstralSorcery.MODID);
 
-    public static void init() {
-        register(AstralSorcery.key("constellation"), ArgumentTypeConstellation.class, new ArgumentSerializer<>(ArgumentTypeConstellation::any));
+    static {
+        ARGUMENT_TYPES.register("constellation", () -> ArgumentTypeInfos.registerByClass(
+                ArgumentTypeConstellation.class,
+                SingletonArgumentInfo.contextFree(ArgumentTypeConstellation::any)));
     }
 
-    private static <T extends ArgumentType<?>> void register(ResourceLocation key, Class<T> argumentClazz, IArgumentSerializer<T> serializer) {
-        ArgumentTypes.register(key.toString(), argumentClazz, serializer);
+    private RegistryArgumentTypes() {}
+
+    public static void register(IEventBus modEventBus) {
+        ARGUMENT_TYPES.register(modEventBus);
     }
 }
