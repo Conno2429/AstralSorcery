@@ -8,9 +8,13 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
-import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkAttributeLimiter;
 import hellfirepvp.astralsorcery.common.perk.type.*;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 import static hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS.*;
 
@@ -24,6 +28,32 @@ import static hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS.*;
 public class RegistryPerkAttributeTypes {
 
     private RegistryPerkAttributeTypes() {}
+
+    // PORT (1.20.1): the RegistryPrimer flow is removed; the custom forge registry
+    // (RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES, created in RegistryRegistries#buildRegistries
+    // via NewRegistryEvent) is now populated through RegisterEvent on the mod bus. RegisterEvent
+    // fires for every registry, including custom modded ones (GameData#postRegisterEvents iterates
+    // RegistryManager.ACTIVE.registries). The imperative init() body is kept intact (object
+    // creation, holder-field assignment, then PerkAttributeLimiter calls run synchronously in
+    // registry order); register(..) routes the entry through the active RegisterHelper instead.
+    private static RegisterEvent.RegisterHelper<PerkAttributeType> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryPerkAttributeTypes::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        ResourceKey<Registry<PerkAttributeType>> key =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_PERK_ATTRIBUTE_TYPES);
+        event.register(key, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
 
     public static void init() {
         ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST = register(new AttributeTypeAllElementalResist());
@@ -46,9 +76,13 @@ public class RegistryPerkAttributeTypes {
         ATTR_TYPE_POTION_DURATION = register(new AttributeTypePotionDuration());
         ATTR_TYPE_PROJ_DAMAGE = register(new AttributeTypeProjectileAttackDamage());
         ATTR_TYPE_SWIMSPEED = register(new AttributeTypeSwimSpeed());
-        ATTR_TYPE_INC_THORNS = register(new AttributeTypeThorns());
+        // PORT (1.20.1): AttributeTypeThorns is DamageUtil/CommonProxy-gated, AttributeTypeMiningSize
+        // is BlockUtils-gated (removed ToolType API) — both not yet in the build. Re-add these two
+        // registrations once those subsystems land. The holder fields stay null meanwhile (no in-build
+        // consumer dereferences them).
+        //ATTR_TYPE_INC_THORNS = register(new AttributeTypeThorns());
         ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM = register(new AttributeTypeChargeMaximum());
-        ATTR_TYPE_MINING_SIZE = register(new AttributeTypeMiningSize());
+        //ATTR_TYPE_MINING_SIZE = register(new AttributeTypeMiningSize());
         ATTR_TYPE_COOLDOWN_REDUCTION = register(new AttributeTypeCooldown());
         ATTR_TYPE_LUCK = register(new AttributeTypeLuck());
 
@@ -69,7 +103,7 @@ public class RegistryPerkAttributeTypes {
     }
 
     private static <T extends PerkAttributeType> T register(T type) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(type);
+        activeHelper.register(type.getRegistryName(), type);
         return type;
     }
 }

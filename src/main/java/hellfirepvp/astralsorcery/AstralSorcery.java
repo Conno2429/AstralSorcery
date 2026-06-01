@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery;
 
 import hellfirepvp.astralsorcery.common.registry.RegistryDataSerializers;
 import hellfirepvp.astralsorcery.common.registry.RegistryEnchantments;
+import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryRegistries;
 import hellfirepvp.astralsorcery.common.registry.RegistrySounds;
 import net.minecraft.resources.ResourceLocation;
@@ -62,6 +63,7 @@ public class AstralSorcery {
         RegistryDataSerializers.register(modEventBus);
         RegistryEnchantments.register(modEventBus);
         RegistrySounds.register(modEventBus);
+        RegistryPerkAttributeTypes.register(modEventBus);
 
         // this.proxy = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
         // this.proxy.initialize();

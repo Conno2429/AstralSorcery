@@ -355,6 +355,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/registry/RegistrySounds.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryDataSerializers.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryEnchantments.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkAttributeTypes.java'
 
     // Linking auxiliary subsystem (block/entity linking handler + supporting interfaces)
     include 'hellfirepvp/astralsorcery/common/item/base/OverrideInteractItem.java'

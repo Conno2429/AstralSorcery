@@ -21,7 +21,7 @@ import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
 //import hellfirepvp.astralsorcery.common.perk.PerkConverter;
 //import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 //import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
-//import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
+import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
 //import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeTypeHelper;
 //import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import net.minecraftforge.registries.NewRegistryEvent;
@@ -97,11 +97,11 @@ public class RegistryRegistries {
         //        .disableOverrides(),
         //    reg -> REGISTRY_STRUCTURE_TYPES = reg);
 
-        //event.create(new RegistryBuilder<PerkAttributeType>()
-        //        .setName(REGISTRY_NAME_PERK_ATTRIBUTE_TYPES)
-        //        .disableSaving()
-        //        .disableOverrides(),
-        //    reg -> REGISTRY_PERK_ATTRIBUTE_TYPES = reg);
+        event.create(new RegistryBuilder<PerkAttributeType>()
+                .setName(REGISTRY_NAME_PERK_ATTRIBUTE_TYPES)
+                .disableSaving()
+                .disableOverrides(),
+            reg -> REGISTRY_PERK_ATTRIBUTE_TYPES = reg);
 
         //event.create(new RegistryBuilder<PerkAttributeReader>()
         //        .setName(REGISTRY_NAME_PERK_ATTRIBUTE_READERS)
