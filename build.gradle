@@ -168,6 +168,12 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/base/BlockDynamicColor.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/base/ClientData.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/base/ClientDataReader.java'
+    // sync-data foundation (initialize() reduced: concrete server providers subsystem-gated)
+    include 'hellfirepvp/astralsorcery/common/data/sync/base/AbstractData.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/base/AbstractDataProvider.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/SyncDataRegistry.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/SyncDataHolder.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncData.java'
     include 'hellfirepvp/astralsorcery/common/data/world/RockCrystalBuffer.java'
     include 'hellfirepvp/astralsorcery/common/data/world/StorageNetworkBuffer.java'
     include 'hellfirepvp/astralsorcery/common/item/base/AlignmentChargeRevealer.java'

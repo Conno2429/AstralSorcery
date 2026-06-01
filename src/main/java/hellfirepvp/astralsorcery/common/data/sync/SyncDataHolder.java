@@ -13,15 +13,16 @@ import hellfirepvp.astralsorcery.common.data.sync.base.AbstractData;
 import hellfirepvp.astralsorcery.common.data.sync.base.AbstractDataProvider;
 import hellfirepvp.astralsorcery.common.data.sync.base.ClientData;
 import hellfirepvp.astralsorcery.common.data.sync.base.ClientDataReader;
-import hellfirepvp.astralsorcery.common.data.sync.server.*;
+// PORT (1.20.1): data.sync.server.* providers (DataLightConnections/DataLightBlockEndpoints/
+// DataTimeFreezeEffects/DataTimeFreezeEntities/DataPatreonFlares) not yet in build — see initialize().
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktSyncData;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.LogicalSide;
 
@@ -104,10 +105,10 @@ public class SyncDataHolder implements ITickHandler {
         }
     }
 
-    public static void clearWorld(World world) {
-        RegistryKey<World> dim = world.getDimensionKey();
+    public static void clearWorld(Level world) {
+        ResourceKey<Level> dim = world.dimension();
         for (ResourceLocation key : SyncDataRegistry.getKnownKeys()) {
-            if (!world.isRemote()) {
+            if (!world.isClientSide()) {
                 executeServer(key, AbstractData.class, data -> data.clear(dim));
             }
         }
@@ -124,11 +125,10 @@ public class SyncDataHolder implements ITickHandler {
     }
 
     public static void initialize() {
-        register(new DataLightConnections.Provider(DATA_LIGHT_CONNECTIONS));
-        register(new DataLightBlockEndpoints.Provider(DATA_LIGHT_BLOCK_ENDPOINTS));
-        register(new DataTimeFreezeEffects.Provider(DATA_TIME_FREEZE_EFFECTS));
-        register(new DataTimeFreezeEntities.Provider(DATA_TIME_FREEZE_ENTITIES));
-        register(new DataPatreonFlares.Provider(DATA_PATREON_FLARES));
+        // PORT (1.20.1): the 5 concrete data providers are reduced out — their subsystems are not
+        // yet in build (DataLightConnections/DataLightBlockEndpoints → starlight network;
+        // DataTimeFreezeEffects/Entities → util.time.TimeStopEffectHelper; DataPatreonFlares →
+        // base.patreon). Re-add each register(new DataX.Provider(KEY)) line as its subsystem lands.
     }
 
     @Override
@@ -136,12 +136,12 @@ public class SyncDataHolder implements ITickHandler {
         if (dirtyData.isEmpty()) {
             return;
         }
-        Map<ResourceLocation, CompoundNBT> pktData = new HashMap<>();
+        Map<ResourceLocation, CompoundTag> pktData = new HashMap<>();
         synchronized (lck) {
             for (ResourceLocation key : dirtyData) {
                 AbstractData dat = serverData.get(key);
                 if (dat != null) {
-                    CompoundNBT nbt = new CompoundNBT();
+                    CompoundTag nbt = new CompoundTag();
                     dat.writeDiffDataToPacket(nbt);
                     pktData.put(key, nbt);
                 }
