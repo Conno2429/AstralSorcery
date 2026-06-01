@@ -9,8 +9,8 @@
 package hellfirepvp.astralsorcery.common.crafting.nojson.freezing;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
-import net.minecraft.block.Blocks;
-import net.minecraftforge.fluids.FluidAttributes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraftforge.fluids.FluidType;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -24,13 +24,14 @@ public class FluidFreezingRecipe extends BlockFreezingRecipe {
     public FluidFreezingRecipe() {
         super(AstralSorcery.key("all_fluids_freezing"),
                 (world, pos, state) -> state.getFluidState().isSource() &&
-                        state.getFluidState().getBlockState().equals(state),
+                        state.getFluidState().createLegacyBlock().equals(state),
                 (worldPos, state) -> {
-                    FluidAttributes fAttr = state.getFluidState().getFluid().getAttributes();
-                    if (fAttr.getTemperature(worldPos.getWorld(), worldPos) <= 300) {
-                        return Blocks.ICE.getDefaultState();
-                    } else if (fAttr.getTemperature(worldPos.getWorld(), worldPos) >= 500) {
-                        return Blocks.OBSIDIAN.getDefaultState();
+                    FluidType fType = state.getFluidState().getType().getFluidType();
+                    int temperature = fType.getTemperature(state.getFluidState(), worldPos.getWorld(), worldPos);
+                    if (temperature <= 300) {
+                        return Blocks.ICE.defaultBlockState();
+                    } else if (temperature >= 500) {
+                        return Blocks.OBSIDIAN.defaultBlockState();
                     }
                     return state;
                 });
