@@ -10,9 +10,14 @@ package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.util.sound.CategorizedSoundEvent;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.function.Consumer;
 
 import static hellfirepvp.astralsorcery.common.lib.SoundsAS.*;
 
@@ -27,58 +32,59 @@ public class RegistrySounds {
 
     private RegistrySounds() {}
 
-    public static void init() {
-        BLOCK_COLOREDLENS_ATTACH = registerSound("block_coloredlens_attach", SoundCategory.BLOCKS);
+    // PORT (1.20.1): the legacy RegistryEvent.Register + RegistryPrimer + setRegistryName
+    // flow is removed in Forge 1.20.1. Sounds are now registered through a DeferredRegister
+    // bound to the mod event bus. The SoundsAS holder fields stay plain mutable statics
+    // (matching the other *AS holders, so consumers need no .get() change) and are assigned
+    // from inside the registry supplier, which Forge invokes exactly once when the
+    // SoundEvent is constructed during registry population.
+    private static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AstralSorcery.MODID);
 
-        CRAFT_ATTUNEMENT = registerSound("craft_attunement", SoundCategory.MASTER);
-        CRAFT_FINISH = registerSound("craft_finish", SoundCategory.BLOCKS);
+    public static void register(IEventBus modEventBus) {
+        register("block_coloredlens_attach", SoundSource.BLOCKS, v -> BLOCK_COLOREDLENS_ATTACH = v);
 
-        ALTAR_CRAFT_START = registerSound("altar_craft_start", SoundCategory.BLOCKS);
-        ALTAR_CRAFT_FINISH = registerSound("altar_craft_finish", SoundCategory.BLOCKS);
-        ALTAR_CRAFT_LOOP_T1 = registerSound("altar_craft_loop_t1", SoundCategory.BLOCKS);
-        ALTAR_CRAFT_LOOP_T2 = registerSound("altar_craft_loop_t2", SoundCategory.BLOCKS);
-        ALTAR_CRAFT_LOOP_T3 = registerSound("altar_craft_loop_t3", SoundCategory.BLOCKS);
-        ALTAR_CRAFT_LOOP_T4 = registerSound("altar_craft_loop_t4", SoundCategory.BLOCKS);
-        ALTAR_CRAFT_LOOP_T4_WAITING = registerSound("altar_craft_loop_t4_waiting", SoundCategory.BLOCKS);
+        register("craft_attunement", SoundSource.MASTER, v -> CRAFT_ATTUNEMENT = v);
+        register("craft_finish", SoundSource.BLOCKS, v -> CRAFT_FINISH = v);
 
-        ATTUNEMENT_ATLAR_IDLE = registerSound("attunement_altar_idle_loop", SoundCategory.BLOCKS);
-        ATTUNEMENT_ATLAR_PLAYER_ATTUNE = registerSound("attunement_altar_player_attune", SoundCategory.BLOCKS);
-        ATTUNEMENT_ATLAR_ITEM_START = registerSound("attunement_altar_item_start", SoundCategory.BLOCKS);
-        ATTUNEMENT_ATLAR_ITEM_FINISH = registerSound("attunement_altar_item_finish", SoundCategory.BLOCKS);
-        ATTUNEMENT_ATLAR_ITEM_LOOP = registerSound("attunement_altar_item_loop", SoundCategory.BLOCKS);
+        register("altar_craft_start", SoundSource.BLOCKS, v -> ALTAR_CRAFT_START = v);
+        register("altar_craft_finish", SoundSource.BLOCKS, v -> ALTAR_CRAFT_FINISH = v);
+        register("altar_craft_loop_t1", SoundSource.BLOCKS, v -> ALTAR_CRAFT_LOOP_T1 = v);
+        register("altar_craft_loop_t2", SoundSource.BLOCKS, v -> ALTAR_CRAFT_LOOP_T2 = v);
+        register("altar_craft_loop_t3", SoundSource.BLOCKS, v -> ALTAR_CRAFT_LOOP_T3 = v);
+        register("altar_craft_loop_t4", SoundSource.BLOCKS, v -> ALTAR_CRAFT_LOOP_T4 = v);
+        register("altar_craft_loop_t4_waiting", SoundSource.BLOCKS, v -> ALTAR_CRAFT_LOOP_T4_WAITING = v);
 
-        INFUSER_CRAFT_START = registerSound("infuser_craft_start", SoundCategory.BLOCKS);
-        INFUSER_CRAFT_LOOP = registerSound("infuser_craft_loop", SoundCategory.BLOCKS);
-        INFUSER_CRAFT_FINISH = registerSound("infuser_craft_finish", SoundCategory.BLOCKS);
+        register("attunement_altar_idle_loop", SoundSource.BLOCKS, v -> ATTUNEMENT_ATLAR_IDLE = v);
+        register("attunement_altar_player_attune", SoundSource.BLOCKS, v -> ATTUNEMENT_ATLAR_PLAYER_ATTUNE = v);
+        register("attunement_altar_item_start", SoundSource.BLOCKS, v -> ATTUNEMENT_ATLAR_ITEM_START = v);
+        register("attunement_altar_item_finish", SoundSource.BLOCKS, v -> ATTUNEMENT_ATLAR_ITEM_FINISH = v);
+        register("attunement_altar_item_loop", SoundSource.BLOCKS, v -> ATTUNEMENT_ATLAR_ITEM_LOOP = v);
 
-        PERK_SEAL = registerSound("perk_seal", SoundCategory.PLAYERS);
-        PERK_UNSEAL = registerSound("perk_unseal", SoundCategory.PLAYERS);
-        PERK_UNLOCK = registerSound("perk_unlock", SoundCategory.PLAYERS);
-        ILLUMINATION_WAND_HIGHLIGHT = registerSound("illumination_wand_highlight", SoundCategory.BLOCKS);
-        ILLUMINATION_WAND_UNHIGHLIGHT = registerSound("illumination_wand_unhighlight", SoundCategory.BLOCKS);
-        ILLUMINATION_WAND_LIGHT = registerSound("illumination_wand_light", SoundCategory.BLOCKS);
+        register("infuser_craft_start", SoundSource.BLOCKS, v -> INFUSER_CRAFT_START = v);
+        register("infuser_craft_loop", SoundSource.BLOCKS, v -> INFUSER_CRAFT_LOOP = v);
+        register("infuser_craft_finish", SoundSource.BLOCKS, v -> INFUSER_CRAFT_FINISH = v);
 
-        GUI_JOURNAL_CLOSE = registerSound("gui_journal_close", SoundCategory.MASTER);
-        GUI_JOURNAL_PAGE = registerSound("gui_journal_page", SoundCategory.MASTER);
+        register("perk_seal", SoundSource.PLAYERS, v -> PERK_SEAL = v);
+        register("perk_unseal", SoundSource.PLAYERS, v -> PERK_UNSEAL = v);
+        register("perk_unlock", SoundSource.PLAYERS, v -> PERK_UNLOCK = v);
+        register("illumination_wand_highlight", SoundSource.BLOCKS, v -> ILLUMINATION_WAND_HIGHLIGHT = v);
+        register("illumination_wand_unhighlight", SoundSource.BLOCKS, v -> ILLUMINATION_WAND_UNHIGHLIGHT = v);
+        register("illumination_wand_light", SoundSource.BLOCKS, v -> ILLUMINATION_WAND_LIGHT = v);
+
+        register("gui_journal_close", SoundSource.MASTER, v -> GUI_JOURNAL_CLOSE = v);
+        register("gui_journal_page", SoundSource.MASTER, v -> GUI_JOURNAL_PAGE = v);
+
+        SOUNDS.register(modEventBus);
     }
 
-    private static <T extends SoundEvent> T registerSound(String jsonName, SoundCategory predefinedCategory) {
-        ResourceLocation res = AstralSorcery.key(jsonName);
-        CategorizedSoundEvent se = new CategorizedSoundEvent(res, predefinedCategory);
-        se.setRegistryName(res);
-        return registerSound((T) se);
-    }
-
-    private static <T extends SoundEvent> T registerSound(String jsonName) {
-        ResourceLocation res = AstralSorcery.key(jsonName);
-        SoundEvent se = new SoundEvent(res);
-        se.setRegistryName(res);
-        return registerSound((T) se);
-    }
-
-    private static <T extends SoundEvent> T registerSound(T soundEvent) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(soundEvent);
-        return soundEvent;
+    private static void register(String name, SoundSource category, Consumer<CategorizedSoundEvent> holder) {
+        ResourceLocation res = AstralSorcery.key(name);
+        SOUNDS.register(name, () -> {
+            CategorizedSoundEvent sound = new CategorizedSoundEvent(res, category);
+            holder.accept(sound);
+            return sound;
+        });
     }
 
 }

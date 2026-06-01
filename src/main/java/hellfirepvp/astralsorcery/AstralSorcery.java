@@ -8,11 +8,15 @@
 
 package hellfirepvp.astralsorcery;
 
+import hellfirepvp.astralsorcery.common.registry.RegistryRegistries;
+import hellfirepvp.astralsorcery.common.registry.RegistrySounds;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.data.loading.DatagenModLoader;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -45,9 +49,18 @@ public class AstralSorcery {
         instance = this;
         modContainer = ModList.get().getModContainerById(MODID).get();
 
+        // PORT (Phase 2, 1.20.1): minimal mod-bus registration bootstrap. The full proxy
+        // wiring (DistExecutor ClientProxy/CommonProxy + attachLifecycle/attachEventHandlers)
+        // stays disabled below until the CommonProxy monolith ports; this hook brings up the
+        // already-ported, DeferredRegister-based content directly on the mod event bus,
+        // independent of CommonProxy. Add further RegistryX.register(modEventBus) calls here
+        // as each registry migrates off the removed RegistryPrimer/setRegistryName flow.
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+        modEventBus.addListener(RegistryRegistries::buildRegistries);
+        RegistrySounds.register(modEventBus);
+
         // this.proxy = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
         // this.proxy.initialize();
-        // this.proxy.attachLifecycle(FMLJavaModLoadingContext.get().getModEventBus());
         // this.proxy.attachEventHandlers(MinecraftForge.EVENT_BUS);
     }
 
