@@ -510,6 +510,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/registry/RegistryIngredientTypes.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/WorldMeltableRegistry.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/freezing/FluidFreezingRecipe.java'
+    // Phase 2: fluid-type arm — FluidLiquidStarlight (FluidAttributes.Builder -> FluidType.Properties;
+    // ForgeFlowingFluid 1.20.1 renames). Standalone leaf; addAttributes only called from OUT RegistryFluids.
+    include 'hellfirepvp/astralsorcery/common/fluid/FluidLiquidStarlight.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryData.java'
     include 'hellfirepvp/astralsorcery/common/crafting/serializer/SimpleAltarRecipeSerializer.java'
     // Phase 2: block-transmutation recipe arm
