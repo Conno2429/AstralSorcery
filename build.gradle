@@ -513,6 +513,14 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/base/LargeBlock.java'
     include 'hellfirepvp/astralsorcery/common/container/factory/CustomContainerProvider.java'
 
+    // Phase 2: observatory cluster (tile + block + container + ridable helper entity)
+    include 'hellfirepvp/astralsorcery/common/lib/ContainerTypesAS.java'
+    include 'hellfirepvp/astralsorcery/common/tile/TileObservatory.java'
+    include 'hellfirepvp/astralsorcery/common/block/tile/BlockObservatory.java'
+    include 'hellfirepvp/astralsorcery/common/container/ContainerObservatory.java'
+    include 'hellfirepvp/astralsorcery/common/container/factory/ContainerObservatoryProvider.java'
+    include 'hellfirepvp/astralsorcery/common/entity/technical/EntityObservatoryHelper.java'
+
     // crystal/crafting/enchantment small leaves
     include 'hellfirepvp/astralsorcery/common/crystal/CrystalPropertyModifierFunction.java'
     include 'hellfirepvp/astralsorcery/common/crafting/helper/RecipeCraftingContext.java'

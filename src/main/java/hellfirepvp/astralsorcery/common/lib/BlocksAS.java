@@ -18,6 +18,7 @@ import hellfirepvp.astralsorcery.common.block.ore.BlockAquamarineSandOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockRockCrystalOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetal;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetalOre;
+import hellfirepvp.astralsorcery.common.block.tile.BlockObservatory;
 import hellfirepvp.astralsorcery.common.block.tile.BlockRitualLink;
 // PORT (1.20.1): the tile-entity blocks and the liquid-starlight fluid block are gated on the
 // BlockEntity/fluid subsystems (not yet in the build). Their imports + holder fields below are
@@ -83,6 +84,10 @@ public class BlocksAS {
     // (RegistryTileEntities) are wired. The remaining tile blocks stay reduced below.
     public static BlockRitualLink        RITUAL_LINK;
 
+    // PORT (1.20.1): observatory cluster ported (block+tile+container+helper entity). Holder is
+    // live so EntityObservatoryHelper#getPickResult resolves; runtime registration still pending.
+    public static BlockObservatory       OBSERVATORY;
+
     // PORT (1.20.1): tile-entity-backed block holders — gated on the BlockEntity subsystem.
     // Re-enable together with the imports above once that subsystem lands.
     /*
@@ -105,7 +110,6 @@ public class BlocksAS {
     public static BlockWell                      WELL;
     public static BlockIlluminator               ILLUMINATOR;
     public static BlockTelescope                 TELESCOPE;
-    public static BlockObservatory               OBSERVATORY;
     public static BlockRefractionTable           REFRACTION_TABLE;
     public static BlockTreeBeacon                TREE_BEACON;
     public static BlockTreeBeaconComponent       TREE_BEACON_COMPONENT;
