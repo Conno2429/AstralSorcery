@@ -1044,6 +1044,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/RecipeHelper.java'
     include 'hellfirepvp/astralsorcery/common/util/block/BlockDiscoverer.java'
     include 'hellfirepvp/astralsorcery/common/util/block/BlockUtils.java'
+    include 'hellfirepvp/astralsorcery/common/event/helper/EventHelperSpawnDeny.java'
 }
 
 mixin {
