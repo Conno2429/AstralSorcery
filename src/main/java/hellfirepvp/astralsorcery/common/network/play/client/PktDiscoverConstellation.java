@@ -8,13 +8,14 @@
 
 package hellfirepvp.astralsorcery.common.network.play.client;
 
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
 import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.fml.LogicalSide;
 
 import javax.annotation.Nonnull;
@@ -40,14 +41,14 @@ public class PktDiscoverConstellation extends ASPacket<PktDiscoverConstellation>
     @Override
     public Encoder<PktDiscoverConstellation> encoder() {
         return (packet, buffer) -> {
-            ByteBufUtils.writeRegistryEntry(buffer, packet.constellation);
+            ByteBufUtils.writeResourceLocation(buffer, packet.constellation.getRegistryName());
         };
     }
 
     @Nonnull
     @Override
     public Decoder<PktDiscoverConstellation> decoder() {
-        return buffer -> new PktDiscoverConstellation(ByteBufUtils.readRegistryEntry(buffer));
+        return buffer -> new PktDiscoverConstellation(ConstellationRegistry.getConstellation(ByteBufUtils.readResourceLocation(buffer)));
     }
 
     @Nonnull
@@ -56,10 +57,10 @@ public class PktDiscoverConstellation extends ASPacket<PktDiscoverConstellation>
         return (packet, context, side) -> {
             context.enqueueWork(() -> {
                 if (side == LogicalSide.SERVER) {
-                    PlayerEntity player = context.getSender();
+                    Player player = context.getSender();
                     PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
                     if (prog.isValid() &&
-                            packet.constellation.canDiscover(player, prog) &&
+                            packet.constellation.canDiscover(player) &&
                             ResearchManager.discoverConstellation(packet.constellation, player)) {
                         ResearchHelper.sendConstellationDiscoveryMessage(player, packet.constellation);
                     }

@@ -405,6 +405,8 @@ sourceSets.main.java {
     // First incrementally re-added play packet (server->client step-assist sync)
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncStepAssist.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktClearBlockStorageStack.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/client/PktDiscoverConstellation.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/client/PktToggleClientOption.java'
 
     // config-backed data registries (ConfigDataAdapter subclasses; entries already ported)
     include 'hellfirepvp/astralsorcery/common/data/config/registry/EntityTransmutationRegistry.java'
