@@ -510,6 +510,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/registry/RegistryIngredientTypes.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/WorldMeltableRegistry.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/freezing/FluidFreezingRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryData.java'
     // Phase 2: constellation effects (Vicio + entity-collect base)
     include 'hellfirepvp/astralsorcery/common/constellation/effect/base/ConstellationEffectEntityCollect.java'
     include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectVicio.java'
