@@ -10,8 +10,7 @@ package hellfirepvp.astralsorcery.common.starlight.network;
 
 import hellfirepvp.astralsorcery.common.block.base.BlockStarlightRecipient;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
-// PORT: CrystalCalculations (crystal-calc, tile-gated) not yet in build — throughput multipliers stubbed to 1F
-//import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
+import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 import hellfirepvp.astralsorcery.common.data.sync.SyncDataHolder;
 import hellfirepvp.astralsorcery.common.data.sync.server.DataLightBlockEndpoints;
 import hellfirepvp.astralsorcery.common.data.sync.server.DataLightConnections;
@@ -106,11 +105,9 @@ public class TransmissionChain {
         if (lossMultiplier <= 0.001F) return; //No. we don't transfer a part less than 0.1% of the starlight.
 
         CrystalAttributes lensProperties = node.getTransmissionProperties();
-        // PORT: CrystalCalculations not yet in build — restore getThroughputMultiplier(lensProperties)
-        // and getThroughputEffectMultiplier(lensProperties) (both default to 1F here) when crystal-calc lands
-        float lossPerc = lossMultiplier * 1F;
+        float lossPerc = lossMultiplier * CrystalCalculations.getThroughputMultiplier(lensProperties);
         float nextHopLossPerc = lossPerc * node.getTransmissionThroughputMultiplier();
-        float transmissionPerc = lossPerc * node.getTransmissionConsumptionMultiplier() * 1F;
+        float transmissionPerc = lossPerc * node.getTransmissionConsumptionMultiplier() * CrystalCalculations.getThroughputEffectMultiplier(lensProperties);
 
         List<NodeConnection<IPrismTransmissionNode>> next = node.queryNext(handler);
         float nextLoss = nextHopLossPerc / ((float) next.size());

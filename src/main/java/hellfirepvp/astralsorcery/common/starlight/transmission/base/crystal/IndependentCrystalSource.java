@@ -15,9 +15,9 @@ import hellfirepvp.astralsorcery.common.constellation.SkyHandler;
 import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.constellation.world.WorldContext;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
-// PORT: CrystalCalculations (crystal-calc, tile-gated), PktPlayEffect/PacketChannel (effect packet),
-// TileCollectorCrystal (tile subsystem) not yet in build — re-add + restore the stubbed bodies when they land
-//import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
+// PORT: PktPlayEffect/PacketChannel (effect packet), TileCollectorCrystal (tile subsystem) not yet in build —
+// re-add + restore the stubbed bodies when they land. CrystalCalculations is now in build (restored below).
+import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 //import hellfirepvp.astralsorcery.common.network.PacketChannel;
 //import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.starlight.IIndependentStarlightSource;
@@ -89,9 +89,7 @@ public class IndependentCrystalSource implements IIndependentStarlightSource {
 //        }
 
         Function<Float, Float> distrFunction = getDistributionFunc();
-        // PORT: CrystalCalculations (crystal-calc, tile-gated) not yet in build — placeholder rate of 1F;
-        // restore CrystalCalculations.getCollectorCrystalCollectionRate(this) when crystal-calc lands
-        float perc = 1F;
+        float perc = CrystalCalculations.getCollectorCrystalCollectionRate(this);
         perc *= distrFunction.apply(0.3F + (0.7F * DayTimeHelper.getCurrentDaytimeDistribution(world)));
         perc *= collectionDstMultiplier;
         perc *= 1 + (0.3 * posDistribution);

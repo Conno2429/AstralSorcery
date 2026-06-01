@@ -15,9 +15,9 @@ import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
 import hellfirepvp.astralsorcery.common.crystal.source.Crystal;
 import hellfirepvp.astralsorcery.common.crystal.source.Ritual;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.crystal.IndependentCrystalSource;
-import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
-import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
-import hellfirepvp.astralsorcery.common.tile.network.StarlightReceiverRitualPedestal;
+// PORT: TileCollectorCrystal/TileRitualPedestal/StarlightReceiverRitualPedestal (tile subsystem) not yet in build.
+// The tile-typed Source generics below are wildcarded to '?' to drop the tile deps; the fields stay alive for
+// PropertyConstellation's isSource() checks + later registry population. Restore the precise tile types when tiles land.
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -81,9 +81,9 @@ public class CrystalPropertiesAS {
     public static class Sources {
 
         public static PropertySource<IndependentCrystalSource, Crystal> SOURCE_COLLECTOR_CRYSTAL;
-        public static PropertySource<TileCollectorCrystal, Crystal> SOURCE_TILE_COLLECTOR_CRYSTAL;
-        public static PropertySource<StarlightReceiverRitualPedestal, Ritual> SOURCE_RITUAL_PEDESTAL;
-        public static PropertySource<TileRitualPedestal, Ritual> SOURCE_TILE_RITUAL_PEDESTAL;
+        public static PropertySource<?, Crystal> SOURCE_TILE_COLLECTOR_CRYSTAL; // PORT: was PropertySource<TileCollectorCrystal, Crystal>
+        public static PropertySource<?, Ritual> SOURCE_RITUAL_PEDESTAL; // PORT: was PropertySource<StarlightReceiverRitualPedestal, Ritual>
+        public static PropertySource<?, Ritual> SOURCE_TILE_RITUAL_PEDESTAL; // PORT: was PropertySource<TileRitualPedestal, Ritual>
 
     }
 }

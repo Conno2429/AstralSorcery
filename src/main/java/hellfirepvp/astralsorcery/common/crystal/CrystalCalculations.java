@@ -10,10 +10,12 @@ package hellfirepvp.astralsorcery.common.crystal;
 
 import hellfirepvp.astralsorcery.common.crystal.source.Ritual;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.crystal.IndependentCrystalSource;
-import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
-import hellfirepvp.astralsorcery.common.tile.network.StarlightReceiverRitualPedestal;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.MathHelper;
+// PORT: TileRitualPedestal/StarlightReceiverRitualPedestal (tile subsystem) not yet in build —
+// the ritual-pedestal range/cost overloads below are commented out (no in-build callers); restore when tiles land.
+//import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
+//import hellfirepvp.astralsorcery.common.tile.network.StarlightReceiverRitualPedestal;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Mth;
 
 import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Properties.PROPERTY_SIZE;
 import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Sources.*;
@@ -39,6 +41,10 @@ public class CrystalCalculations {
         return value;
     }
 
+    // PORT: TileRitualPedestal/StarlightReceiverRitualPedestal-typed overloads commented until tiles land.
+    // The Source generics are wildcarded in CrystalPropertiesAS, so createInstance(pedestal) can't take a tile arg.
+    // Restore both overloads (+ their imports) when the ritual-pedestal tiles are in build.
+    /*
     // Range: 1.0 - 2.73
     public static double getRitualEffectRangeFactor(StarlightReceiverRitualPedestal pedestal, CrystalAttributes attributes) {
         return getRitualEffectRangeFactor(SOURCE_RITUAL_PEDESTAL.createInstance(pedestal), attributes);
@@ -47,6 +53,7 @@ public class CrystalCalculations {
     public static double getRitualEffectRangeFactor(TileRitualPedestal pedestal, CrystalAttributes attributes) {
         return getRitualEffectRangeFactor(SOURCE_TILE_RITUAL_PEDESTAL.createInstance(pedestal), attributes);
     }
+    */
 
     private static double getRitualEffectRangeFactor(Ritual pedestalSrc, CrystalAttributes attributes) {
         CalculationContext ctx = CalculationContext.Builder.newBuilder()
@@ -56,6 +63,8 @@ public class CrystalCalculations {
         return calculate(1.0F, attributes, ctx);
     }
 
+    // PORT: StarlightReceiverRitualPedestal-typed overload commented until tiles land (see note above).
+    /*
     // Range: 1.0 - 5.985
     public static double getRitualCostReductionFactor(StarlightReceiverRitualPedestal pedestal,
                                                       CrystalAttributes attributes) {
@@ -66,6 +75,7 @@ public class CrystalCalculations {
 
         return 1.0D / calculate(1.0, attributes, ctx);
     }
+    */
 
     // Range: 1 - 7
     public static int getSizeCraftingAmount(CrystalAttributes attributes) {
@@ -100,7 +110,7 @@ public class CrystalCalculations {
         CalculationContext ctx = CalculationContext.Builder.newBuilder()
                 .addUsage(USE_LENS_TRANSFER)
                 .build();
-        return MathHelper.clamp((float) calculate(1F, attributes, ctx), 0F, 1F);
+        return Mth.clamp((float) calculate(1F, attributes, ctx), 0F, 1F);
     }
 
     // Range: 1.0 - 1.6
@@ -108,7 +118,7 @@ public class CrystalCalculations {
         CalculationContext ctx = CalculationContext.Builder.newBuilder()
                 .addUsage(USE_LENS_EFFECT)
                 .build();
-        return MathHelper.clamp((float) calculate(1F, attributes, ctx), 0F, 1F);
+        return Mth.clamp((float) calculate(1F, attributes, ctx), 0F, 1F);
     }
 
     // Range: 1.0 - 11.56 (Multiplier)
