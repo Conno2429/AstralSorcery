@@ -884,6 +884,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/starlight/transmission/registry/TransmissionClassRegistry.java'
     include 'hellfirepvp/astralsorcery/common/starlight/transmission/registry/TransmissionProvider.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/server/DataLightConnections.java'
+    include 'hellfirepvp/astralsorcery/common/tile/base/TileNetwork.java'
+    include 'hellfirepvp/astralsorcery/common/tile/base/network/TileReceiverBase.java'
+    include 'hellfirepvp/astralsorcery/common/tile/base/network/TileSourceBase.java'
+    include 'hellfirepvp/astralsorcery/common/tile/base/network/TileTransmissionBase.java'
 }
 
 mixin {

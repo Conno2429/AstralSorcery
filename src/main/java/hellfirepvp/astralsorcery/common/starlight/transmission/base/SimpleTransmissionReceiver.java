@@ -9,14 +9,11 @@
 package hellfirepvp.astralsorcery.common.starlight.transmission.base;
 
 import hellfirepvp.astralsorcery.common.starlight.transmission.ITransmissionReceiver;
-// PORT: TileReceiverBase (tile subsystem) not yet in build — generic bound widened to BlockEntity;
-// restore `T extends TileReceiverBase<?>` when the tile subsystem lands
-//import hellfirepvp.astralsorcery.common.tile.base.network.TileReceiverBase;
+import hellfirepvp.astralsorcery.common.tile.base.network.TileReceiverBase;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -30,7 +27,7 @@ import java.util.*;
  * Created by HellFirePvP
  * Date: 05.08.2016 / 13:59
  */
-public abstract class SimpleTransmissionReceiver<T extends BlockEntity> implements ITransmissionReceiver {
+public abstract class SimpleTransmissionReceiver<T extends TileReceiverBase<?>> implements ITransmissionReceiver {
 
     private BlockPos thisPos;
     private final Set<BlockPos> sourcesToThis = new HashSet<>();

@@ -15,8 +15,7 @@ import hellfirepvp.astralsorcery.common.starlight.WorldNetworkHandler;
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightTransmissionHandler;
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightUpdateHandler;
 import hellfirepvp.astralsorcery.common.starlight.network.TransmissionWorldHandler;
-// PORT: TileNetwork (tile subsystem) not yet in build — re-add when tiles land
-//import hellfirepvp.astralsorcery.common.tile.base.TileNetwork;
+import hellfirepvp.astralsorcery.common.tile.base.TileNetwork;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -119,13 +118,9 @@ public class TransmissionNetworkHelper {
         }
     }
 
-    // PORT: TileNetwork (tile subsystem) not yet in build — the 3 tile-facing hooks below are only
-    // called by network tiles (out of build); restore verbatim (with getDimensionKey()->dimension(),
-    // getLocation()->location(), getPos()->getBlockPos()) when the tile subsystem lands.
-/*
     public static boolean isTileInNetwork(TileNetwork<?> tileNetwork) {
         WorldNetworkHandler handler = WorldNetworkHandler.getNetworkHandler(tileNetwork.getLevel());
-        return handler.getTransmissionNode(tileNetwork.getPos()) != null;
+        return handler.getTransmissionNode(tileNetwork.getBlockPos()) != null;
     }
 
     public static void informNetworkTilePlacement(TileNetwork<?> tileNetwork) {
@@ -135,12 +130,12 @@ public class TransmissionNetworkHelper {
         } else if (tileNetwork instanceof IStarlightTransmission) {
             handler.addTransmissionTile((IStarlightTransmission<?>) tileNetwork);
         } else {
-            AstralSorcery.log.warn("Placed a network tile that's not transmission/receiver or source! At: dim=" + tileNetwork.getLevel().getDimensionKey().location() + ", pos=" + tileNetwork.getPos());
+            AstralSorcery.log.warn("Placed a network tile that's not transmission/receiver or source! At: dim=" + tileNetwork.getLevel().dimension().location() + ", pos=" + tileNetwork.getBlockPos());
         }
 
-        IPrismTransmissionNode node = handler.getTransmissionNode(tileNetwork.getPos());
+        IPrismTransmissionNode node = handler.getTransmissionNode(tileNetwork.getBlockPos());
         if (node == null) {
-            AstralSorcery.log.warn("Placed a network tile that didn't produce a network node! At: dim=" + tileNetwork.getLevel().getDimensionKey().location() + ", pos=" + tileNetwork.getPos());
+            AstralSorcery.log.warn("Placed a network tile that didn't produce a network node! At: dim=" + tileNetwork.getLevel().dimension().location() + ", pos=" + tileNetwork.getBlockPos());
         } else if (node.needsUpdate()) {
             StarlightUpdateHandler.getInstance().addNode(tileNetwork.getLevel(), node);
         }
@@ -149,9 +144,9 @@ public class TransmissionNetworkHelper {
     public static void informNetworkTileRemoval(TileNetwork<?> tileNetwork) {
         WorldNetworkHandler handler = WorldNetworkHandler.getNetworkHandler(tileNetwork.getLevel());
 
-        IPrismTransmissionNode node = handler.getTransmissionNode(tileNetwork.getPos());
+        IPrismTransmissionNode node = handler.getTransmissionNode(tileNetwork.getBlockPos());
         if (node == null) {
-            AstralSorcery.log.warn("Tried to get a network node at a BlockEntity, but didn't find one! At: dim=" + tileNetwork.getLevel().getDimensionKey().location() + ", pos=" + tileNetwork.getPos());
+            AstralSorcery.log.warn("Tried to get a network node at a BlockEntity, but didn't find one! At: dim=" + tileNetwork.getLevel().dimension().location() + ", pos=" + tileNetwork.getBlockPos());
         } else {
             StarlightUpdateHandler.getInstance().removeNode(((IStarlightTransmission<?>) tileNetwork).getTrWorld(), node);
         }
@@ -161,9 +156,8 @@ public class TransmissionNetworkHelper {
         } else if (tileNetwork instanceof IStarlightTransmission) {
             handler.removeTransmission((IStarlightTransmission<?>) tileNetwork);
         } else {
-            AstralSorcery.log.warn("Removed a network tile that's not transmission/receiver or source! At: dim=" + tileNetwork.getLevel().getDimensionKey().location() + ", pos=" + tileNetwork.getPos());
+            AstralSorcery.log.warn("Removed a network tile that's not transmission/receiver or source! At: dim=" + tileNetwork.getLevel().dimension().location() + ", pos=" + tileNetwork.getBlockPos());
         }
     }
-*/
 
 }
