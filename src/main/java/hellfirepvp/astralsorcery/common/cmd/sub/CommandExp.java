@@ -14,13 +14,13 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
-import net.minecraft.command.CommandSource;
-import net.minecraft.command.Commands;
-import net.minecraft.command.arguments.EntityArgument;
-import net.minecraft.command.arguments.EntitySelector;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraft.util.text.TextFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -29,31 +29,31 @@ import net.minecraft.util.text.TextFormatting;
  * Created by HellFirePvP
  * Date: 21.07.2019 / 20:19
  */
-public class CommandExp implements Command<CommandSource> {
+public class CommandExp implements Command<CommandSourceStack> {
 
     private static final CommandExp CMD = new CommandExp();
 
     private CommandExp() {}
 
-    public static ArgumentBuilder<CommandSource, ?> register() {
+    public static ArgumentBuilder<CommandSourceStack, ?> register() {
         return Commands.literal("exp")
-                .requires(cs -> cs.hasPermissionLevel(2))
+                .requires(cs -> cs.hasPermission(2))
                 .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("exp", LongArgumentType.longArg())
                                 .executes(CMD)));
     }
 
     @Override
-    public int run(CommandContext<CommandSource> context) throws CommandSyntaxException {
-        PlayerEntity player = (PlayerEntity) context.getArgument("player", EntitySelector.class).selectOne(context.getSource());
+    public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Player player = context.getArgument("player", EntitySelector.class).findSinglePlayer(context.getSource());
         long exp = LongArgumentType.getLong(context, "exp");
 
         if (ResearchManager.setExp(player, exp)) {
-            context.getSource().sendFeedback(
-                    new StringTextComponent("Success! Player exp has been set to " + exp).mergeStyle(TextFormatting.GREEN), true);
+            context.getSource().sendSuccess(
+                    () -> Component.literal("Success! Player exp has been set to " + exp).withStyle(ChatFormatting.GREEN), true);
         } else {
-            context.getSource().sendFeedback(
-                    new StringTextComponent("Failed! Player specified doesn't seem to have a research progress!").mergeStyle(TextFormatting.RED), true);
+            context.getSource().sendSuccess(
+                    () -> Component.literal("Failed! Player specified doesn't seem to have a research progress!").withStyle(ChatFormatting.RED), true);
         }
         return 0;
     }

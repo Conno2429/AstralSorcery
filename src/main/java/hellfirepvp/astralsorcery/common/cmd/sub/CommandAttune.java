@@ -16,13 +16,13 @@ import hellfirepvp.astralsorcery.common.cmd.argument.ArgumentTypeConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IMajorConstellation;
 import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
-import net.minecraft.command.CommandSource;
-import net.minecraft.command.Commands;
-import net.minecraft.command.arguments.EntityArgument;
-import net.minecraft.command.arguments.EntitySelector;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraft.util.text.TextFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -31,32 +31,32 @@ import net.minecraft.util.text.TextFormatting;
  * Created by HellFirePvP
  * Date: 21.07.2019 / 20:19
  */
-public class CommandAttune implements Command<CommandSource> {
+public class CommandAttune implements Command<CommandSourceStack> {
 
     private static final CommandAttune CMD = new CommandAttune();
 
     private CommandAttune() {}
 
-    public static ArgumentBuilder<CommandSource, ?> register() {
+    public static ArgumentBuilder<CommandSourceStack, ?> register() {
         return Commands.literal("attune")
-                .requires(cs -> cs.hasPermissionLevel(2))
+                .requires(cs -> cs.hasPermission(2))
                 .then(Commands.argument("player", EntityArgument.player())
                         .then(Commands.argument("constellation", ArgumentTypeConstellation.major())
                                 .executes(CMD)));
     }
 
     @Override
-    public int run(CommandContext<CommandSource> context) throws CommandSyntaxException {
-        PlayerEntity player = (PlayerEntity) context.getArgument("player", EntitySelector.class).selectOne(context.getSource());
+    public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Player player = context.getArgument("player", EntitySelector.class).findSinglePlayer(context.getSource());
         IMajorConstellation cst = (IMajorConstellation) context.getArgument("constellation", IConstellation.class);
 
         if (ResearchManager.setAttunedConstellation(player, cst)) {
-            context.getSource().sendFeedback(
-                    new StringTextComponent("Success! Player has been attuned to ").append(cst.getConstellationName().mergeStyle(TextFormatting.BLUE))
-                            .mergeStyle(TextFormatting.GREEN), true);
+            context.getSource().sendSuccess(
+                    () -> Component.literal("Success! Player has been attuned to ").append(cst.getConstellationName().withStyle(ChatFormatting.BLUE))
+                            .withStyle(ChatFormatting.GREEN), true);
         } else {
-            context.getSource().sendFeedback(
-                    new StringTextComponent("Failed! Player specified doesn't seem to have the research progress necessary!").mergeStyle(TextFormatting.RED), true);
+            context.getSource().sendSuccess(
+                    () -> Component.literal("Failed! Player specified doesn't seem to have the research progress necessary!").withStyle(ChatFormatting.RED), true);
         }
         return 0;
     }
