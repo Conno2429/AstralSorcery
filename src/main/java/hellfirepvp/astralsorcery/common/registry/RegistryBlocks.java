@@ -22,6 +22,7 @@ import hellfirepvp.astralsorcery.common.block.ore.BlockAquamarineSandOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockRockCrystalOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetal;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetalOre;
+import hellfirepvp.astralsorcery.common.block.tile.BlockRitualLink;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -109,6 +110,10 @@ public class RegistryBlocks {
         STARMETAL_ORE         = registerBlock(new BlockStarmetalOre());
         STARMETAL             = registerBlock(new BlockStarmetal());
         GLOW_FLOWER           = registerBlock(new BlockGlowFlower());
+
+        // PORT (1.20.1): first ported tile block — its BlockEntityType is registered by
+        // RegistryTileEntities; the rest of the tile blocks stay reduced below.
+        RITUAL_LINK           = registerBlock(new BlockRitualLink());
 
         // PORT (1.20.1): tile-entity-backed blocks (altars, crystals, lenses, prisms, fountains,
         // structural/light blocks, ...) are gated on the BlockEntity subsystem and are not yet in

@@ -13,6 +13,7 @@ import hellfirepvp.astralsorcery.common.registry.RegistryEnchantments;
 import hellfirepvp.astralsorcery.common.registry.RegistryBlocks;
 import hellfirepvp.astralsorcery.common.registry.RegistryItems;
 import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeReaders;
+import hellfirepvp.astralsorcery.common.registry.RegistryTileEntities;
 import hellfirepvp.astralsorcery.common.registry.RegistryPerkAttributeTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryPerkConverters;
 import hellfirepvp.astralsorcery.common.registry.RegistryPerkCustomModifiers;
@@ -70,6 +71,7 @@ public class AstralSorcery {
         RegistrySounds.register(modEventBus);
         RegistryBlocks.register(modEventBus);
         RegistryItems.register(modEventBus);
+        RegistryTileEntities.register(modEventBus);
         RegistryPerkAttributeTypes.register(modEventBus);
         RegistryPerkConverters.register(modEventBus);
         RegistryPerkCustomModifiers.register(modEventBus);

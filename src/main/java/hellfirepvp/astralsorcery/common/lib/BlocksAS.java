@@ -18,6 +18,7 @@ import hellfirepvp.astralsorcery.common.block.ore.BlockAquamarineSandOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockRockCrystalOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetal;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetalOre;
+import hellfirepvp.astralsorcery.common.block.tile.BlockRitualLink;
 // PORT (1.20.1): the tile-entity blocks and the liquid-starlight fluid block are gated on the
 // BlockEntity/fluid subsystems (not yet in the build). Their imports + holder fields below are
 // commented out together; re-enable them as a unit once those subsystems land.
@@ -77,6 +78,10 @@ public class BlocksAS {
     public static BlockStarmetalOre      STARMETAL_ORE;
     public static BlockStarmetal         STARMETAL;
     public static BlockGlowFlower        GLOW_FLOWER;
+
+    // PORT (1.20.1): first ported tile block — its BlockEntity (TileRitualLink) + BlockEntityType
+    // (RegistryTileEntities) are wired. The remaining tile blocks stay reduced below.
+    public static BlockRitualLink        RITUAL_LINK;
 
     // PORT (1.20.1): tile-entity-backed block holders — gated on the BlockEntity subsystem.
     // Re-enable together with the imports above once that subsystem lands.

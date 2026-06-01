@@ -8,19 +8,18 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
-import hellfirepvp.astralsorcery.AstralSorcery;
-import hellfirepvp.astralsorcery.client.render.tile.*;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
-import hellfirepvp.astralsorcery.common.tile.*;
-import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
+import hellfirepvp.astralsorcery.common.tile.TileRitualLink;
+import hellfirepvp.astralsorcery.common.tile.TileTelescope;
+import hellfirepvp.astralsorcery.common.tile.TileTranslucentBlock;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
-import net.minecraft.block.Block;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.tileentity.TileEntityType;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegisterEvent;
 
 import static hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS.*;
 
@@ -35,65 +34,79 @@ public class RegistryTileEntities {
 
     private RegistryTileEntities() {}
 
-    public static void registerTiles() {
-        SPECTRAL_RELAY = registerTile(TileSpectralRelay.class, BlocksAS.SPECTRAL_RELAY);
-        ALTAR = registerTile(TileAltar.class, BlocksAS.ALTAR_DISCOVERY, BlocksAS.ALTAR_ATTUNEMENT, BlocksAS.ALTAR_CONSTELLATION, BlocksAS.ALTAR_RADIANCE);
-        ATTUNEMENT_ALTAR = registerTile(TileAttunementAltar.class, BlocksAS.ATTUNEMENT_ALTAR);
-        CELESTIAL_CRYSTAL_CLUSTER = registerTile(TileCelestialCrystals.class, BlocksAS.CELESTIAL_CRYSTAL_CLUSTER);
-        GATEWAY = registerTile(TileCelestialGateway.class, BlocksAS.GATEWAY);
-        CHALICE = registerTile(TileChalice.class, BlocksAS.CHALICE);
-        COLLECTOR_CRYSTAL = registerTile(TileCollectorCrystal.class, BlocksAS.ROCK_COLLECTOR_CRYSTAL, BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL);
-        FOUNTAIN = registerTile(TileFountain.class, BlocksAS.FOUNTAIN);
-        GEM_CRYSTAL_CLUSTER = registerTile(TileGemCrystals.class, BlocksAS.GEM_CRYSTAL_CLUSTER);
-        ILLUMINATOR = registerTile(TileIlluminator.class, BlocksAS.ILLUMINATOR);
-        INFUSER = registerTile(TileInfuser.class, BlocksAS.INFUSER);
-        LENS = registerTile(TileLens.class, BlocksAS.LENS);
-        OBSERVATORY = registerTile(TileObservatory.class, BlocksAS.OBSERVATORY);
-        PRISM = registerTile(TilePrism.class, BlocksAS.PRISM);
-        REFRACTION_TABLE = registerTile(TileRefractionTable.class, BlocksAS.REFRACTION_TABLE);
-        RITUAL_LINK = registerTile(TileRitualLink.class, BlocksAS.RITUAL_LINK);
-        RITUAL_PEDESTAL = registerTile(TileRitualPedestal.class, BlocksAS.RITUAL_PEDESTAL);
-        TELESCOPE = registerTile(TileTelescope.class, BlocksAS.TELESCOPE);
-        TRANSLUCENT_BLOCK = registerTile(TileTranslucentBlock.class, BlocksAS.TRANSLUCENT_BLOCK);
-        TREE_BEACON = registerTile(TileTreeBeacon.class, BlocksAS.TREE_BEACON);
-        TREE_BEACON_COMPONENT = registerTile(TileTreeBeaconComponent.class, BlocksAS.TREE_BEACON_COMPONENT);
-        VANISHING = registerTile(TileVanishing.class, BlocksAS.VANISHING);
-        WELL = registerTile(TileWell.class, BlocksAS.WELL);
+    // PORT (1.20.1): the legacy TileEntityType.Builder.create(reflective-supplier, blocks) +
+    // setRegistryName + RegistryPrimer flow is replaced by RegisterEvent on the vanilla
+    // BLOCK_ENTITY_TYPES registry. Builder.create -> BlockEntityType.Builder.of, which takes a
+    // (BlockPos, BlockState) BlockEntitySupplier instead of a no-arg reflective newInstance, so each
+    // tile is wired via its constructor reference. build(null) is the (no-datafixer) build call.
+    private static RegisterEvent.RegisterHelper<BlockEntityType<?>> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryTileEntities::onRegister);
     }
 
-    @OnlyIn(Dist.CLIENT)
-    public static void initClient() {
-        ClientRegistry.bindTileEntityRenderer(ALTAR, RenderAltar::new);
-        ClientRegistry.bindTileEntityRenderer(ATTUNEMENT_ALTAR, RenderAttunementAltar::new);
-        ClientRegistry.bindTileEntityRenderer(CHALICE, RenderChalice::new);
-        ClientRegistry.bindTileEntityRenderer(COLLECTOR_CRYSTAL, RenderCollectorCrystal::new);
-        ClientRegistry.bindTileEntityRenderer(INFUSER, RenderInfuser::new);
-        ClientRegistry.bindTileEntityRenderer(LENS, RenderLens::new);
-        ClientRegistry.bindTileEntityRenderer(OBSERVATORY, RenderObservatory::new);
-        ClientRegistry.bindTileEntityRenderer(PRISM, RenderPrism::new);
-        ClientRegistry.bindTileEntityRenderer(REFRACTION_TABLE, RenderRefractionTable::new);
-        ClientRegistry.bindTileEntityRenderer(RITUAL_PEDESTAL, RenderRitualPedestal::new);
-        ClientRegistry.bindTileEntityRenderer(SPECTRAL_RELAY, RenderSpectralRelay::new);
-        ClientRegistry.bindTileEntityRenderer(TELESCOPE, RenderTelescope::new);
-        ClientRegistry.bindTileEntityRenderer(TRANSLUCENT_BLOCK, RenderTileFakedState::new);
-        ClientRegistry.bindTileEntityRenderer(TREE_BEACON_COMPONENT, RenderTileFakedState::new);
-        ClientRegistry.bindTileEntityRenderer(WELL, RenderWell::new);
-    }
-
-    private static <T extends TileEntity> TileEntityType<T> registerTile(Class<T> tileClass, Block... validBlocks) {
-        ResourceLocation name = NameUtil.fromClass(tileClass, "Tile");
-        TileEntityType.Builder<T> typeBuilder = TileEntityType.Builder.create(() -> {
+    private static void onRegister(RegisterEvent event) {
+        event.register(ForgeRegistries.Keys.BLOCK_ENTITY_TYPES, helper -> {
+            activeHelper = helper;
             try {
-                return tileClass.newInstance();
-            } catch (Exception exc) {
-                exc.printStackTrace();
+                registerTiles();
+            } finally {
+                activeHelper = null;
             }
-            throw new IllegalArgumentException("Unexpected Constructor for class: " + tileClass.getName());
-        }, validBlocks);
+        });
+    }
 
-        TileEntityType<T> type = typeBuilder.build(null);
-        type.setRegistryName(name);
-        AstralSorcery.getProxy().getRegistryPrimer().register(type);
+    public static void registerTiles() {
+        RITUAL_LINK = registerTile(TileRitualLink.class, TileRitualLink::new, BlocksAS.RITUAL_LINK);
+        // PORT (1.20.1): BlockTelescope / BlockTranslucentBlock are not yet in the build, so these
+        // BlockEntityTypes register with no valid blocks for now (nothing places them in-world). Add
+        // the block argument once the block ports.
+        TELESCOPE = registerTile(TileTelescope.class, TileTelescope::new);
+        TRANSLUCENT_BLOCK = registerTile(TileTranslucentBlock.class, TileTranslucentBlock::new);
+
+        // PORT (1.20.1): the tiles below are gated on the starlight-network / recipe / ResearchManager
+        // subsystems (their tile classes + blocks are not yet in the build). Uncomment each (+ its
+        // TileEntityTypesAS holder field + its block argument) as that tile + block land.
+        /*
+        SPECTRAL_RELAY = registerTile(TileSpectralRelay.class, TileSpectralRelay::new, BlocksAS.SPECTRAL_RELAY);
+        ALTAR = registerTile(TileAltar.class, TileAltar::new, BlocksAS.ALTAR_DISCOVERY, BlocksAS.ALTAR_ATTUNEMENT, BlocksAS.ALTAR_CONSTELLATION, BlocksAS.ALTAR_RADIANCE);
+        ATTUNEMENT_ALTAR = registerTile(TileAttunementAltar.class, TileAttunementAltar::new, BlocksAS.ATTUNEMENT_ALTAR);
+        CELESTIAL_CRYSTAL_CLUSTER = registerTile(TileCelestialCrystals.class, TileCelestialCrystals::new, BlocksAS.CELESTIAL_CRYSTAL_CLUSTER);
+        GATEWAY = registerTile(TileCelestialGateway.class, TileCelestialGateway::new, BlocksAS.GATEWAY);
+        CHALICE = registerTile(TileChalice.class, TileChalice::new, BlocksAS.CHALICE);
+        COLLECTOR_CRYSTAL = registerTile(TileCollectorCrystal.class, TileCollectorCrystal::new, BlocksAS.ROCK_COLLECTOR_CRYSTAL, BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL);
+        FOUNTAIN = registerTile(TileFountain.class, TileFountain::new, BlocksAS.FOUNTAIN);
+        GEM_CRYSTAL_CLUSTER = registerTile(TileGemCrystals.class, TileGemCrystals::new, BlocksAS.GEM_CRYSTAL_CLUSTER);
+        ILLUMINATOR = registerTile(TileIlluminator.class, TileIlluminator::new, BlocksAS.ILLUMINATOR);
+        INFUSER = registerTile(TileInfuser.class, TileInfuser::new, BlocksAS.INFUSER);
+        LENS = registerTile(TileLens.class, TileLens::new, BlocksAS.LENS);
+        OBSERVATORY = registerTile(TileObservatory.class, TileObservatory::new, BlocksAS.OBSERVATORY);
+        PRISM = registerTile(TilePrism.class, TilePrism::new, BlocksAS.PRISM);
+        REFRACTION_TABLE = registerTile(TileRefractionTable.class, TileRefractionTable::new, BlocksAS.REFRACTION_TABLE);
+        RITUAL_PEDESTAL = registerTile(TileRitualPedestal.class, TileRitualPedestal::new, BlocksAS.RITUAL_PEDESTAL);
+        TREE_BEACON = registerTile(TileTreeBeacon.class, TileTreeBeacon::new, BlocksAS.TREE_BEACON);
+        TREE_BEACON_COMPONENT = registerTile(TileTreeBeaconComponent.class, TileTreeBeaconComponent::new, BlocksAS.TREE_BEACON_COMPONENT);
+        VANISHING = registerTile(TileVanishing.class, TileVanishing::new, BlocksAS.VANISHING);
+        WELL = registerTile(TileWell.class, TileWell::new, BlocksAS.WELL);
+        */
+    }
+
+    // PORT (1.20.1): client renderer binding moved from ClientRegistry.bindTileEntityRenderer to
+    // EntityRenderersEvent.RegisterRenderers (client dist), and the RenderX classes are not yet in
+    // the build. Re-port under the client subsystem once those land.
+    /*
+    @OnlyIn(Dist.CLIENT)
+    public static void initClient(EntityRenderersEvent.RegisterRenderers event) {
+        // event.registerBlockEntityRenderer(ALTAR, RenderAltar::new); ...
+    }
+    */
+
+    private static <T extends BlockEntity> BlockEntityType<T> registerTile(Class<T> tileClass,
+                                                                           BlockEntityType.BlockEntitySupplier<T> supplier,
+                                                                           Block... validBlocks) {
+        ResourceLocation name = NameUtil.fromClass(tileClass, "Tile");
+        BlockEntityType<T> type = BlockEntityType.Builder.of(supplier, validBlocks).build(null);
+        activeHelper.register(name, type);
         return type;
     }
 }

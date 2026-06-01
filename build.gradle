@@ -614,6 +614,10 @@ sourceSets.main.java {
     // items + fluid/client/tile-dependent registration methods reduced out — see PORT notes)
     include 'hellfirepvp/astralsorcery/common/lib/ItemsAS.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryItems.java'
+    // BlockEntityType registry (RegisterEvent on BLOCK_ENTITY_TYPES; registers the 3 in-build tiles,
+    // wiring BlockRitualLink end-to-end: block + BlockEntity + ticker; ~19 subsystem-gated tiles +
+    // client renderers reduced out — see RegistryTileEntities PORT notes)
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryTileEntities.java'
     // first TILE-BLOCK: ContainerBlock->BaseEntityBlock + getTicker pattern (drives TileEntityTick.tick())
     include 'hellfirepvp/astralsorcery/common/block/tile/BlockRitualLink.java'
 
