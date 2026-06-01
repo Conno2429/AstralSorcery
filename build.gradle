@@ -485,6 +485,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/auxiliary/gateway/CelestialGatewayFilter.java'
     include 'hellfirepvp/astralsorcery/common/data/world/GatewayCache.java'
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktUpdateGateways.java'
+    // Phase 2: tile-blocks whose tiles already landed
+    include 'hellfirepvp/astralsorcery/common/block/tile/BlockIlluminator.java'
+    include 'hellfirepvp/astralsorcery/common/block/tile/BlockTreeBeaconComponent.java'
+    include 'hellfirepvp/astralsorcery/common/block/tile/BlockTreeBeacon.java'
+    include 'hellfirepvp/astralsorcery/common/block/tile/BlockRitualPedestal.java'
     include 'hellfirepvp/astralsorcery/common/loot/CopyConstellation.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationRenderInfos.java'
     include 'hellfirepvp/astralsorcery/common/constellation/world/ActiveCelestialsHandler.java'

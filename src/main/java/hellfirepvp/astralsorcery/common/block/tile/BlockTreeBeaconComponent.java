@@ -10,18 +10,19 @@ package hellfirepvp.astralsorcery.common.block.tile;
 
 import hellfirepvp.astralsorcery.common.block.base.BlockFakedState;
 import hellfirepvp.astralsorcery.common.tile.TileTreeBeaconComponent;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.material.MaterialColor;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IBlockReader;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
-import java.util.Random;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -33,20 +34,28 @@ import java.util.Random;
 public class BlockTreeBeaconComponent extends BlockFakedState {
 
     public BlockTreeBeaconComponent() {
-        super(Properties.create(Material.BARRIER, MaterialColor.AIR)
-                .hardnessAndResistance(-1F, 3600000.0F)
-                .setLightLevel(state -> 12));
+        // 1.20.1: Material.BARRIER dropped -> indestructible strength + no map color.
+        super(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.NONE)
+                .strength(-1F, 3600000.0F)
+                .lightLevel(state -> 12));
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void animateTick(BlockState state, World world, BlockPos pos, Random rand) {
+    public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource rand) {
         this.playParticles(world, pos, rand);
     }
 
     @Nullable
     @Override
-    public TileEntity createNewTileEntity(IBlockReader worldIn) {
-        return new TileTreeBeaconComponent();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileTreeBeaconComponent(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return (lvl, p, st, tile) -> ((TileTreeBeaconComponent) tile).tick();
     }
 }
