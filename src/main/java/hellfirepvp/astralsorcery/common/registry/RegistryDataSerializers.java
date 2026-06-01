@@ -10,10 +10,10 @@ package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.util.data.ASDataSerializers;
-import net.minecraft.network.datasync.IDataSerializer;
-import net.minecraftforge.registries.DataSerializerEntry;
-
-import java.util.Locale;
+import net.minecraft.network.syncher.EntityDataSerializer;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import static hellfirepvp.astralsorcery.common.lib.DataSerializersAS.*;
 
@@ -28,17 +28,25 @@ public class RegistryDataSerializers {
 
     private RegistryDataSerializers() {}
 
-    public static void registerSerializers() {
-        LONG = register(ASDataSerializers.LONG, "long");
-        VECTOR = register(ASDataSerializers.VECTOR, "vector");
-        FLUID = register(ASDataSerializers.FLUID, "fluid");
+    // PORT (1.20.1): the old DataSerializerEntry wrapper + setRegistryName + RegistryPrimer
+    // flow is removed. EntityDataSerializers register directly through a DeferredRegister on
+    // ForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS. The serializer instances live statically
+    // on ASDataSerializers, so the DataSerializersAS holder fields are assigned eagerly; the
+    // DeferredRegister only carries the game-registry registration.
+    private static final DeferredRegister<EntityDataSerializer<?>> SERIALIZERS =
+            DeferredRegister.create(ForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, AstralSorcery.MODID);
+
+    public static void register(IEventBus modEventBus) {
+        LONG = register("long", ASDataSerializers.LONG);
+        VECTOR = register("vector", ASDataSerializers.VECTOR);
+        FLUID = register("fluid", ASDataSerializers.FLUID);
+
+        SERIALIZERS.register(modEventBus);
     }
 
-    private static <V, T extends IDataSerializer<V>> T register(T dataSerializer, String name) {
-        DataSerializerEntry entry = new DataSerializerEntry(dataSerializer);
-        entry.setRegistryName(AstralSorcery.key(name.toLowerCase(Locale.ROOT)));
-        AstralSorcery.getProxy().getRegistryPrimer().register(entry);
-        return dataSerializer;
+    private static <V> EntityDataSerializer<V> register(String name, EntityDataSerializer<V> serializer) {
+        SERIALIZERS.register(name, () -> serializer);
+        return serializer;
     }
 
 }

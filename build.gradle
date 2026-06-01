@@ -353,6 +353,8 @@ sourceSets.main.java {
     // RegistryPrimer/RegistryEvent.Register/setRegistryName flow). Bootstrapped on the
     // mod event bus from AstralSorcery's constructor. Migrated registries are added here.
     include 'hellfirepvp/astralsorcery/common/registry/RegistrySounds.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryDataSerializers.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryEnchantments.java'
 
     // Linking auxiliary subsystem (block/entity linking handler + supporting interfaces)
     include 'hellfirepvp/astralsorcery/common/item/base/OverrideInteractItem.java'

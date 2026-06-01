@@ -8,6 +8,8 @@
 
 package hellfirepvp.astralsorcery;
 
+import hellfirepvp.astralsorcery.common.registry.RegistryDataSerializers;
+import hellfirepvp.astralsorcery.common.registry.RegistryEnchantments;
 import hellfirepvp.astralsorcery.common.registry.RegistryRegistries;
 import hellfirepvp.astralsorcery.common.registry.RegistrySounds;
 import net.minecraft.resources.ResourceLocation;
@@ -57,6 +59,8 @@ public class AstralSorcery {
         // as each registry migrates off the removed RegistryPrimer/setRegistryName flow.
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         modEventBus.addListener(RegistryRegistries::buildRegistries);
+        RegistryDataSerializers.register(modEventBus);
+        RegistryEnchantments.register(modEventBus);
         RegistrySounds.register(modEventBus);
 
         // this.proxy = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
