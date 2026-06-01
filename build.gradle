@@ -512,6 +512,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/freezing/FluidFreezingRecipe.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryData.java'
     include 'hellfirepvp/astralsorcery/common/crafting/serializer/SimpleAltarRecipeSerializer.java'
+    // Phase 2: block-transmutation recipe arm
+    include 'hellfirepvp/astralsorcery/common/crafting/recipe/BlockTransmutation.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/recipe/BlockTransmutationContext.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/serializer/BlockTransmutationSerializer.java'
     // Phase 2: constellation effects (Vicio + entity-collect base)
     include 'hellfirepvp/astralsorcery/common/constellation/effect/base/ConstellationEffectEntityCollect.java'
     include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectVicio.java'
