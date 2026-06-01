@@ -14,9 +14,9 @@ import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.world.WorldSeedCache;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.world.World;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.TickEvent;
@@ -38,10 +38,10 @@ public class SkyHandler implements ITickHandler {
     
     private static final SkyHandler instance = new SkyHandler();
 
-    private final Map<RegistryKey<World>, WorldContext> worldHandlersServer = Maps.newHashMap();
-    private final Map<RegistryKey<World>, WorldContext> worldHandlersClient = Maps.newHashMap();
+    private final Map<ResourceKey<Level>, WorldContext> worldHandlersServer = Maps.newHashMap();
+    private final Map<ResourceKey<Level>, WorldContext> worldHandlersClient = Maps.newHashMap();
 
-    private final Map<RegistryKey<World>, Boolean> skyRevertMap = Maps.newHashMap();
+    private final Map<ResourceKey<Level>, Boolean> skyRevertMap = Maps.newHashMap();
 
     private SkyHandler() {}
 
@@ -51,15 +51,15 @@ public class SkyHandler implements ITickHandler {
 
     @Override
     public void tick(TickEvent.Type type, Object... context) {
-        if (type == TickEvent.Type.WORLD) {
-            World w = (World) context[0];
-            if (!w.isRemote() && w instanceof ServerWorld) {
-                RegistryKey<World> dimKey = w.getDimensionKey();
+        if (type == TickEvent.Type.LEVEL) {
+            Level w = (Level) context[0];
+            if (!w.isClientSide() && w instanceof ServerLevel) {
+                ResourceKey<Level> dimKey = w.dimension();
                 skyRevertMap.put(dimKey, false);
 
                 WorldContext ctx = worldHandlersServer.get(dimKey);
                 if (ctx == null) {
-                    ctx = createContext(MiscUtils.getRandomWorldSeed((ServerWorld) w));
+                    ctx = createContext(MiscUtils.getRandomWorldSeed((ServerLevel) w));
                     worldHandlersServer.put(dimKey, ctx);
                 }
                 ctx.tick(w);
@@ -71,9 +71,9 @@ public class SkyHandler implements ITickHandler {
 
     @OnlyIn(Dist.CLIENT)
     private void handleClientTick() {
-        World w = Minecraft.getInstance().world;
+        Level w = Minecraft.getInstance().level;
         if (w != null) {
-            RegistryKey<World> dimKey = w.getDimensionKey();
+            ResourceKey<Level> dimKey = w.dimension();
             WorldContext ctx = worldHandlersClient.get(dimKey);
             if (ctx == null) {
                 Optional<Long> seedOpt = WorldSeedCache.getSeedIfPresent(dimKey);
@@ -92,16 +92,16 @@ public class SkyHandler implements ITickHandler {
     }
 
     @Nullable
-    public static WorldContext getContext(World world) {
-        return getContext(world, world.isRemote() ? LogicalSide.CLIENT : LogicalSide.SERVER);
+    public static WorldContext getContext(Level world) {
+        return getContext(world, world.isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER);
     }
 
     @Nullable
-    public static WorldContext getContext(World world, LogicalSide dist) {
+    public static WorldContext getContext(Level world, LogicalSide dist) {
         if (world == null) {
             return null;
         }
-        RegistryKey<World> dimKey = world.getDimensionKey();
+        ResourceKey<Level> dimKey = world.dimension();
         if (dist.isClient()) {
             return getInstance().worldHandlersClient.getOrDefault(dimKey, null);
         } else {
@@ -109,10 +109,10 @@ public class SkyHandler implements ITickHandler {
         }
     }
 
-    public void revertWorldTimeTick(ServerWorld world) {
-        RegistryKey<World> dimKey = world.getDimensionKey();
+    public void revertWorldTimeTick(ServerLevel world) {
+        ResourceKey<Level> dimKey = world.dimension();
         Boolean state = skyRevertMap.get(dimKey);
-        if (!world.isRemote && state != null && !state) {
+        if (!world.isClientSide() && state != null && !state) {
             skyRevertMap.put(dimKey, true);
             world.setDayTime(world.getDayTime() - 1);
         }
@@ -122,14 +122,14 @@ public class SkyHandler implements ITickHandler {
         worldHandlersClient.clear();
     }
 
-    public void informWorldUnload(World world) {
-        worldHandlersServer.remove(world.getDimensionKey());
-        worldHandlersClient.remove(world.getDimensionKey());
+    public void informWorldUnload(Level world) {
+        worldHandlersServer.remove(world.dimension());
+        worldHandlersClient.remove(world.dimension());
     }
 
     @Override
     public EnumSet<TickEvent.Type> getHandledTypes() {
-        return EnumSet.of(TickEvent.Type.WORLD, TickEvent.Type.CLIENT);
+        return EnumSet.of(TickEvent.Type.LEVEL, TickEvent.Type.CLIENT);
     }
 
     @Override

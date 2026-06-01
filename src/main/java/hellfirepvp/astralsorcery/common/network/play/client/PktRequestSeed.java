@@ -12,18 +12,17 @@ import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.world.WorldSeedCache;
-import net.minecraft.network.PacketBuffer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.world.World;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.server.ServerLifecycleHooks;
+import net.minecraftforge.network.NetworkEvent;
 
 import javax.annotation.Nonnull;
 
@@ -36,13 +35,13 @@ import javax.annotation.Nonnull;
  */
 public class PktRequestSeed extends ASPacket<PktRequestSeed> {
 
-    private RegistryKey<World> dim;
+    private ResourceKey<Level> dim;
     private Integer session;
     private Long seed;
 
     public PktRequestSeed() {}
 
-    public PktRequestSeed(Integer session, RegistryKey<World> dim) {
+    public PktRequestSeed(Integer session, ResourceKey<Level> dim) {
         this.dim = dim;
         this.session = session;
         this.seed = -1L;
@@ -57,9 +56,9 @@ public class PktRequestSeed extends ASPacket<PktRequestSeed> {
     @Override
     public Encoder<PktRequestSeed> encoder() {
         return (packet, buffer) -> {
-            ByteBufUtils.writeOptional(buffer, packet.dim, ByteBufUtils::writeVanillaRegistryEntry);
-            ByteBufUtils.writeOptional(buffer, packet.session, PacketBuffer::writeInt);
-            ByteBufUtils.writeOptional(buffer, packet.seed, PacketBuffer::writeLong);
+            ByteBufUtils.writeOptional(buffer, packet.dim, (buf, key) -> ByteBufUtils.writeResourceLocation(buf, key.location()));
+            ByteBufUtils.writeOptional(buffer, packet.session, FriendlyByteBuf::writeInt);
+            ByteBufUtils.writeOptional(buffer, packet.seed, FriendlyByteBuf::writeLong);
         };
     }
 
@@ -69,9 +68,9 @@ public class PktRequestSeed extends ASPacket<PktRequestSeed> {
         return buffer -> {
             PktRequestSeed pkt = new PktRequestSeed();
 
-            pkt.dim = ByteBufUtils.readOptional(buffer, ByteBufUtils::readVanillaRegistryEntry);
-            pkt.session = ByteBufUtils.readOptional(buffer, PacketBuffer::readInt);
-            pkt.seed = ByteBufUtils.readOptional(buffer, PacketBuffer::readLong);
+            pkt.dim = ByteBufUtils.readOptional(buffer, buf -> ResourceKey.create(Registries.DIMENSION, ByteBufUtils.readResourceLocation(buf)));
+            pkt.session = ByteBufUtils.readOptional(buffer, FriendlyByteBuf::readInt);
+            pkt.seed = ByteBufUtils.readOptional(buffer, FriendlyByteBuf::readLong);
 
             return pkt;
         };
@@ -91,8 +90,8 @@ public class PktRequestSeed extends ASPacket<PktRequestSeed> {
             public void handle(PktRequestSeed packet, NetworkEvent.Context context, LogicalSide side) {
                 context.enqueueWork(() -> {
                     //TODO 1.16.2 re-check once worlds are not all constantly loaded
-                    MinecraftServer srv = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
-                    ServerWorld w = srv.getWorld(packet.dim);
+                    MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
+                    ServerLevel w = srv == null ? null : srv.getLevel(packet.dim);
                     if (w != null) {
                         PktRequestSeed seedResponse = new PktRequestSeed(packet.session, packet.dim);
                         seedResponse.seed(MiscUtils.getRandomWorldSeed(w));
