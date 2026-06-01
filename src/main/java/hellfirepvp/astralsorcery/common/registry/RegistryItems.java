@@ -10,44 +10,29 @@ package hellfirepvp.astralsorcery.common.registry;
 
 import com.google.common.collect.Lists;
 import hellfirepvp.astralsorcery.AstralSorcery;
-import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.block.base.CustomItemBlock;
-import hellfirepvp.astralsorcery.common.block.base.CustomItemBlockProperties;
-import hellfirepvp.astralsorcery.common.block.tile.BlockCelestialCrystalCluster;
-import hellfirepvp.astralsorcery.common.block.tile.BlockGemCrystalCluster;
 import hellfirepvp.astralsorcery.common.item.*;
-import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.item.base.client.ItemDynamicColor;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCelestialCrystal;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedRockCrystal;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemCelestialCrystal;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemRockCrystal;
-import hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder;
-import hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder;
-import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemDay;
-import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemNight;
-import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemSky;
-import hellfirepvp.astralsorcery.common.item.lens.*;
-import hellfirepvp.astralsorcery.common.item.tool.*;
-import hellfirepvp.astralsorcery.common.item.useables.*;
-import hellfirepvp.astralsorcery.common.item.wand.*;
-import hellfirepvp.astralsorcery.common.lib.BlocksAS;
-import hellfirepvp.astralsorcery.common.lib.ItemsAS;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
-import hellfirepvp.astralsorcery.common.util.dispenser.FluidContainerDispenseBehavior;
-import net.minecraft.block.Block;
-import net.minecraft.block.DispenserBlock;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemModelsProperties;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ColorHandlerEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegisterEvent;
 
 import java.util.List;
+import java.util.Map;
 
 import static hellfirepvp.astralsorcery.common.lib.ItemsAS.*;
 
@@ -64,13 +49,66 @@ public class RegistryItems {
 
     private RegistryItems() {}
 
+    // PORT (1.20.1): the legacy RegistryEvent.Register<Item> + RegistryPrimer + Item#setRegistryName
+    // flow is removed; items now register through RegisterEvent on the vanilla ITEM registry (same
+    // pattern as RegistryBlocks). The creative tab — formerly the anonymous ItemGroup CommonProxy.
+    // ITEM_GROUP_AS — is a removed API; in 1.20.1 it is a registry entry built via
+    // CreativeModeTab.builder()+displayItems and registered through a DeferredRegister<CreativeModeTab>.
+    // Items no longer carry their tab via Item.Properties#group (also removed) — the tab pulls every
+    // AstralSorcery-namespaced item in via displayItems instead.
+    private static RegisterEvent.RegisterHelper<Item> activeHelper;
+
+    private static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, AstralSorcery.MODID);
+
+    static {
+        // PORT (1.20.1): icon was new ItemStack(TOME); TOME is not yet in the build, so the tab uses
+        // an in-build placeholder icon until the journal/tome ports. The .papers and .crystals tabs
+        // (icons CONSTELLATION_PAPER / ROCK_CRYSTAL) are likewise deferred until their items land.
+        CREATIVE_TABS.register("astral_sorcery", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup." + AstralSorcery.MODID))
+                .icon(() -> new ItemStack(AQUAMARINE))
+                .displayItems((params, output) -> {
+                    for (Map.Entry<ResourceKey<Item>, Item> entry : ForgeRegistries.ITEMS.getEntries()) {
+                        if (entry.getKey().location().getNamespace().equals(AstralSorcery.MODID)) {
+                            output.accept(entry.getValue());
+                        }
+                    }
+                })
+                .build());
+    }
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryItems::onRegister);
+        CREATIVE_TABS.register(modEventBus);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        event.register(ForgeRegistries.Keys.ITEMS, helper -> {
+            activeHelper = helper;
+            try {
+                registerItems();
+                registerItemBlocks();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
+
     public static void registerItems() {
         AQUAMARINE = registerItem(new ItemAquamarine());
         RESONATING_GEM = registerItem(new ItemResonatingGem());
         GLASS_LENS = registerItem(new ItemGlassLens());
         PARCHMENT = registerItem(new ItemParchment());
-        STARMETAL_INGOT = registerItem(new ItemStarmetalIngot());
         STARDUST = registerItem(new ItemStardust());
+        CHISEL = registerItem(new ItemChisel());
+
+        // PORT (1.20.1): every item below is gated on its class porting (tools/ToolType,
+        // crystals/CrystalProperties, wands, mantle/armor, perk gems/sockets, effect dusts,
+        // colored lenses, shifting stars, tome/resonator/knowledge-share/etc.). Uncomment each
+        // line (+ its ItemsAS holder field + the build.gradle include) as that item lands.
+        /*
+        STARMETAL_INGOT = registerItem(new ItemStarmetalIngot());
 
         PERK_GEM_SKY = registerItem(new ItemPerkGemSky());
         PERK_GEM_DAY = registerItem(new ItemPerkGemDay());
@@ -89,7 +127,6 @@ public class RegistryItems {
         ENCHANTMENT_AMULET = registerItem(new ItemEnchantmentAmulet());
         KNOWLEDGE_SHARE = registerItem(new ItemKnowledgeShare());
         WAND = registerItem(new ItemWand());
-        CHISEL = registerItem(new ItemChisel());
         RESONATOR = registerItem(new ItemResonator());
         LINKING_TOOL = registerItem(new ItemLinkingTool());
         ILLUMINATION_WAND = registerItem(new ItemIlluminationWand());
@@ -124,57 +161,52 @@ public class RegistryItems {
         ATTUNED_ROCK_CRYSTAL = registerItem(new ItemAttunedRockCrystal());
         CELESTIAL_CRYSTAL = registerItem(new ItemCelestialCrystal());
         ATTUNED_CELESTIAL_CRYSTAL = registerItem(new ItemAttunedCelestialCrystal());
+        */
     }
 
     public static void registerItemBlocks() {
         RegistryBlocks.ITEM_BLOCKS.forEach(RegistryItems::registerItemBlock);
     }
 
+    // PORT (1.20.1): RegistryFluids is not yet in the build.
+    /*
     public static void registerFluidContainerItems() {
         RegistryFluids.FLUID_HOLDER_ITEMS.forEach(RegistryItems::registerItem);
     }
+    */
 
     @OnlyIn(Dist.CLIENT)
-    public static void registerColors(ColorHandlerEvent.Item itemColorEvent) {
+    public static void registerColors(RegisterColorHandlersEvent.Item itemColorEvent) {
         colorItems.forEach(item -> itemColorEvent.getItemColors().register(item::getColor, (Item) item));
     }
 
+    // PORT (1.20.1): dispense behavior is gated on the liquid-starlight bucket (fluid subsystem);
+    // DispenserBlock#registerDispenseBehavior was also renamed to registerBehavior. Deferred.
+    /*
     public static void registerDispenseBehaviors() {
-        DispenserBlock.registerDispenseBehavior(BUCKET_LIQUID_STARLIGHT, FluidContainerDispenseBehavior.getInstance());
+        DispenserBlock.registerBehavior(BUCKET_LIQUID_STARLIGHT, FluidContainerDispenseBehavior.getInstance());
     }
+    */
 
+    // PORT (1.20.1): client-side item model predicates moved from ItemModelsProperties to
+    // net.minecraft.client.renderer.item.ItemProperties (client dist), and these reference
+    // tile-gated blocks (CELESTIAL_CRYSTAL_CLUSTER/GEM_CRYSTAL_CLUSTER) + not-yet-ported items
+    // (INFUSED_GLASS/KNOWLEDGE_SHARE/RESONATOR). Re-port under the client subsystem once those land.
+    /*
     public static void registerItemProperties() {
-        ItemModelsProperties.registerProperty(INFUSED_GLASS, new ResourceLocation("engraved"), (stack, world, entity) -> {
-            return ItemInfusedGlass.getEngraving(stack) != null ? 1 : 0;
-        });
-        ItemModelsProperties.registerProperty(KNOWLEDGE_SHARE, new ResourceLocation("written"), (stack, world, entity) -> {
-            return ItemKnowledgeShare.isCreative(stack) || ItemKnowledgeShare.getKnowledge(stack) != null ? 1 : 0;
-        });
-        ItemModelsProperties.registerProperty(RESONATOR, new ResourceLocation("upgrade"), (stack, world, entity) -> {
-            if (!(entity instanceof PlayerEntity)) {
-                return ItemResonator.ResonatorUpgrade.STARLIGHT.ordinal() / (float) ItemResonator.ResonatorUpgrade.values().length;
-            }
-            ItemResonator.ResonatorUpgrade current = ItemResonator.getCurrentUpgrade((PlayerEntity) entity, stack);
-            return current.ordinal() / (float) ItemResonator.ResonatorUpgrade.values().length;
-        });
-        ItemModelsProperties.registerProperty(Item.getItemFromBlock(BlocksAS.CELESTIAL_CRYSTAL_CLUSTER), new ResourceLocation("stage"), (stack, world, entity) -> {
-            return ((float) stack.getDamage()) / BlockCelestialCrystalCluster.STAGE.getAllowedValues().size();
-        });
-        ItemModelsProperties.registerProperty(Item.getItemFromBlock(BlocksAS.GEM_CRYSTAL_CLUSTER), new ResourceLocation("stage"), (stack, world, entity) -> {
-            return ((float) stack.getDamage()) / BlockGemCrystalCluster.STAGE.getAllowedValues().size();
-        });
+        // ... ItemProperties.register(INFUSED_GLASS, ...) etc.
     }
+    */
 
     private static void registerItemBlock(CustomItemBlock block) {
-        BlockItem itemBlock = block.createItemBlock(buildItemBlockProperties((Block) block));
-        itemBlock.setRegistryName(itemBlock.getBlock().getRegistryName());
-        AstralSorcery.getProxy().getRegistryPrimer().register(itemBlock);
+        BlockItem itemBlock = (BlockItem) block.createItemBlock(buildItemBlockProperties((Block) block));
+        ResourceLocation name = ForgeRegistries.BLOCKS.getKey((Block) block);
+        activeHelper.register(name, itemBlock);
     }
 
     private static <T extends Item> T registerItem(T item) {
         ResourceLocation name = NameUtil.fromClass(item, "Item");
-        item.setRegistryName(name);
-        AstralSorcery.getProxy().getRegistryPrimer().register(item);
+        activeHelper.register(name, item);
         if (item instanceof ItemDynamicColor) {
             colorItems.add((ItemDynamicColor) item);
         }
@@ -182,26 +214,12 @@ public class RegistryItems {
     }
 
     private static Item.Properties buildItemBlockProperties(Block block) {
-        Item.Properties props = new Item.Properties();
-        props.group(CommonProxy.ITEM_GROUP_AS);
-        if (block instanceof CustomItemBlockProperties) {
-            ItemGroup group = ((CustomItemBlockProperties) block).getItemGroup();
-            if (group != null) {
-                props.group(group);
-            }
-            if (!((CustomItemBlockProperties) block).canItemBeRepaired()) {
-                props.setNoRepair();
-            }
-
-            props.rarity(((CustomItemBlockProperties) block).getItemRarity());
-            props.maxStackSize(((CustomItemBlockProperties) block).getItemMaxStackSize());
-            props.defaultMaxDamage(((CustomItemBlockProperties) block).getItemMaxDamage());
-            props.containerItem(((CustomItemBlockProperties) block).getContainerItem());
-            props.setISTER(((CustomItemBlockProperties) block).getItemTEISR());
-
-            ((CustomItemBlockProperties) block).getItemToolLevels().forEach(props::addToolType);
-        }
-        return props;
+        // PORT (1.20.1): Item.Properties#group/setNoRepair/maxStackSize/defaultMaxDamage/containerItem/
+        // setISTER/addToolType are all removed or renamed, and the CustomItemBlockProperties branch
+        // depends on the (unported) CustomItemBlockProperties interface + removed ToolType API. None
+        // of the in-build simple blocks implement CustomItemBlockProperties, so the base properties
+        // suffice; re-add the per-block customization once CustomItemBlockProperties ports.
+        return new Item.Properties();
     }
 
 }

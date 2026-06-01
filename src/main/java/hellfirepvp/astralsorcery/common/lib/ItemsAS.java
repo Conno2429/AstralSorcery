@@ -8,22 +8,21 @@
 
 package hellfirepvp.astralsorcery.common.lib;
 
-import hellfirepvp.astralsorcery.common.fluid.ItemLiquidStarlightBucket;
 import hellfirepvp.astralsorcery.common.item.*;
-import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCelestialCrystal;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedRockCrystal;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemCelestialCrystal;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemRockCrystal;
-import hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder;
-import hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder;
-import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemDay;
-import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemNight;
-import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemSky;
-import hellfirepvp.astralsorcery.common.item.lens.*;
-import hellfirepvp.astralsorcery.common.item.tool.*;
-import hellfirepvp.astralsorcery.common.item.useables.*;
-import hellfirepvp.astralsorcery.common.item.wand.*;
+// PORT (1.20.1): every holder below whose item class is not yet in the build is commented out
+// together with the single-type import it needs (wildcard imports stay — they never force
+// compilation of excluded classes). Uncomment each field + its import as that item ports.
+//import hellfirepvp.astralsorcery.common.fluid.ItemLiquidStarlightBucket;
+//import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
+//import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCelestialCrystal;
+//import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedRockCrystal;
+//import hellfirepvp.astralsorcery.common.item.crystal.ItemCelestialCrystal;
+//import hellfirepvp.astralsorcery.common.item.crystal.ItemRockCrystal;
+//import hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder;
+//import hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder;
+//import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemDay;
+//import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemNight;
+//import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemSky;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -36,14 +35,22 @@ public class ItemsAS {
 
     private ItemsAS() {}
 
-    public static ItemLiquidStarlightBucket BUCKET_LIQUID_STARLIGHT;
+    //public static ItemLiquidStarlightBucket BUCKET_LIQUID_STARLIGHT;
 
+    // In-build items (registered by RegistryItems#registerItems):
     public static ItemAquamarine AQUAMARINE;
     public static ItemResonatingGem RESONATING_GEM;
     public static ItemGlassLens GLASS_LENS;
     public static ItemParchment PARCHMENT;
-    public static ItemStarmetalIngot STARMETAL_INGOT;
     public static ItemStardust STARDUST;
+    public static ItemChisel CHISEL;
+
+    // PORT (1.20.1): the holders below are gated on their item classes porting (tools/ToolType,
+    // crystals/CrystalProperties, wands, mantle/armor, perk gems/sockets, effect dusts, lenses,
+    // shifting stars, tome/resonator/etc.). Uncomment each (+ its ItemsAS import + its
+    // RegistryItems#registerItems line + the build.gradle include) as that item lands.
+    /*
+    public static ItemStarmetalIngot STARMETAL_INGOT;
 
     public static ItemPerkGemSky PERK_GEM_SKY;
     public static ItemPerkGemDay PERK_GEM_DAY;
@@ -97,5 +104,6 @@ public class ItemsAS {
     public static ItemAttunedRockCrystal ATTUNED_ROCK_CRYSTAL;
     public static ItemCelestialCrystal CELESTIAL_CRYSTAL;
     public static ItemAttunedCelestialCrystal ATTUNED_CELESTIAL_CRYSTAL;
+    */
 
 }
