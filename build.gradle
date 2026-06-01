@@ -770,6 +770,7 @@ sourceSets.main.java {
     // --- misc unblocked leaves ---
     include 'hellfirepvp/astralsorcery/client/screen/journal/progression/GalaxySizeHandler.java'
     include 'hellfirepvp/astralsorcery/client/render/entity/RenderEntityItemHighlighted.java'
+    include 'hellfirepvp/astralsorcery/client/resource/BindableResource.java'
 }
 
 mixin {
