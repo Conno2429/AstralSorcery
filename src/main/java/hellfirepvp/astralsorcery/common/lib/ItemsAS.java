@@ -108,5 +108,9 @@ public class ItemsAS {
     public static ItemAttunedCelestialCrystal ATTUNED_CELESTIAL_CRYSTAL;
     public static hellfirepvp.astralsorcery.common.item.wand.ItemIlluminationWand ILLUMINATION_WAND;
     public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensFire COLORED_LENS_FIRE;
+    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensBreak COLORED_LENS_BREAK;
+    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensGrowth COLORED_LENS_GROWTH;
+    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensPush COLORED_LENS_PUSH;
+    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensSpectral COLORED_LENS_SPECTRAL;
 
 }

@@ -491,6 +491,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/tile/BlockTreeBeacon.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/BlockRitualPedestal.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/BlockCelestialGateway.java'
+    // Phase 2: colored lens effect variants (pair with the Fire lens)
+    include 'hellfirepvp/astralsorcery/common/item/lens/ItemColoredLensBreak.java'
+    include 'hellfirepvp/astralsorcery/common/item/lens/ItemColoredLensGrowth.java'
+    include 'hellfirepvp/astralsorcery/common/item/lens/ItemColoredLensPush.java'
+    include 'hellfirepvp/astralsorcery/common/item/lens/ItemColoredLensSpectral.java'
     include 'hellfirepvp/astralsorcery/common/loot/CopyConstellation.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationRenderInfos.java'
     include 'hellfirepvp/astralsorcery/common/constellation/world/ActiveCelestialsHandler.java'

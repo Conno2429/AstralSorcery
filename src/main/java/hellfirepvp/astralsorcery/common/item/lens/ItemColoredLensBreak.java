@@ -17,12 +17,12 @@ import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.util.PartialEffectExecutor;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -51,28 +51,30 @@ public class ItemColoredLensBreak extends ItemColoredLens {
         }
 
         @Override
-        public void entityInBeam(World world, Vector3 origin, Vector3 target, Entity entity, PartialEffectExecutor executor) {}
+        public void entityInBeam(Level world, Vector3 origin, Vector3 target, Entity entity, PartialEffectExecutor executor) {}
 
         @Override
-        public void blockInBeam(World world, BlockPos pos, BlockState state, PartialEffectExecutor executor) {
-            if (world.isRemote()) {
+        public void blockInBeam(Level world, BlockPos pos, BlockState state, PartialEffectExecutor executor) {
+            if (world.isClientSide()) {
                 return;
             }
 
             boolean ranOnce = executor.executeAll(() -> {
                 BlockBreakHelper.addProgress(world, pos, 0.4F, () -> {
-                    float hardness = state.getBlockHardness(world, pos);
+                    float hardness = state.getDestroySpeed(world, pos);
                     if (hardness < 0) {
                         return null;
                     }
-                    return hardness * Math.max(1, state.getHarvestLevel());
+                    // PORT (1.20.1): BlockState#getHarvestLevel removed (harvest is tag-driven now);
+                    // the harvest-level hardness multiplier is dropped.
+                    return hardness;
                 });
             });
             if (ranOnce) {
                 PktPlayEffect pkt = new PktPlayEffect(PktPlayEffect.Type.BEAM_BREAK)
                         .addData((buf) -> {
                             ByteBufUtils.writePos(buf, pos);
-                            buf.writeInt(Block.getStateId(state));
+                            buf.writeInt(Block.getId(state));
                         });
                 PacketChannel.CHANNEL.sendToAllAround(pkt, PacketChannel.pointFromPos(world, pos, 16));
             }
