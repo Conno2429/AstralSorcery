@@ -8,7 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.network.play.server;
 
-import hellfirepvp.astralsorcery.client.util.MiscPlayEffect;
+import net.minecraftforge.fml.LogicalSide;
 import hellfirepvp.astralsorcery.common.auxiliary.BlockBreakHelper;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffect;
 import hellfirepvp.astralsorcery.common.constellation.effect.aoe.CEffectAevitas;
@@ -20,14 +20,12 @@ import hellfirepvp.astralsorcery.common.tile.*;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import hellfirepvp.astralsorcery.common.util.CelestialStrike;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
-import hellfirepvp.astralsorcery.common.util.time.TimeStopEffectHelper;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import net.minecraft.network.PacketBuffer;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.network.NetworkEvent;
 
 import javax.annotation.Nonnull;
 import java.util.function.Consumer;
@@ -42,9 +40,9 @@ import java.util.function.Consumer;
 public class PktPlayEffect extends ASPacket<PktPlayEffect> {
 
     private Type type;
-    private Consumer<PacketBuffer> encoder = (buf) -> {};
+    private Consumer<FriendlyByteBuf> encoder = (buf) -> {};
 
-    private PacketBuffer data = null;
+    private FriendlyByteBuf data = null;
 
     public PktPlayEffect() {}
 
@@ -52,12 +50,12 @@ public class PktPlayEffect extends ASPacket<PktPlayEffect> {
         this.type = type;
     }
 
-    public PktPlayEffect addData(Consumer<PacketBuffer> encoder) {
+    public PktPlayEffect addData(Consumer<FriendlyByteBuf> encoder) {
         this.encoder = this.encoder.andThen(encoder);
         return this;
     }
 
-    public PacketBuffer getExtraData() {
+    public FriendlyByteBuf getExtraData() {
         return data;
     }
 
@@ -78,7 +76,7 @@ public class PktPlayEffect extends ASPacket<PktPlayEffect> {
             PktPlayEffect pkt = new PktPlayEffect(type);
             ByteBuf buf = Unpooled.buffer(buffer.readableBytes());
             buffer.readBytes(buf);
-            pkt.data = new PacketBuffer(buf);
+            pkt.data = new FriendlyByteBuf(buf);
             return pkt;
         };
     }
@@ -126,52 +124,9 @@ public class PktPlayEffect extends ASPacket<PktPlayEffect> {
 
         @OnlyIn(Dist.CLIENT)
         private Consumer<PktPlayEffect> runEffect() {
-            switch (this) {
-                case LIGHTNING:
-                    return MiscPlayEffect::fireLightning;
-                case ROCK_CRYSTAL_COLUMN:
-                    return ItemWand::playEffect;
-                case ROCK_CRYSTAL_SPARKS:
-                    return ItemWand::playUndergroundEffect;
-                case SMALL_CRYSTAL_BREAK:
-                    return MiscPlayEffect::catalystBurst;
-                case GEM_CRYSTAL_BREAK:
-                    return MiscPlayEffect::gemCrystalBurst;
-                case CROP_GROWTH:
-                    return CEffectAevitas::playParticles;
-                case TIME_FREEZE_EFFECT:
-                    return TimeStopEffectHelper::playEntityParticles;
-                case BEAM_BREAK:
-                    return BlockBreakHelper::blockBreakAnimation;
-                case BLOCK_EFFECT:
-                    return MiscPlayEffect::playBlockEffects;
-                case BLOCK_EFFECT_TUMBLE:
-                    return MiscPlayEffect::playTumbleBlockEffects;
-                case MELT_BLOCK:
-                    return ItemColoredLensFire::playParticles;
-                case CELESTIAL_STRIKE:
-                    return CelestialStrike::playEffect;
-                case ALTAR_RECIPE_FINISH:
-                    return TileAltar::finishCraftingEffects;
-                case INFUSER_RECIPE_FINISH:
-                    return TileInfuser::finishCraftingEffects;
-                case BLOCK_TRANSMUTATION_TICK:
-                    return BlockTransmutationHandler::playTransmutation;
-                case LIQUID_FOUNTAIN:
-                    return MiscPlayEffect::liquidFountain;
-                case CONSTELLATION_EFFECT_PING:
-                    return ConstellationEffect::playConstellationPing;
-                case BLOCK_HARVEST_DRAW:
-                    return TileTreeBeacon::playDrawParticles;
-                case GATEWAY_REVOKE_EFFECT:
-                    return TileCelestialGateway::playAccessRevokeEffect;
-                case LIQUID_INTERACTION_LINE:
-                    return TileChalice::drawLiquidLine;
-                case FOUNTAIN_TRANSITION_SEGMENT:
-                    return TileFountain::playTransitionEffect;
-                case FOUNTAIN_REPLACE_EFFECT:
-                    return TileFountain::replaceEffect;
-            }
+            // PORT: client-side effect dispatch stubbed until the render overhaul + remaining
+            // effect tiles (TileInfuser/TileChalice/TileFountain/TileCelestialGateway/MiscPlayEffect/
+            // TimeStopEffectHelper) land. Restore the full switch then.
             return (pkt) -> {};
         }
 

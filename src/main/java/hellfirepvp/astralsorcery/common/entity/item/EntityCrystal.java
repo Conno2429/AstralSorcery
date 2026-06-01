@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.entity.item;
 
+import net.minecraft.network.protocol.Packet;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.entity.InteractableEntity;
@@ -16,19 +17,18 @@ import hellfirepvp.astralsorcery.common.item.crystal.ItemCrystalBase;
 import hellfirepvp.astralsorcery.common.lib.EntityTypesAS;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.item.ItemEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.IPacket;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.network.NetworkHooks;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.network.NetworkHooks;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -39,19 +39,19 @@ import net.minecraftforge.fml.network.NetworkHooks;
  */
 public class EntityCrystal extends EntityItemExplosionResistant implements InteractableEntity {
 
-    public EntityCrystal(EntityType<? extends ItemEntity> type, World world) {
+    public EntityCrystal(EntityType<? extends ItemEntity> type, Level world) {
         super(type, world);
     }
 
-    public EntityCrystal(EntityType<? extends ItemEntity> type, World world, double x, double y, double z) {
+    public EntityCrystal(EntityType<? extends ItemEntity> type, Level world, double x, double y, double z) {
         super(type, world, x, y, z);
     }
 
-    public EntityCrystal(EntityType<? extends ItemEntity> type, World world, double x, double y, double z, ItemStack stack) {
+    public EntityCrystal(EntityType<? extends ItemEntity> type, Level world, double x, double y, double z, ItemStack stack) {
         super(type, world, x, y, z, stack);
     }
 
-    public static EntityType.IFactory<EntityCrystal> factoryCrystal() {
+    public static EntityType.EntityFactory<EntityCrystal> factoryCrystal() {
         return (spawnEntity, world) -> new EntityCrystal(EntityTypesAS.ITEM_CRYSTAL, world);
     }
 
@@ -61,14 +61,14 @@ public class EntityCrystal extends EntityItemExplosionResistant implements Inter
     }
 
     @Override
-    public boolean canBeAttackedWithItem() {
+    public boolean isAttackable() {
         return true;
     }
 
     @Override
-    public boolean hitByEntity(Entity entity) {
-        if (!this.getEntityWorld().isRemote() && entity instanceof ServerPlayerEntity) {
-            ItemStack held = ((ServerPlayerEntity) entity).getHeldItem(Hand.MAIN_HAND);
+    public boolean skipAttackInteraction(Entity entity) {
+        if (!this.level().isClientSide() && entity instanceof ServerPlayer) {
+            ItemStack held = ((ServerPlayer) entity).getItemInHand(InteractionHand.MAIN_HAND);
             if (!held.isEmpty() && held.getItem() instanceof ItemChisel) {
 
                 ItemStack thisStack = this.getItem();
@@ -79,12 +79,12 @@ public class EntityCrystal extends EntityItemExplosionResistant implements Inter
 
                         //TODO chipping sound ?
                         boolean doDamage = false;
-                        if (rand.nextFloat() < 0.35F) {
-                            int fortuneLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.FORTUNE, held);
+                        if (random.nextFloat() < 0.35F) {
+                            int fortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, held);
                             doDamage = this.splitCrystal(thisAttributes, fortuneLevel);
                         }
-                        if (doDamage || rand.nextFloat() < 0.35F) {
-                            held.damageItem(1, (PlayerEntity) entity, (player) -> player.sendBreakAnimation(Hand.MAIN_HAND));
+                        if (doDamage || random.nextFloat() < 0.35F) {
+                            held.hurtAndBreak(1, (Player) entity, (player) -> player.broadcastBreakEvent(InteractionHand.MAIN_HAND));
                         }
                     }
                 }
@@ -102,15 +102,15 @@ public class EntityCrystal extends EntityItemExplosionResistant implements Inter
         if (created.isEmpty()) {
             return false;
         }
-        int maxSplit = MathHelper.ceil(thisAttributes.getTotalTierLevel() / 2F);
+        int maxSplit = Mth.ceil(thisAttributes.getTotalTierLevel() / 2F);
         if (maxSplit >= thisAttributes.getTotalTierLevel()) {
             return false;
         }
 
         int lostModifiers = 0;
-        if (maxSplit > 1 && rand.nextFloat() < (0.6F / (fortuneLevel + 1))) {
+        if (maxSplit > 1 && random.nextFloat() < (0.6F / (fortuneLevel + 1))) {
             lostModifiers++;
-            if (maxSplit > 2 && rand.nextFloat() < (0.2F / (fortuneLevel + 1))) {
+            if (maxSplit > 2 && random.nextFloat() < (0.2F / (fortuneLevel + 1))) {
                 lostModifiers++;
             }
         }
@@ -118,7 +118,7 @@ public class EntityCrystal extends EntityItemExplosionResistant implements Inter
         CrystalAttributes resultThisAttributes = thisAttributes;
         CrystalAttributes.Builder resultSplitAttributes = CrystalAttributes.Builder.newBuilder(false);
         for (int i = 0; i < maxSplit; i++) {
-            CrystalProperty prop = MiscUtils.getRandomEntry(resultThisAttributes.getProperties(), rand);
+            CrystalProperty prop = MiscUtils.getRandomEntry(resultThisAttributes.getProperties(), random);
             if (prop == null) {
                 break;
             }
@@ -132,7 +132,7 @@ public class EntityCrystal extends EntityItemExplosionResistant implements Inter
 
         ((ItemCrystalBase) this.getItem().getItem()).setAttributes(this.getItem(), resultThisAttributes);
         newBase.setAttributes(created, resultSplitAttributes.build());
-        ItemUtils.dropItemNaturally(getEntityWorld(), this.getPosX(), this.getPosY() + 0.25F, this.getPosZ(), created);
+        ItemUtils.dropItemNaturally(level(), this.getX(), this.getY() + 0.25F, this.getZ(), created);
         return true;
     }
 
@@ -140,13 +140,13 @@ public class EntityCrystal extends EntityItemExplosionResistant implements Inter
     public void tick() {
         super.tick();
 
-        if (!world.isRemote() && this.age + 10 >= this.lifespan) {
+        if (!level().isClientSide() && this.age + 10 >= this.lifespan) {
             this.age = 0;
         }
     }
 
     @Override
-    public IPacket<?> createSpawnPacket() {
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket() {
         return NetworkHooks.getEntitySpawningPacket(this);
     }
 }

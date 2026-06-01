@@ -8,10 +8,12 @@
 
 package hellfirepvp.astralsorcery.common.crafting.recipe;
 
+import net.minecraftforge.fml.LogicalSide;
 import com.google.common.collect.Iterables;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.block.tile.altar.AltarType;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.crafting.helper.CustomMatcherRecipe;
@@ -30,15 +32,14 @@ import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.JsonHelper;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.IRecipeType;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.LogicalSide;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -186,7 +187,7 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
         this.outputs.add(ItemUtils.copyStackWithSize(output, output.getCount()));
     }
 
-    public boolean matches(LogicalSide side, PlayerEntity crafter, TileAltar altar, boolean ignoreStarlightRequirement) {
+    public boolean matches(LogicalSide side, Player crafter, TileAltar altar, boolean ignoreStarlightRequirement) {
         if (crafter == null) {
             return false;
         }
@@ -220,11 +221,11 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
 
     public void serializeAdditionalJson(JsonObject recipeObject) {}
 
-    public void writeRecipeSync(PacketBuffer buf) {}
+    public void writeRecipeSync(FriendlyByteBuf buf) {}
 
-    public void readRecipeSync(PacketBuffer buf) {}
+    public void readRecipeSync(FriendlyByteBuf buf) {}
 
-    public static SimpleAltarRecipe read(ResourceLocation recipeId, PacketBuffer buffer) {
+    public static SimpleAltarRecipe read(ResourceLocation recipeId, FriendlyByteBuf buffer) {
         AltarType type = ByteBufUtils.readEnumValue(buffer, AltarType.class);
         int duration = buffer.readInt();
         int starlight = buffer.readInt();
@@ -238,9 +239,9 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
 
         List<ItemStack> outputs = ByteBufUtils.readList(buffer, ByteBufUtils::readItemStack);
         outputs.forEach(recipe::addOutput);
-        recipe.setFocusConstellation(ByteBufUtils.readOptional(buffer, ByteBufUtils::readRegistryEntry));
-        ByteBufUtils.readList(buffer, Ingredient::read).forEach(recipe::addRelayInput);
-        List<AltarRecipeEffect> effects = ByteBufUtils.readList(buffer, ByteBufUtils::readRegistryEntry);
+        recipe.setFocusConstellation(ByteBufUtils.readOptional(buffer, b -> ConstellationRegistry.getConstellation(ByteBufUtils.readResourceLocation(b))));
+        ByteBufUtils.readList(buffer, Ingredient::fromNetwork).forEach(recipe::addRelayInput);
+        List<AltarRecipeEffect> effects = new java.util.ArrayList<>(); /* PORT (1.20.1): altar-effect network sync deferred (registry-entry helper dropped) */
         for (AltarRecipeEffect effect : effects) {
             recipe.addAltarEffect(effect);
         }
@@ -248,7 +249,7 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
         return recipe;
     }
 
-    public final void write(PacketBuffer buffer) {
+    public final void write(FriendlyByteBuf buffer) {
         ByteBufUtils.writeEnumValue(buffer, this.getAltarType());
         buffer.writeInt(this.getDuration());
         buffer.writeInt(this.getStarlightRequirement());
@@ -256,9 +257,9 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
         ByteBufUtils.writeOptional(buffer, this.getCustomRecipeType(), ByteBufUtils::writeResourceLocation);
 
         ByteBufUtils.writeCollection(buffer, this.outputs, ByteBufUtils::writeItemStack);
-        ByteBufUtils.writeOptional(buffer, this.getFocusConstellation(), ByteBufUtils::writeRegistryEntry);
-        ByteBufUtils.writeCollection(buffer, this.getRelayInputs(), (buf, ingredient) -> ingredient.getIngredient().write(buf));
-        ByteBufUtils.writeCollection(buffer, this.getCraftingEffects(), ByteBufUtils::writeRegistryEntry);
+        ByteBufUtils.writeOptional(buffer, this.getFocusConstellation(), (buf, c) -> ByteBufUtils.writeResourceLocation(buf, c.getRegistryName()));
+        ByteBufUtils.writeCollection(buffer, this.getRelayInputs(), (buf, ingredient) -> ingredient.getIngredient().toNetwork(buf));
+        ByteBufUtils.writeCollection(buffer, java.util.Collections.<AltarRecipeEffect>emptyList(), (buf, e) -> {}); /* PORT (1.20.1): altar-effect network sync deferred */
         this.writeRecipeSync(buffer);
     }
 
@@ -291,7 +292,7 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
         if (!this.getRelayInputs().isEmpty()) {
             JsonArray inputs = new JsonArray();
             for (WrappedIngredient traitInput : this.getRelayInputs()) {
-                inputs.add(traitInput.getIngredient().serialize());
+                inputs.add(traitInput.getIngredient().toJson());
             }
             object.add("relay_inputs", inputs);
         }
@@ -310,12 +311,12 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
     }
 
     @Override
-    public IRecipeType<?> getType() {
+    public RecipeType<?> getType() {
         return RecipeTypesAS.TYPE_ALTAR.getType();
     }
 
     @Override
     public CustomRecipeSerializer<?> getSerializer() {
-        return RecipeSerializersAS.ALTAR_RECIPE_SERIALIZER;
+        return null; /* PORT (1.20.1): SimpleAltarRecipeSerializer not yet in build cut */
     }
 }

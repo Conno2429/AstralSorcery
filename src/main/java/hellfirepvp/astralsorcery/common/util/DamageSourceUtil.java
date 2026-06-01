@@ -8,10 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.util;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EntityDamageSource;
-import net.minecraft.util.IndirectEntityDamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.damagesource.DamageSource;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -23,103 +21,57 @@ import java.util.function.Consumer;
  * Class: DamageSourceUtil
  * Created by HellFirePvP
  * Date: 17.11.2018 / 08:29
+ *
+ * PORT (1.20.1): the whole 1.16 DamageSource model this class wrapped — String damage-type keys,
+ * EntityDamageSource / IndirectEntityDamageSource subclasses, and the mutating
+ * setFireDamage/setDamageBypassesArmor/... setters — was replaced by data-driven, registry-backed
+ * DamageType holders built through Level#damageSources(). Re-attribution and attribute mutation of an
+ * existing DamageSource is no longer possible without a Level + registered DamageTypes.
+ *
+ * Until the DamageType subsystem lands, these helpers are reduced to compile-only stubs: the
+ * DamageSource overloads pass the source through unchanged (no re-attribution), and the String-keyed /
+ * mutating variants throw. Restore the full behaviour with the DamageType registration arm.
  */
 public class DamageSourceUtil {
 
+    private static final String PORT_MSG = "PORT: AstralSorcery custom DamageType subsystem not yet ported to 1.20.1";
+
     public static DamageSource newType(@Nonnull String damageType) {
-        return new DamageSource(damageType);
+        throw new UnsupportedOperationException(PORT_MSG);
     }
 
     public static DamageSource withEntityDirect(@Nonnull String damageType, @Nullable Entity source) {
-        return new EntityDamageSource(damageType, source);
+        throw new UnsupportedOperationException(PORT_MSG);
     }
 
     public static DamageSource withEntityIndirect(@Nonnull String damageType, @Nullable Entity actualSource, @Nullable Entity indirectSource) {
-        return new IndirectEntityDamageSource(damageType, indirectSource, actualSource);
+        throw new UnsupportedOperationException(PORT_MSG);
     }
 
     @Nullable
     public static DamageSource withEntityDirect(@Nonnull DamageSource damageType, @Nullable Entity source) {
-        return override(damageType, source, null);
+        // PORT: re-attribution requires rebuilding via Level#damageSources(); pass through for now.
+        return damageType;
     }
 
     @Nullable
     public static DamageSource withEntityIndirect(@Nonnull DamageSource damageType, @Nullable Entity actualSource, @Nullable Entity indirectSource) {
-        return override(damageType, indirectSource, actualSource);
+        return damageType;
     }
 
     @Nullable
     public static DamageSource setToFireDamage(@Nonnull DamageSource src) {
-        return changeAttribute(src, DamageSource::setFireDamage);
+        return src;
     }
 
     @Nullable
     public static DamageSource setToBypassArmor(@Nonnull DamageSource src) {
-        return changeAttribute(src, DamageSource::setDamageBypassesArmor);
+        return src;
     }
 
     @Nullable
     public static DamageSource changeAttribute(@Nonnull DamageSource src, Consumer<DamageSource> update) {
-        return overrideWithChanges(src, update);
-    }
-
-    private static boolean mayChangeAttributes(DamageSource src) {
-        Class<?> srcClass = src.getClass();
-        return srcClass.equals(DamageSource.class) || srcClass.equals(EntityDamageSource.class) ||
-                srcClass.equals(IndirectEntityDamageSource.class);
-    }
-
-    @Nullable
-    private static DamageSource overrideWithChanges(@Nonnull DamageSource source, Consumer<DamageSource> run) {
-        DamageSource dst = override(source, null, null);
-        if (dst != null) {
-            run.accept(dst);
-        }
-        return dst;
-    }
-
-    @Nullable
-    private static DamageSource override(DamageSource src, @Nullable Entity directSource, @Nullable Entity trueSource) {
-        if (!mayChangeAttributes(src)) {
-            return null;
-        }
-        DamageSource dst;
-        if (src.getClass().equals(DamageSource.class)) {
-            dst = new DamageSource(src.getDamageType());
-        } else if (src.getClass().equals(EntityDamageSource.class)) {
-            dst = new EntityDamageSource(src.getDamageType(),
-                    directSource != null ? directSource : src.getImmediateSource());
-        } else { // equals EntityDamageSourceIndirect.class
-            dst = new IndirectEntityDamageSource(src.getDamageType(),
-                    directSource != null ? directSource : src.getImmediateSource(),
-                    trueSource != null ? trueSource : (directSource != null ? directSource : src.getTrueSource()));
-        }
-        copy(src, dst);
-        return dst;
-    }
-
-    private static void copy(DamageSource src, DamageSource dest) {
-        if (src.canHarmInCreative()) {
-            dest.setDamageAllowedInCreativeMode();
-        }
-        if (src.isDamageAbsolute()) {
-            dest.setDamageIsAbsolute();
-        }
-        if (src.isProjectile()) {
-            dest.setProjectile();
-        }
-        if (src.isExplosion()) {
-            dest.setExplosion();
-        }
-        if (src.isFireDamage()) {
-            dest.setFireDamage();
-        }
-        if (src.isMagicDamage()) {
-            dest.setMagicDamage();
-        }
-        if (src.isDifficultyScaled()) {
-            dest.setDifficultyScaled();
-        }
+        return src;
     }
 
 }

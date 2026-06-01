@@ -8,7 +8,6 @@
 
 package hellfirepvp.astralsorcery.common.item.crystal;
 
-import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
 
 /**
@@ -22,7 +21,7 @@ public class ItemRockCrystal extends ItemCrystalBase {
 
     public ItemRockCrystal() {
         super(new Properties()
-                .group(CommonProxy.ITEM_GROUP_AS));
+                );
     }
 
     @Override

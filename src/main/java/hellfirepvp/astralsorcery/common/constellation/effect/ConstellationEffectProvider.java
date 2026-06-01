@@ -10,8 +10,8 @@ package hellfirepvp.astralsorcery.common.constellation.effect;
 
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.util.block.ILocatable;
-import net.minecraftforge.registries.ForgeRegistryEntry;
-import net.minecraftforge.registries.IForgeRegistryEntry;
+import hellfirepvp.astralsorcery.common.lib.registry.ForgeRegistryEntry;
+import hellfirepvp.astralsorcery.common.lib.registry.IForgeRegistryEntry;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;

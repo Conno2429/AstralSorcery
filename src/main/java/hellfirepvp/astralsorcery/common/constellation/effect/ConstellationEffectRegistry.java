@@ -28,25 +28,26 @@ public class ConstellationEffectRegistry {
 
     public static void addConfigEntries(ServerConfig config) {
         config.addConfigEntry(CEffectAevitas.CONFIG);
-        config.addConfigEntry(CEffectArmara.CONFIG);
-        config.addConfigEntry(CEffectBootes.CONFIG);
-        config.addConfigEntry(CEffectDiscidia.CONFIG);
-        config.addConfigEntry(CEffectEvorsio.CONFIG);
-        config.addConfigEntry(CEffectFornax.CONFIG);
-        config.addConfigEntry(CEffectHorologium.CONFIG);
-        config.addConfigEntry(CEffectLucerna.CONFIG);
-        config.addConfigEntry(CEffectMineralis.CONFIG);
-        config.addConfigEntry(CEffectOctans.CONFIG);
-        config.addConfigEntry(CEffectPelotrio.CONFIG);
-        config.addConfigEntry(CEffectVicio.CONFIG);
+        // PORT (1.20.1): the other constellation-effect impls (Armara/Bootes/Discidia/Evorsio/Fornax/
+        // Horologium/Lucerna/Mineralis/Octans/Pelotrio/Vicio) are not yet in the build cut; re-add their
+        // CONFIG entries as each effect class lands.
+        //config.addConfigEntry(CEffectArmara.CONFIG);
+        //config.addConfigEntry(CEffectBootes.CONFIG);
+        //config.addConfigEntry(CEffectDiscidia.CONFIG);
+        //config.addConfigEntry(CEffectEvorsio.CONFIG);
+        //config.addConfigEntry(CEffectFornax.CONFIG);
+        //config.addConfigEntry(CEffectHorologium.CONFIG);
+        //config.addConfigEntry(CEffectLucerna.CONFIG);
+        //config.addConfigEntry(CEffectMineralis.CONFIG);
+        //config.addConfigEntry(CEffectOctans.CONFIG);
+        //config.addConfigEntry(CEffectPelotrio.CONFIG);
+        //config.addConfigEntry(CEffectVicio.CONFIG);
     }
 
     @Nullable
     public static ConstellationEffect createInstance(@Nullable ILocatable origin, IWeakConstellation constellation) {
-        ConstellationEffectProvider effect = constellation.getConstellationEffect();
-        if (effect != null) {
-            return effect.createEffect(origin);
-        }
+        // PORT (1.20.1): IWeakConstellation#getConstellationEffect() is reduction-cut (the per-constellation
+        // effect providers are not yet in the build); restore the lookup with that subsystem.
         return null;
     }
 }

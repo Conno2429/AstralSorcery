@@ -126,6 +126,23 @@ public class MiscUtils {
         return array[rand.nextInt(array.length)];
     }
 
+    // PORT (1.20.1): RandomSource overloads — 1.20 entities/levels expose RandomSource, not java.util.Random.
+    @Nullable
+    public static <T> T getRandomEntry(Collection<T> collection, net.minecraft.util.RandomSource rand) {
+        if (collection == null || collection.isEmpty()) {
+            return null;
+        }
+        return Iterables.get(collection, rand.nextInt(collection.size()));
+    }
+
+    @Nullable
+    public static <T> T getRandomEntry(T[] array, net.minecraft.util.RandomSource rand) {
+        if (array == null || array.length <= 0) {
+            return null;
+        }
+        return array[rand.nextInt(array.length)];
+    }
+
     @Nullable
     public static ModContainer getCurrentlyActiveMod() {
         return ModLoadingContext.get().getActiveContainer();
@@ -556,6 +573,13 @@ public class MiscUtils {
     }
 
     public static void applyRandomOffset(Vector3 target, Random rand, float multiplier) {
+        target.addX(rand.nextFloat() * multiplier * (rand.nextBoolean() ? 1 : -1));
+        target.addY(rand.nextFloat() * multiplier * (rand.nextBoolean() ? 1 : -1));
+        target.addZ(rand.nextFloat() * multiplier * (rand.nextBoolean() ? 1 : -1));
+    }
+
+    // PORT (1.20.1): RandomSource overloads — 1.20 entities/levels expose RandomSource, not java.util.Random.
+    public static void applyRandomOffset(Vector3 target, net.minecraft.util.RandomSource rand, float multiplier) {
         target.addX(rand.nextFloat() * multiplier * (rand.nextBoolean() ? 1 : -1));
         target.addY(rand.nextFloat() * multiplier * (rand.nextBoolean() ? 1 : -1));
         target.addZ(rand.nextFloat() * multiplier * (rand.nextBoolean() ? 1 : -1));

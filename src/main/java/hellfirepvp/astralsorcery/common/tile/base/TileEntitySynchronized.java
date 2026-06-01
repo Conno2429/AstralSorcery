@@ -47,6 +47,16 @@ public abstract class TileEntitySynchronized extends BlockEntity implements ILoc
         return this.getBlockPos();
     }
 
+    // PORT (1.20.1): compatibility shims so the (large) body of legacy AS tile code that still calls
+    // getWorld()/getPos() resolves against the 1.20 BlockEntity getLevel()/getBlockPos() names.
+    public net.minecraft.world.level.Level getWorld() {
+        return this.getLevel();
+    }
+
+    public BlockPos getPos() {
+        return this.getBlockPos();
+    }
+
     @Override
     public void load(CompoundTag nbt) {
         super.load(nbt);

@@ -17,26 +17,27 @@ import hellfirepvp.astralsorcery.client.util.RenderingUtils;
 import hellfirepvp.astralsorcery.common.tile.base.TileFakedState;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.block.*;
-import net.minecraft.client.particle.ParticleManager;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootContext;
-import net.minecraft.state.StateContainer;
-import net.minecraft.util.ActionResultType;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockRayTraceResult;
-import net.minecraft.util.math.RayTraceResult;
-import net.minecraft.util.math.shapes.ISelectionContext;
-import net.minecraft.util.math.shapes.VoxelShape;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.world.IBlockReader;
-import net.minecraft.world.IWorldReader;
-import net.minecraft.world.World;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.*;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -52,19 +53,19 @@ import java.util.Random;
  * Created by HellFirePvP
  * Date: 04.09.2020 / 19:19
  */
-public abstract class BlockFakedState extends ContainerBlock {
+public abstract class BlockFakedState extends BaseEntityBlock {
 
-    protected BlockFakedState(Properties builder) {
+    protected BlockFakedState(BlockBehaviour.Properties builder) {
         super(builder);
     }
 
     @Override
-    protected void fillStateContainer(StateContainer.Builder<Block, BlockState> builder) {
-        super.fillStateContainer(builder);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
     }
 
     @OnlyIn(Dist.CLIENT)
-    protected void playParticles(World world, BlockPos pos, Random rand) {
+    protected void playParticles(Level world, BlockPos pos, net.minecraft.util.RandomSource rand) {
         if (rand.nextInt(8) == 0) {
             VFXColorFunction<?> colorFn = VFXColorFunction.WHITE;
             TileFakedState fakedState = MiscUtils.getTileAt(world, pos, TileFakedState.class, false);
@@ -80,60 +81,49 @@ public abstract class BlockFakedState extends ContainerBlock {
         }
     }
 
+    // PORT (1.20.1): addDestroyEffects / addHitEffects moved off the Block class onto Forge's client-only
+    // IClientBlockExtensions, and RenderingUtils.playBlockBreakParticles is not yet ported. Restore the
+    // faked-state break/hit particle suppression as a client block extension with the render overhaul.
+
     @Override
-    @OnlyIn(Dist.CLIENT)
-    public boolean addDestroyEffects(BlockState state, World world, BlockPos pos, ParticleManager manager) {
-        BlockState fakeState = this.getFakedState(world, pos);
-        RenderingUtils.playBlockBreakParticles(pos, state, fakeState);
+    public boolean addLandingEffects(BlockState state1, ServerLevel worldserver, BlockPos pos, BlockState state2, LivingEntity entity, int numberOfParticles) {
         return true;
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
-    public boolean addHitEffects(BlockState state, World worldObj, RayTraceResult target, ParticleManager manager) {
+    public boolean addRunningEffects(BlockState state, Level world, BlockPos pos, Entity entity) {
         return true;
     }
 
     @Override
-    public boolean addLandingEffects(BlockState state1, ServerWorld worldserver, BlockPos pos, BlockState state2, LivingEntity entity, int numberOfParticles) {
-        return true;
-    }
-
-    @Override
-    public boolean addRunningEffects(BlockState state, World world, BlockPos pos, Entity entity) {
-        return true;
-    }
-
-    @Override
-    public SoundType getSoundType(BlockState state, IWorldReader world, BlockPos pos, @Nullable Entity entity) {
+    public SoundType getSoundType(BlockState state, LevelReader world, BlockPos pos, @Nullable Entity entity) {
         BlockState fakeState = this.getFakedState(world, pos);
         return fakeState.getSoundType(world, pos, entity);
     }
 
     @Override
-    public boolean canEntityDestroy(BlockState state, IBlockReader world, BlockPos pos, Entity entity) {
+    public boolean canEntityDestroy(BlockState state, BlockGetter world, BlockPos pos, Entity entity) {
         return false;
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, IBlockReader world, BlockPos pos, ISelectionContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         BlockState fakeState = this.getFakedState(world, pos);
         return fakeState.getShape(world, pos, context);
     }
 
     @Override
-    public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
+    public List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
         return Lists.newArrayList();
     }
 
-    @Override
-    public OffsetType getOffsetType() {
-        return OffsetType.NONE;
-    }
+    // PORT (1.20.1): BlockBehaviour#getOffsetType() was removed — block offset is now declared via
+    // BlockBehaviour.Properties#offsetType(...). This block used OffsetType.NONE (no offset), which is the
+    // default, so the override is simply dropped.
 
     //TODO custom states via state container
     //@Override
-    //public Vector3d getOffset(BlockState state, IBlockReader worldIn, BlockPos pos) {
+    //public Vector3d getOffset(BlockState state, BlockGetter worldIn, BlockPos pos) {
     //    BlockState fakeState = this.getFakedState(worldIn, pos);
     //    try {
     //        //if (fakeState.getBlock().getOffsetType())
@@ -145,7 +135,7 @@ public abstract class BlockFakedState extends ContainerBlock {
     //}
 
     @Override
-    public VoxelShape getCollisionShape(BlockState state, IBlockReader worldIn, BlockPos pos, ISelectionContext context) {
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter worldIn, BlockPos pos, CollisionContext context) {
         BlockState fakeState = this.getFakedState(worldIn, pos);
         try {
             return fakeState.getCollisionShape(worldIn, pos, context);
@@ -156,32 +146,32 @@ public abstract class BlockFakedState extends ContainerBlock {
     }
 
     @Override
-    public VoxelShape getRenderShape(BlockState state, IBlockReader worldIn, BlockPos pos) {
+    public VoxelShape getInteractionShape(BlockState state, BlockGetter worldIn, BlockPos pos) {
         BlockState fakeState = this.getFakedState(worldIn, pos);
         try {
-            return fakeState.getRenderShape(worldIn, pos);
+            return fakeState.getInteractionShape(worldIn, pos);
         } catch (Exception exc) {
             //Ignore the result if this happens to be more complex than expected
         }
-        return super.getRenderShape(state, worldIn, pos);
+        return super.getInteractionShape(state, worldIn, pos);
     }
 
     @Override
-    public ActionResultType onBlockActivated(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand handIn, BlockRayTraceResult hit) {
+    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
         BlockState fakeState = this.getFakedState(world, pos);
         try {
-            return fakeState.onBlockActivated(world, player, handIn, hit);
+            return fakeState.use(world, player, handIn, hit);
         } catch (Exception exc) {
             //Ignore the result if we can't interact
         }
-        return super.onBlockActivated(state, world, pos, player, handIn, hit);
+        return super.use(state, world, pos, player, handIn, hit);
     }
 
     @Override
-    public ItemStack getPickBlock(BlockState state, RayTraceResult target, IBlockReader world, BlockPos pos, PlayerEntity player) {
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter world, BlockPos pos, Player player) {
         BlockState fakeState = this.getFakedState(world, pos);
         try {
-            return fakeState.getPickBlock(target, world, pos, player);
+            return fakeState.getCloneItemStack(target, world, pos, player);
         } catch (Exception exc) {
             //Ignore the result. If we can't pick that stuff here, well.. guess we can't at all.
         }
@@ -189,13 +179,13 @@ public abstract class BlockFakedState extends ContainerBlock {
     }
 
     @Nonnull
-    private BlockState getFakedState(IBlockReader world, BlockPos pos) {
+    private BlockState getFakedState(BlockGetter world, BlockPos pos) {
         TileFakedState tb = MiscUtils.getTileAt(world, pos, TileFakedState.class, true);
-        return tb != null ? tb.getFakedState() : Blocks.AIR.getDefaultState();
+        return tb != null ? tb.getFakedState() : Blocks.AIR.defaultBlockState();
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.INVISIBLE;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;
     }
 }

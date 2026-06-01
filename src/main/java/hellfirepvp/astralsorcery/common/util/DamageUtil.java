@@ -8,9 +8,9 @@
 
 package hellfirepvp.astralsorcery.common.util;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.damagesource.DamageSource;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -26,7 +26,7 @@ import java.util.function.Consumer;
 public class DamageUtil {
 
     public static boolean attackEntityFrom(@Nonnull Entity attacked, @Nonnull DamageSource type, float amount) {
-        return attacked.attackEntityFrom(type, amount);
+        return attacked.hurt(type, amount);
     }
 
     public static boolean attackEntityFrom(@Nonnull Entity attacked, @Nonnull DamageSource type, float amount, @Nullable Entity newSource) {
@@ -35,12 +35,12 @@ public class DamageUtil {
     }
 
     public static <T extends LivingEntity> void shotgunAttack(T targeted, Consumer<T> fn) {
-        int hurtTime = targeted.hurtResistantTime;
-        targeted.hurtResistantTime = 0;
+        int hurtTime = targeted.invulnerableTime;
+        targeted.invulnerableTime = 0;
         try {
             fn.accept(targeted);
         } finally {
-            targeted.hurtResistantTime = hurtTime;
+            targeted.invulnerableTime = hurtTime;
         }
     }
 }

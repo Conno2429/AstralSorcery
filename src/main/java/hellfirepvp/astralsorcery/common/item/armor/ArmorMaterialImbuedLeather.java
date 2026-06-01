@@ -9,11 +9,11 @@
 package hellfirepvp.astralsorcery.common.item.armor;
 
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
-import net.minecraft.inventory.EquipmentSlotType;
-import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.IArmorMaterial;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.util.SoundEvent;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -24,35 +24,35 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  * Created by HellFirePvP
  * Date: 17.02.2020 / 19:16
  */
-public class ArmorMaterialImbuedLeather implements IArmorMaterial {
+public class ArmorMaterialImbuedLeather implements ArmorMaterial {
+
+    // PORT (1.20.1): CommonProxy used to hold the single instance; expose it here directly
+    // so ItemMantle can reference it without the (cut) CommonProxy registration monolith.
+    public static final ArmorMaterialImbuedLeather INSTANCE = new ArmorMaterialImbuedLeather();
 
     @Override
-    public int getDurability(EquipmentSlotType slot) {
+    public int getDurabilityForType(ArmorItem.Type type) {
         return 486;
     }
 
     @Override
-    public int getDamageReductionAmount(EquipmentSlotType slot) {
-        switch (slot) {
-            case CHEST:
-                return 7;
-        }
-        return 0;
+    public int getDefenseForType(ArmorItem.Type type) {
+        return type == ArmorItem.Type.CHESTPLATE ? 7 : 0;
     }
 
     @Override
-    public int getEnchantability() {
+    public int getEnchantmentValue() {
         return 24;
     }
 
     @Override
-    public SoundEvent getSoundEvent() {
-        return ArmorMaterial.LEATHER.getSoundEvent();
+    public SoundEvent getEquipSound() {
+        return ArmorMaterials.LEATHER.getEquipSound();
     }
 
     @Override
-    public Ingredient getRepairMaterial() {
-        return Ingredient.fromItems(ItemsAS.STARDUST);
+    public Ingredient getRepairIngredient() {
+        return Ingredient.of(ItemsAS.STARDUST);
     }
 
     @Override

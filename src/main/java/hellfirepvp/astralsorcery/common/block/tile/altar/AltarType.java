@@ -12,8 +12,8 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.StructureTypesAS;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -32,22 +32,22 @@ public enum AltarType {
 
     DISCOVERY    (ResearchProgression.BASIC_CRAFT,
             100, 1,
-            () -> BlocksAS.ALTAR_DISCOVERY.asItem(),
+            () -> net.minecraft.world.item.Items.AIR /* PORT: BlocksAS.ALTAR_DISCOVERY gated until altar blocks land */,
             () -> StructureTypesAS.EMPTY,
             6, 7, 8, 11, 12, 13, 16, 17, 18),
     ATTUNEMENT   (ResearchProgression.ATTUNEMENT,
             200, 2,
-            () -> BlocksAS.ALTAR_ATTUNEMENT.asItem(),
+            () -> net.minecraft.world.item.Items.AIR /* PORT: BlocksAS.ALTAR_ATTUNEMENT gated */,
             () -> StructureTypesAS.PTYPE_ALTAR_ATTUNEMENT,
             0, 4, 6, 7, 8, 11, 12, 13, 16, 17, 18, 20, 24),
     CONSTELLATION(ResearchProgression.CONSTELLATION,
             400, 2,
-            () -> BlocksAS.ALTAR_CONSTELLATION.asItem(),
+            () -> net.minecraft.world.item.Items.AIR /* PORT: BlocksAS.ALTAR_CONSTELLATION gated */,
             () -> StructureTypesAS.PTYPE_ALTAR_CONSTELLATION,
             (slot) -> slot != 2 && slot != 10 && slot != 14 && slot != 22),
     RADIANCE     (ResearchProgression.RADIANCE,
             600, 3,
-            () -> BlocksAS.ALTAR_RADIANCE.asItem(),
+            () -> net.minecraft.world.item.Items.AIR /* PORT: BlocksAS.ALTAR_RADIANCE gated */,
             () -> StructureTypesAS.PTYPE_ALTAR_TRAIT,
             (slot) -> true);
 

@@ -10,8 +10,10 @@ package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.custom.RecipeDyeableChangeColor;
-import hellfirepvp.astralsorcery.common.crafting.serializer.*;
-import net.minecraft.util.ResourceLocation;
+// PORT (1.20.1): recipe serializer impls (crafting.serializer.*) + the gateway dye serializer
+// are not yet in the build cut; their holder fields are commented below until they land.
+//import hellfirepvp.astralsorcery.common.crafting.serializer.*;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -33,13 +35,16 @@ public class RecipeSerializersAS {
     public static final ResourceLocation CUSTOM_CHANGE_WAND_COLOR = AstralSorcery.key("change_wand_color");
     public static final ResourceLocation CUSTOM_CHANGE_GATEWAY_COLOR = AstralSorcery.key("change_gateway_color");
 
+    /* PORT (1.20.1): restore with crafting.serializer.* impls.
     public static WellRecipeSerializer WELL_LIQUEFACTION_SERIALIZER;
     public static LiquidInfusionSerializer LIQUID_INFUSION_SERIALIZER;
     public static BlockTransmutationSerializer BLOCK_TRANSMUTATION_SERIALIZER;
     public static SimpleAltarRecipeSerializer ALTAR_RECIPE_SERIALIZER;
     public static LiquidInteractionSerializer LIQUID_INTERACTION_SERIALIZER;
+    */
 
     public static RecipeDyeableChangeColor.IlluminationWandColorSerializer CUSTOM_CHANGE_WAND_COLOR_SERIALIZER;
-    public static RecipeDyeableChangeColor.CelestialGatewayColorSerializer CUSTOM_CHANGE_GATEWAY_COLOR_SERIALIZER;
+    // PORT (1.20.1): restore with the Celestial Gateway block cluster.
+    //public static RecipeDyeableChangeColor.CelestialGatewayColorSerializer CUSTOM_CHANGE_GATEWAY_COLOR_SERIALIZER;
 
 }

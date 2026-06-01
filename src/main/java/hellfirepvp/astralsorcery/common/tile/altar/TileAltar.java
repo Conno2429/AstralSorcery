@@ -8,6 +8,9 @@
 
 package hellfirepvp.astralsorcery.common.tile.altar;
 
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraftforge.fml.LogicalSide;
+import net.minecraft.nbt.Tag;
 import hellfirepvp.astralsorcery.client.util.sound.PositionedLoopSound;
 import hellfirepvp.astralsorcery.common.block.tile.altar.AltarType;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
@@ -40,24 +43,22 @@ import hellfirepvp.astralsorcery.common.util.sound.SoundHelper;
 import hellfirepvp.astralsorcery.common.util.tile.TileInventoryFiltered;
 import hellfirepvp.astralsorcery.common.util.world.SkyCollectionHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.IRecipe;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.nbt.StringNBT;
-import net.minecraft.util.Direction;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.ISeedReader;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.util.Constants;
-import net.minecraftforge.fml.LogicalSide;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -88,8 +89,8 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
     private Object clientCraftSound = null;
     private Object clientWaitSound = null;
 
-    public TileAltar() {
-        super(TileEntityTypesAS.ALTAR);
+    public TileAltar(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        super(TileEntityTypesAS.ALTAR, pos, state);
         this.inventory = new TileInventoryFiltered(this, () -> 25);
     }
 
@@ -97,7 +98,7 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
     public void tick() {
         super.tick();
 
-        if (!getWorld().isRemote()) {
+        if (!getWorld().isClientSide()) {
             this.doesSeeSky();
             this.hasMultiblock();
 
@@ -119,7 +120,7 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
 
     @OnlyIn(Dist.CLIENT)
     private void doCraftSound() {
-        if (SoundHelper.getSoundVolume(SoundCategory.BLOCKS) > 0) {
+        if (SoundHelper.getSoundVolume(SoundSource.BLOCKS) > 0) {
             ActiveSimpleAltarRecipe activeRecipe = this.getActiveRecipe();
             AltarType type = this.getAltarType();
 
@@ -143,7 +144,7 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
                         1F,
                         false,
                         (s) -> isRemoved() ||
-                                SoundHelper.getSoundVolume(SoundCategory.BLOCKS) <= 0 ||
+                                SoundHelper.getSoundVolume(SoundSource.BLOCKS) <= 0 ||
                                 this.getActiveRecipe() == null)
                         .setFadeInTicks(40)
                         .setFadeOutTicks(20);
@@ -154,7 +155,7 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
                 if (clientWaitSound == null || ((PositionedLoopSound) clientWaitSound).hasStoppedPlaying()) {
                     clientWaitSound = SoundHelper.playSoundLoopFadeInClient(SoundsAS.ALTAR_CRAFT_LOOP_T4_WAITING, new Vector3(this).add(0.5, 0.5, 0.5), 0.7F, 1F, false,
                             (s) -> isRemoved() ||
-                                    SoundHelper.getSoundVolume(SoundCategory.BLOCKS) <= 0 ||
+                                    SoundHelper.getSoundVolume(SoundSource.BLOCKS) <= 0 ||
                                     this.getActiveRecipe() == null ||
                                     this.getActiveRecipe().getState() != ActiveSimpleAltarRecipe.CraftingState.WAITING)
                             .setFadeInTicks(30)
@@ -177,14 +178,14 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
         BlockPos at = ByteBufUtils.readPos(pkt.getExtraData());
         boolean isChaining = pkt.getExtraData().readBoolean();
 
-        World world = Minecraft.getInstance().world;
+        Level world = Minecraft.getInstance().level;
         if (world == null) {
             return;
         }
 
         TileAltar thisAltar = MiscUtils.getTileAt(world, at, TileAltar.class, false);
         if (thisAltar != null) {
-            IRecipe<?> recipe = world.getRecipeManager().getRecipes(RecipeTypesAS.TYPE_ALTAR.getType()).get(recipeName);
+            Recipe<?> recipe = world.getRecipeManager().byKey(recipeName).orElse(null);
             if (recipe instanceof SimpleAltarRecipe) {
                 ((SimpleAltarRecipe) recipe).getCraftingEffects().forEach(effect -> {
                     effect.onCraftingFinish(thisAltar, isChaining);
@@ -228,8 +229,8 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
         if (!(isChaining = finishedRecipe.matches(this, false, true))) {
             this.abortCrafting();
 
-            EntityFlare.spawnAmbientFlare(getWorld(), getPos().add(-3 + rand.nextInt(7), 1 + rand.nextInt(3), -3 + rand.nextInt(7)));
-            EntityFlare.spawnAmbientFlare(getWorld(), getPos().add(-3 + rand.nextInt(7), 1 + rand.nextInt(3), -3 + rand.nextInt(7)));
+            EntityFlare.spawnAmbientFlare(getWorld(), getPos().offset(-3 + rand.nextInt(7), 1 + rand.nextInt(3), -3 + rand.nextInt(7)));
+            EntityFlare.spawnAmbientFlare(getWorld(), getPos().offset(-3 + rand.nextInt(7), 1 + rand.nextInt(3), -3 + rand.nextInt(7)));
         }
         PktPlayEffect pkt = new PktPlayEffect(PktPlayEffect.Type.ALTAR_RECIPE_FINISH)
                 .addData(buf -> {
@@ -248,28 +249,28 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
         markForUpdate();
     }
 
-    protected SimpleAltarRecipe findRecipe(PlayerEntity crafter) {
+    protected SimpleAltarRecipe findRecipe(Player crafter) {
         return RecipeTypesAS.TYPE_ALTAR.findRecipe(new SimpleAltarRecipeContext(crafter, LogicalSide.SERVER, this)
                 .setIgnoreStarlightRequirement(false));
     }
 
-    protected boolean startCrafting(SimpleAltarRecipe recipe, PlayerEntity crafter) {
+    protected boolean startCrafting(SimpleAltarRecipe recipe, Player crafter) {
         if (this.getActiveRecipe() != null) {
             return false;
         }
 
         int divisor = Math.max(0, this.getAltarType().ordinal() - recipe.getAltarType().ordinal());
         divisor = (int) Math.round(Math.pow(2, divisor));
-        this.activeRecipe = new ActiveSimpleAltarRecipe(recipe, divisor, crafter.getUniqueID());
+        this.activeRecipe = new ActiveSimpleAltarRecipe(recipe, divisor, crafter.getUUID());
         markForUpdate();
 
-        SoundHelper.playSoundAround(SoundsAS.ALTAR_CRAFT_START, SoundCategory.BLOCKS, this.world, new Vector3(this).add(0.5, 0.5, 0.5), 0.6F, 1F);
+        SoundHelper.playSoundAround(SoundsAS.ALTAR_CRAFT_START, SoundSource.BLOCKS, this.getLevel(), new Vector3(this).add(0.5, 0.5, 0.5), 0.6F, 1F);
         return true;
     }
 
     @Override
-    public boolean onInteract(World world, BlockPos pos, PlayerEntity player, Direction side, boolean sneak) {
-        if (!world.isRemote() && this.hasMultiblock()) {
+    public boolean onInteract(Level world, BlockPos pos, Player player, Direction side, boolean sneak) {
+        if (!world.isClientSide() && this.hasMultiblock()) {
             if (this.getActiveRecipe() != null) {
                 if (this.getActiveRecipe().matches(this, false, false)) {
                     return true;
@@ -301,18 +302,18 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
         if (this.doesSeeSky()) {
             int altarTier = this.getAltarType().ordinal() + 1;
 
-            float heightAmount = MathHelper.clamp((float) Math.pow(getPos().getY() / 7F, 1.5F) / 65F, 0F, 1F);
+            float heightAmount = Mth.clamp((float) Math.pow(getPos().getY() / 7F, 1.5F) / 65F, 0F, 1F);
             heightAmount *= DayTimeHelper.getCurrentDaytimeDistribution(getWorld());
             this.collectStarlight(heightAmount * altarTier * 60F, AltarCollectionCategory.HEIGHT);
 
             if (posDistribution == -1) {
-                if (world instanceof ISeedReader) {
-                    posDistribution = SkyCollectionHelper.getSkyNoiseDistribution((ISeedReader) world, pos);
+                if (getLevel() instanceof WorldGenLevel) {
+                    posDistribution = SkyCollectionHelper.getSkyNoiseDistribution((WorldGenLevel) getLevel(), getBlockPos());
                 } else {
                     posDistribution = 0.3F;
                 }
             }
-            float fieldAmount = MathHelper.sqrt(posDistribution);
+            float fieldAmount = Mth.sqrt(posDistribution);
             fieldAmount *= DayTimeHelper.getCurrentDaytimeDistribution(getWorld());
             this.collectStarlight(fieldAmount * altarTier * 65F, AltarCollectionCategory.FOSIC_FIELD);
         }
@@ -321,8 +322,8 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
     }
 
     public void collectStarlight(float percent, AltarCollectionCategory category) {
-        int collectable = MathHelper.floor(Math.min(percent, getRemainingCollectionCapacity(category)));
-        this.starlightNextTick = MathHelper.clamp(this.starlightNextTick + collectable, 0, this.getAltarType().getStarlightCapacity());
+        int collectable = Mth.floor(Math.min(percent, getRemainingCollectionCapacity(category)));
+        this.starlightNextTick = Mth.clamp(this.starlightNextTick + collectable, 0, this.getAltarType().getStarlightCapacity());
         this.tickStarlightCollectionMap.computeIfPresent(category, (cat, remaining) -> Math.max(remaining - collectable, 0));
         this.markForUpdate();
         this.preventNetworkSync();
@@ -346,9 +347,9 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
                 }
 
                 BlockPos offset = new BlockPos(xx, 0, zz);
-                TileSpectralRelay tar = MiscUtils.getTileAt(getWorld(), getPos().add(offset), TileSpectralRelay.class, true);
+                TileSpectralRelay tar = MiscUtils.getTileAt(getWorld(), getPos().offset(offset), TileSpectralRelay.class, true);
                 if (tar != null) {
-                    eligableRelayOffsets.add(getPos().add(offset));
+                    eligableRelayOffsets.add(getPos().offset(offset));
                 }
             }
         }
@@ -359,7 +360,7 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
     public void onBreak() {
         super.onBreak();
 
-        if (!getWorld().isRemote() && !getFocusItem().isEmpty()) {
+        if (!getWorld().isClientSide() && !getFocusItem().isEmpty()) {
             ItemUtils.dropItemNaturally(getWorld(),
                     getPos().getX() + 0.5, getPos().getY() + 0.5, getPos().getZ() + 0.5,
                     this.focusItem);
@@ -435,10 +436,10 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public AxisAlignedBB getRenderBoundingBox() {
-        AxisAlignedBB box = super.getRenderBoundingBox().expand(0, 5, 0);
+    public AABB getRenderBoundingBox() {
+        AABB box = super.getRenderBoundingBox().expandTowards(0, 5, 0);
         if (this.getAltarType().isThisGEThan(AltarType.RADIANCE)) {
-            box = box.grow(3, 0, 3);
+            box = box.inflate(3, 0, 3);
         }
         return box;
     }
@@ -450,7 +451,7 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
 
         this.altarType = newType;
 
-        CompoundNBT thisTag = new CompoundNBT();
+        CompoundTag thisTag = new CompoundTag();
         this.writeCustomNBT(thisTag);
         this.readCustomNBT(thisTag);
         if (!initialPlacement) {
@@ -462,29 +463,29 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
     }
 
     @Override
-    public void readNetNBT(CompoundNBT compound) {
+    public void readNetNBT(CompoundTag compound) {
         super.readNetNBT(compound);
 
         this.starlightStorage.readNBT(compound);
     }
 
     @Override
-    public void writeNetNBT(CompoundNBT compound) {
+    public void writeNetNBT(CompoundTag compound) {
         super.writeNetNBT(compound);
 
         this.starlightStorage.writeNBT(compound);
     }
 
     @Override
-    public void readCustomNBT(CompoundNBT compound) {
+    public void readCustomNBT(CompoundTag compound) {
         super.readCustomNBT(compound);
 
         this.altarType = AltarType.values()[compound.getInt("altarType")];
         this.inventory = this.inventory.deserialize(compound.getCompound("inventory"));
         this.focusItem = NBTHelper.getStack(compound, "focusItem");
-        this.knownRecipes = NBTHelper.readSet(compound, "knownRecipes", Constants.NBT.TAG_STRING, nbt -> new ResourceLocation(nbt.getString()));
+        this.knownRecipes = NBTHelper.readSet(compound, "knownRecipes", Tag.TAG_STRING, nbt -> new ResourceLocation(nbt.getAsString()));
 
-        if (compound.contains("activeRecipe", Constants.NBT.TAG_COMPOUND)) {
+        if (compound.contains("activeRecipe", Tag.TAG_COMPOUND)) {
             this.activeRecipe = ActiveSimpleAltarRecipe.deserialize(compound.getCompound("activeRecipe"), this.activeRecipe);
         } else {
             this.activeRecipe = null;
@@ -492,13 +493,13 @@ public class TileAltar extends TileReceiverBase<StarlightReceiverAltar> implemen
     }
 
     @Override
-    public void writeCustomNBT(CompoundNBT compound) {
+    public void writeCustomNBT(CompoundTag compound) {
         super.writeCustomNBT(compound);
 
         compound.putInt("altarType", this.altarType.ordinal());
         compound.put("inventory", this.inventory.serialize());
         NBTHelper.setStack(compound, "focusItem", this.focusItem);
-        NBTHelper.writeList(compound, "knownRecipes", this.knownRecipes, key -> StringNBT.valueOf(key.toString()));
+        NBTHelper.writeList(compound, "knownRecipes", this.knownRecipes, key -> StringTag.valueOf(key.toString()));
 
         if (this.activeRecipe != null) {
             compound.put("activeRecipe", this.activeRecipe.serialize());

@@ -8,13 +8,14 @@
 
 package hellfirepvp.astralsorcery.common.tile;
 
+import net.minecraftforge.fml.LogicalSide;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.nbt.Tag;
 import hellfirepvp.astralsorcery.client.effect.function.VFXColorFunction;
 import hellfirepvp.astralsorcery.client.effect.function.VFXMotionController;
 import hellfirepvp.astralsorcery.client.effect.handler.EffectHelper;
 import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
 import hellfirepvp.astralsorcery.common.base.TreeType;
-import hellfirepvp.astralsorcery.common.base.patreon.PatreonEffectHelper;
-import hellfirepvp.astralsorcery.common.base.patreon.types.TypeTreeBeaconColor;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfigEntry;
@@ -34,24 +35,21 @@ import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.nbt.ListNBT;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.util.Constants;
-import net.minecraftforge.event.world.SaplingGrowTreeEvent;
+import net.minecraftforge.event.level.SaplingGrowTreeEvent;
 import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.fml.LogicalSide;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -74,15 +72,15 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
 
     private float starlight = 0F;
 
-    public TileTreeBeacon() {
-        super(TileEntityTypesAS.TREE_BEACON);
+    public TileTreeBeacon(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
+        super(TileEntityTypesAS.TREE_BEACON, pos, state);
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        if (this.getWorld().isRemote()) {
+        if (this.getWorld().isClientSide()) {
             playEffects();
         } else {
             doHarvestCycle();
@@ -92,7 +90,7 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
     private void doHarvestCycle() {
         boolean changed = this.starlight > 0 || !this.treeComponents.isEmpty();
 
-        int cycles = Math.max(1, MathHelper.ceil(this.starlight * 0.8F));
+        int cycles = Math.max(1, Mth.ceil(this.starlight * 0.8F));
         this.starlight = 0;
         for (int i = 0; i < cycles; i++) {
             float filled = this.treeComponents.size() / Config.CONFIG.maxCount.get().floatValue();
@@ -132,14 +130,14 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
         if (rand.nextFloat() > Config.CONFIG.dropChance.get()) {
             return true;
         }
-        World world = this.getWorld();
-        if (!(world instanceof ServerWorld)) {
+        Level world = this.getWorld();
+        if (!(world instanceof ServerLevel)) {
             return false;
         }
         if (!MiscUtils.canEntityTickAt(world, harvest.getPos())) {
             return false;
         }
-        List<ItemStack> drops = BlockUtils.getDrops((ServerWorld) world, harvest.getPos(), harvest.getFakedState(), 2, rand, ItemStack.EMPTY);
+        List<ItemStack> drops = BlockUtils.getDrops((ServerLevel) getWorld(), harvest.getPos(), harvest.getFakedState(), 2, getWorld().getRandom(), ItemStack.EMPTY);
         drops.forEach(drop -> {
             if (drop.isEmpty()) {
                 return;
@@ -164,11 +162,11 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
     private void captureTree(Supplier<List<BlockPos>> treeGenerator) {
         List<BlockPos> tree = treeGenerator.get();
         tree.stream()
-                .sorted(Comparator.comparing(pos -> pos.distanceSq(this.getPos())))
+                .sorted(Comparator.comparing(pos -> pos.distSqr(this.getPos())))
                 .filter(pos -> !this.addComponent(pos))
                 .forEach(pos -> {
                     //Update blocks that didn't get a client notification
-                    world.markAndNotifyBlock(pos, world.getChunkAt(pos), Blocks.AIR.getDefaultState(), world.getBlockState(pos), Constants.BlockFlags.DEFAULT_AND_RERENDER, 512);
+                    getWorld().markAndNotifyBlock(pos, getWorld().getChunkAt(pos), Blocks.AIR.defaultBlockState(), getWorld().getBlockState(pos), net.minecraft.world.level.block.Block.UPDATE_ALL_IMMEDIATE, 512);
                 });
     }
 
@@ -177,17 +175,17 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
             return false;
         }
 
-        World world = this.getWorld();
+        Level world = this.getWorld();
         BlockState state = world.getBlockState(pos);
-        if (!state.isAir(world, pos)) {
-            if (this.getWorld().setBlockState(pos, BlocksAS.TREE_BEACON_COMPONENT.getDefaultState(), Constants.BlockFlags.DEFAULT)) {
+        if (!state.isAir()) {
+            if (false /* PORT (1.20.1): TREE_BEACON_COMPONENT block not yet in build cut */) {
                 TileTreeBeaconComponent tfs = MiscUtils.getTileAt(world, pos, TileTreeBeaconComponent.class, true);
                 if (tfs == null) {
-                    this.getWorld().setBlockState(pos, state, Constants.BlockFlags.DEFAULT);
+                    this.getWorld().setBlock(pos, state, net.minecraft.world.level.block.Block.UPDATE_ALL);
                     return false;
                 }
 
-                boolean isLog = state.getBlock().isIn(BlockTags.LOGS);
+                boolean isLog = state.is(BlockTags.LOGS);
                 tfs.setFakedState(state);
                 tfs.setTreeBeaconPos(this.getPos());
                 tfs.setOverlayColor(this.getColor(LogicalSide.SERVER));
@@ -204,7 +202,7 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
 
         float radius = Config.CONFIG.range.get().floatValue();
         Vector3 thisPos = new Vector3(this.getPos()).add(0.5, 0.5, 0.5);
-        int amt = MathHelper.floor( radius * Math.PI / 8);
+        int amt = Mth.floor( radius * Math.PI / 8);
         for (int i = 0; i < amt; i++) {
             Vector3 at = MiscUtils.getRandomCirclePosition(thisPos, Vector3.RotAxis.Y_AXIS, radius);
             MiscUtils.applyRandomOffset(at, rand, 0.35F);
@@ -275,14 +273,10 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
     }
 
     public Color getColor(LogicalSide side) {
-        return Optional.ofNullable(this.playerUUID)
-                .flatMap(uuid -> PatreonEffectHelper.getPatreonEffects(side, this.playerUUID).stream()
-                        .filter(effect -> effect instanceof TypeTreeBeaconColor)
-                        .map(effect -> (TypeTreeBeaconColor) effect)
-                        .findFirst())
-                .map(TypeTreeBeaconColor::getTreeBeaconColor)
-                .orElse(CalendarUtils.isAprilFirst() ? Color.getHSBColor(rand.nextFloat(), 1F, 1F) :
-                        ConstellationsAS.aevitas.getConstellationColor());
+        // PORT (1.20.1): the patreon-effect tree-beacon colour override depends on the (deferred) patreon
+        // subsystem (PatreonEffectHelper + TypeTreeBeaconColor). Until it lands, use only the default colour.
+        return CalendarUtils.isAprilFirst() ? Color.getHSBColor(rand.nextFloat(), 1F, 1F) :
+                ConstellationsAS.aevitas.getConstellationColor();
     }
 
     @Nonnull
@@ -317,8 +311,8 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
 
     @Nonnull
     @Override
-    public RegistryKey<World> getDimension() {
-        return this.getWorld().getDimensionKey();
+    public ResourceKey<Level> getDimension() {
+        return this.getWorld().dimension();
     }
 
     @Override
@@ -327,16 +321,16 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
     }
 
     @Override
-    public void validate() {
-        super.validate();
+    public void clearRemoved() {
+        super.clearRemoved();
 
         TreeWatcher.WATCHERS.computeIfAbsent(this.getDimension(), type -> new HashSet<>())
                 .add(this.getPos());
     }
 
     @Override
-    public void remove() {
-        super.remove();
+    public void setRemoved() {
+        super.setRemoved();
 
         TreeWatcher.WATCHERS.computeIfAbsent(this.getDimension(), type -> new HashSet<>())
                 .remove(this.getPos());
@@ -356,13 +350,13 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
     }
 
     @Override
-    public void readCustomNBT(CompoundNBT compound) {
+    public void readCustomNBT(CompoundTag compound) {
         super.readCustomNBT(compound);
 
         this.treeComponents.clear();
-        ListNBT componentList = compound.getList("components", Constants.NBT.TAG_COMPOUND);
+        ListTag componentList = compound.getList("components", Tag.TAG_COMPOUND);
         for (int i = 0; i < componentList.size(); i++) {
-            CompoundNBT tag = componentList.getCompound(i);
+            CompoundTag tag = componentList.getCompound(i);
             this.treeComponents.put(NBTHelper.readBlockPosFromNBT(tag), tag.getInt("weight"));
         }
 
@@ -372,12 +366,12 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
     }
 
     @Override
-    public void writeCustomNBT(CompoundNBT compound) {
+    public void writeCustomNBT(CompoundTag compound) {
         super.writeCustomNBT(compound);
 
-        ListNBT componentList = new ListNBT();
+        ListTag componentList = new ListTag();
         MapStream.forEach(this.treeComponents, (pos, weight) -> {
-            CompoundNBT tag = new CompoundNBT();
+            CompoundTag tag = new CompoundTag();
             NBTHelper.writeBlockPosToNBT(pos, tag);
             tag.putInt("weight", weight);
             componentList.add(tag);
@@ -387,7 +381,7 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
         compound.putFloat("starlight", this.starlight);
 
         if (this.playerUUID != null) {
-            compound.putUniqueId("playerUUID", this.playerUUID);
+            compound.putUUID("playerUUID", this.playerUUID);
         }
     }
 
@@ -444,28 +438,28 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
 
     public static class TreeWatcher {
 
-        private static final Map<RegistryKey<World>, Set<BlockPos>> WATCHERS = new HashMap<>();
+        private static final Map<ResourceKey<Level>, Set<BlockPos>> WATCHERS = new HashMap<>();
 
         public static void clearServerCache() {
             WATCHERS.clear();
         }
 
         public static void onGrow(SaplingGrowTreeEvent event) {
-            if (event.getWorld().isRemote() || !(event.getWorld() instanceof ServerWorld)) {
+            if (event.getLevel().isClientSide() || !(event.getLevel() instanceof ServerLevel)) {
                 return;
             }
 
-            ServerWorld world = (ServerWorld) event.getWorld();
+            ServerLevel world = (ServerLevel) event.getLevel();
             BlockPos treePos = event.getPos();
             TreeType type = TreeType.isTree(world, treePos);
             if (type == null) {
                 return;
             }
             double rangeSq = Config.CONFIG.range.get() * Config.CONFIG.range.get();
-            BlockPos closestBeacon = WATCHERS.getOrDefault(world.getDimensionKey(), Collections.emptySet())
+            BlockPos closestBeacon = WATCHERS.getOrDefault(world.dimension(), Collections.emptySet())
                     .stream()
-                    .filter(pos -> pos.distanceSq(treePos) < rangeSq)
-                    .min(Comparator.comparing(pos -> pos.distanceSq(treePos)))
+                    .filter(pos -> pos.distSqr(treePos) < rangeSq)
+                    .min(Comparator.comparing(pos -> pos.distSqr(treePos)))
                     .orElse(null);
             if (closestBeacon == null) {
                 return;
@@ -477,7 +471,7 @@ public class TileTreeBeacon extends TileReceiverBase<StarlightReceiverTreeBeacon
 
             event.setResult(Event.Result.DENY);
 
-            Supplier<List<BlockPos>> generator = type.getTreeGenerator(world, treePos, event.getRand());
+            Supplier<List<BlockPos>> generator = type.getTreeGenerator(world, treePos, event.getRandomSource());
             ttb.captureTree(generator);
         }
     }

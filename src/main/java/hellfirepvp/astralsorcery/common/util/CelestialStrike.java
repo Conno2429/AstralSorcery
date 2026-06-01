@@ -16,23 +16,22 @@ import hellfirepvp.astralsorcery.client.effect.vfx.FXLightning;
 import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
-import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.network.PacketChannel;
 import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.world.SkyCollectionHelper;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.EntityPredicates;
-import net.minecraft.util.math.AxisAlignedBB;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -50,44 +49,44 @@ import java.util.Random;
  */
 public class CelestialStrike {
 
-    private static final AxisAlignedBB EMPTY = new AxisAlignedBB(0, 0, 0, 0, 0, 0);
+    private static final AABB EMPTY = new AABB(0, 0, 0, 0, 0, 0);
 
     private CelestialStrike() {}
 
-    public static void play(@Nullable LivingEntity attacker, ServerWorld world, Vector3 at, Vector3 displayPosition) {
+    public static void play(@Nullable LivingEntity attacker, ServerLevel world, Vector3 at, Vector3 displayPosition) {
         double radius = 16D;
-        List<LivingEntity> livingEntities = world.getEntitiesWithinAABB(LivingEntity.class,
-                EMPTY.grow(radius, radius / 2, radius)
-                        .offset(at.toBlockPos()), EntityPredicates.IS_ALIVE);
+        List<LivingEntity> livingEntities = world.getEntitiesOfClass(LivingEntity.class,
+                EMPTY.inflate(radius, radius / 2, radius)
+                        .move(at.toBlockPos()), EntitySelector.ENTITY_STILL_ALIVE);
         if (attacker != null) {
             livingEntities.remove(attacker);
         }
 
-        DamageSource ds = CommonProxy.DAMAGE_SOURCE_STELLAR;
+        DamageSource ds = world.damageSources().magic();
         if (attacker != null) {
-            ds = DamageSource.causeMobDamage(attacker);
-            if (attacker instanceof PlayerEntity) {
-                ds = DamageSource.causePlayerDamage((PlayerEntity) attacker);
+            ds = world.damageSources().mobAttack((LivingEntity) attacker);
+            if (attacker instanceof Player) {
+                ds = world.damageSources().playerAttack((Player) attacker);
             }
         }
         float dmg = 25F;
         dmg += SkyCollectionHelper.getSkyNoiseDistribution(world, at.toBlockPos()) * 10F;
         for (LivingEntity living : livingEntities) {
-            if ((living instanceof PlayerEntity) &&
-                    (living.isSpectator() || ((PlayerEntity) living).isCreative() ||
-                            (attacker != null && living.isOnSameTeam(attacker)))) {
+            if ((living instanceof Player) &&
+                    (living.isSpectator() || ((Player) living).isCreative() ||
+                            (attacker != null && living.isAlliedTo(attacker)))) {
                 continue;
             }
             float dstPerc = (float) (Vector3.atEntityCenter(living).distance(at) / radius);
-            dstPerc = 1F - MathHelper.clamp(dstPerc, 0F, 1F);
+            dstPerc = 1F - Mth.clamp(dstPerc, 0F, 1F);
             float dmgDealt = dstPerc * dmg;
             if (dmgDealt > 0.5) {
                 DamageUtil.attackEntityFrom(living, ds, dmgDealt);
 
                 if (attacker != null) {
-                    int fireAspectLevel = EnchantmentHelper.getMaxEnchantmentLevel(Enchantments.FIRE_ASPECT, attacker);
-                    if (fireAspectLevel > 0 && !living.isBurning()) {
-                        living.setFire(fireAspectLevel * 4);
+                    int fireAspectLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_ASPECT, attacker);
+                    if (fireAspectLevel > 0 && !living.isOnFire()) {
+                        living.setSecondsOnFire(fireAspectLevel * 4);
                     }
                 }
             }

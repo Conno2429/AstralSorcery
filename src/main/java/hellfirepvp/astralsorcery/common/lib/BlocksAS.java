@@ -91,7 +91,6 @@ public class BlocksAS {
     // PORT (1.20.1): tile-entity-backed block holders — gated on the BlockEntity subsystem.
     // Re-enable together with the imports above once that subsystem lands.
     /*
-    public static BlockSpectralRelay             SPECTRAL_RELAY;
     public static BlockAltarDiscovery            ALTAR_DISCOVERY;
     public static BlockAltarAttunement           ALTAR_ATTUNEMENT;
     public static BlockAltarConstellation        ALTAR_CONSTELLATION;
@@ -119,10 +118,13 @@ public class BlocksAS {
     public static BlockFountainPrime             FOUNTAIN_PRIME_VORTEX;
     public static BlockFountainPrime             FOUNTAIN_PRIME_ORE;
 
-    public static BlockFlareLight                FLARE_LIGHT;
-    public static BlockTranslucentBlock          TRANSLUCENT_BLOCK;
     public static BlockVanishing                 VANISHING;
     public static BlockStructural                STRUCTURAL;
     */
+
+    // PORT (1.20.1): hoisted out of the gated block — their block classes are in the build cut.
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockSpectralRelay    SPECTRAL_RELAY;
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockFlareLight       FLARE_LIGHT;
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockTranslucentBlock TRANSLUCENT_BLOCK;
 
 }

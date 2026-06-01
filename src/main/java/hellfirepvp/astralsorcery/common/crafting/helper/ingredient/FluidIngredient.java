@@ -15,10 +15,10 @@ import hellfirepvp.astralsorcery.common.lib.IngredientSerializersAS;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntComparators;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.item.crafting.RecipeItemHelper;
-import net.minecraft.util.NonNullList;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.entity.player.StackedContents;
+import net.minecraft.core.NonNullList;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.crafting.IIngredientSerializer;
 import net.minecraftforge.fluids.FluidStack;
@@ -58,7 +58,7 @@ public class FluidIngredient extends Ingredient {
     }
 
     @Override
-    public ItemStack[] getMatchingStacks() {
+    public ItemStack[] getItems() {
         if (itemArray == null || this.cacheItemStacks != this.fluids.size()) {
             NonNullList<ItemStack> lst = NonNullList.create();
 
@@ -73,13 +73,13 @@ public class FluidIngredient extends Ingredient {
     }
 
     @Override
-    public IntList getValidItemStacksPacked() {
+    public IntList getStackingIds() {
         if (this.itemIds == null || this.cacheItemIds != fluids.size()) {
             this.itemIds = new IntArrayList(this.fluids.size());
 
             for (FluidStack fluid : this.fluids) {
                 ItemStack bucketFluid = FluidUtil.getFilledBucket(fluid);
-                this.itemIds.add(RecipeItemHelper.pack(bucketFluid));
+                this.itemIds.add(StackedContents.getStackingIndex(bucketFluid));
             }
 
             this.itemIds.sort(IntComparators.NATURAL_COMPARATOR);
@@ -109,7 +109,7 @@ public class FluidIngredient extends Ingredient {
     }
 
     @Override
-    public boolean hasNoMatchingItems() {
+    public boolean isEmpty() {
         return this.fluids.isEmpty();
     }
 
@@ -127,14 +127,14 @@ public class FluidIngredient extends Ingredient {
     }
 
     @Override
-    public JsonElement serialize() {
+    public JsonElement toJson() {
         JsonObject object = new JsonObject();
         object.addProperty("type", CraftingHelper.getID(IngredientSerializersAS.FLUID_SERIALIZER).toString());
 
         JsonArray array = new JsonArray();
         for (FluidStack stack : this.fluids) {
             JsonObject fluidStackObject = new JsonObject();
-            fluidStackObject.addProperty("fluid", stack.getFluid().getRegistryName().toString());
+            fluidStackObject.addProperty("fluid", net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(stack.getFluid()).toString());
             fluidStackObject.addProperty("amount", stack.getAmount());
 
             array.add(fluidStackObject);

@@ -14,10 +14,10 @@ import hellfirepvp.astralsorcery.common.item.*;
 // compilation of excluded classes). Uncomment each field + its import as that item ports.
 //import hellfirepvp.astralsorcery.common.fluid.ItemLiquidStarlightBucket;
 //import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-//import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCelestialCrystal;
-//import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedRockCrystal;
-//import hellfirepvp.astralsorcery.common.item.crystal.ItemCelestialCrystal;
-//import hellfirepvp.astralsorcery.common.item.crystal.ItemRockCrystal;
+import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCelestialCrystal;
+import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedRockCrystal;
+import hellfirepvp.astralsorcery.common.item.crystal.ItemCelestialCrystal;
+import hellfirepvp.astralsorcery.common.item.crystal.ItemRockCrystal;
 //import hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder;
 //import hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder;
 //import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemDay;
@@ -99,11 +99,14 @@ public class ItemsAS {
     public static ItemColoredLensRegeneration COLORED_LENS_REGENERATION;
     public static ItemColoredLensPush         COLORED_LENS_PUSH;
     public static ItemColoredLensSpectral     COLORED_LENS_SPECTRAL;
+    */
 
+    // PORT (1.20.1): hoisted out of the gated block — these item classes are in the build cut.
     public static ItemRockCrystal ROCK_CRYSTAL;
     public static ItemAttunedRockCrystal ATTUNED_ROCK_CRYSTAL;
     public static ItemCelestialCrystal CELESTIAL_CRYSTAL;
     public static ItemAttunedCelestialCrystal ATTUNED_CELESTIAL_CRYSTAL;
-    */
+    public static hellfirepvp.astralsorcery.common.item.wand.ItemIlluminationWand ILLUMINATION_WAND;
+    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensFire COLORED_LENS_FIRE;
 
 }

@@ -8,6 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.crafting.recipe.altar;
 
+import net.minecraftforge.fml.LogicalSide;
+import net.minecraft.nbt.Tag;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.helper.CraftingFocusStack;
 import hellfirepvp.astralsorcery.common.crafting.helper.WrappedIngredient;
@@ -20,24 +22,21 @@ import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.RecipeHelper;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
 import hellfirepvp.astralsorcery.common.util.tile.TileInventory;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.item.crafting.RecipeManager;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.nbt.ListNBT;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.FluidActionResult;
-import net.minecraftforge.fluids.FluidAttributes;
+import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.templates.VoidFluidHandler;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -64,7 +63,7 @@ public class ActiveSimpleAltarRecipe {
     private int totalCraftingTime;
 
     private CraftingState state;
-    private CompoundNBT craftingData = new CompoundNBT();
+    private CompoundTag craftingData = new CompoundTag();
 
     private List<CraftingFocusStack> focusStacks = new LinkedList<>();
 
@@ -87,7 +86,7 @@ public class ActiveSimpleAltarRecipe {
         }
     }
 
-    public CompoundNBT getCraftingData() {
+    public CompoundTag getCraftingData() {
         return craftingData;
     }
 
@@ -108,9 +107,9 @@ public class ActiveSimpleAltarRecipe {
     }
 
     @Nullable
-    public PlayerEntity tryGetCraftingPlayerServer() {
-        MinecraftServer srv = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
-        return srv.getPlayerList().getPlayerByUUID(this.getPlayerCraftingUUID());
+    public Player tryGetCraftingPlayerServer() {
+        MinecraftServer srv = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        return srv.getPlayerList().getPlayer(this.getPlayerCraftingUUID());
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -119,7 +118,7 @@ public class ActiveSimpleAltarRecipe {
     }
 
     public void createItemOutputs(TileAltar altar, Consumer<ItemStack> output) {
-        Consumer<ItemStack> informer = stack -> ResearchManager.informCraftedAltar(altar, this, stack);
+        Consumer<ItemStack> informer = stack -> {}; /* PORT (1.20.1): ResearchManager.informCraftedAltar reduction-cut */
 
         Consumer<ItemStack> handleCrafted = informer.andThen(output);
         this.getRecipeToCraft().getOutputs(altar).forEach(handleCrafted);
@@ -134,7 +133,7 @@ public class ActiveSimpleAltarRecipe {
             Ingredient input = grid.getIngredient(slot);
             if (input instanceof FluidIngredient) {
                 ItemStack stack = inv.getStackInSlot(slot);
-                FluidActionResult far = FluidUtil.tryEmptyContainer(stack, VoidFluidHandler.INSTANCE, FluidAttributes.BUCKET_VOLUME, null, true);
+                FluidActionResult far = FluidUtil.tryEmptyContainer(stack, VoidFluidHandler.INSTANCE, FluidType.BUCKET_VOLUME, null, true);
                 if (far.isSuccess()) {
                     inv.setStackInSlot(slot, far.getResult());
                 }
@@ -149,7 +148,7 @@ public class ActiveSimpleAltarRecipe {
                 TileInventory tarInventory = tar.getInventory();
                 if (input.getInput() != null && input.getInput().getIngredient() instanceof FluidIngredient) {
                     ItemStack stack = tarInventory.getStackInSlot(0);
-                    FluidActionResult far = FluidUtil.tryEmptyContainer(stack, VoidFluidHandler.INSTANCE, FluidAttributes.BUCKET_VOLUME, null, true);
+                    FluidActionResult far = FluidUtil.tryEmptyContainer(stack, VoidFluidHandler.INSTANCE, FluidType.BUCKET_VOLUME, null, true);
                     if (far.isSuccess()) {
                         tarInventory.setStackInSlot(0, far.getResult());
                     }
@@ -269,25 +268,25 @@ public class ActiveSimpleAltarRecipe {
     }
 
     @Nullable
-    public static ActiveSimpleAltarRecipe deserialize(CompoundNBT compound, @Nullable ActiveSimpleAltarRecipe previous) {
+    public static ActiveSimpleAltarRecipe deserialize(CompoundTag compound, @Nullable ActiveSimpleAltarRecipe previous) {
         RecipeManager mgr = RecipeHelper.getRecipeManager();
         if (mgr == null) {
             return null;
         }
 
         ResourceLocation recipeKey = new ResourceLocation(compound.getString("recipeToCraft"));
-        Optional<?> recipe = mgr.getRecipe(recipeKey);
+        Optional<?> recipe = mgr.byKey(recipeKey);
         if (!recipe.isPresent() || !(recipe.get() instanceof SimpleAltarRecipe)) {
             AstralSorcery.log.info("Recipe with unknown/invalid name found: " + recipeKey);
             return null;
         }
         SimpleAltarRecipe altarRecipe = (SimpleAltarRecipe) recipe.get();
-        UUID uuidCraft = compound.getUniqueId("playerCraftingUUID");
+        UUID uuidCraft = compound.getUUID("playerCraftingUUID");
         int tick = compound.getInt("ticksCrafting");
         int total = compound.getInt("totalCraftingTime");
         CraftingState state = CraftingState.values()[compound.getInt("state")];
         List<CraftingFocusStack> stacks = new LinkedList<>();
-        ListNBT listStacks = compound.getList("focusStacks", Constants.NBT.TAG_COMPOUND);
+        ListTag listStacks = compound.getList("focusStacks", Tag.TAG_COMPOUND);
         for (int i = 0; i < listStacks.size(); i++) {
             stacks.add(new CraftingFocusStack(listStacks.getCompound(i)));
         }
@@ -303,16 +302,16 @@ public class ActiveSimpleAltarRecipe {
     }
 
     @Nonnull
-    public CompoundNBT serialize() {
-        CompoundNBT compound = new CompoundNBT();
+    public CompoundTag serialize() {
+        CompoundTag compound = new CompoundTag();
         compound.putString("recipeToCraft", getRecipeToCraft().getId().toString());
-        compound.putUniqueId("playerCraftingUUID", getPlayerCraftingUUID());
+        compound.putUUID("playerCraftingUUID", getPlayerCraftingUUID());
         compound.putInt("ticksCrafting", getTicksCrafting());
         compound.putInt("totalCraftingTime", getTotalCraftingTime());
         compound.putInt("state", getState().ordinal());
         compound.put("craftingData", craftingData);
 
-        ListNBT list = new ListNBT();
+        ListTag list = new ListTag();
         for (CraftingFocusStack stack : this.focusStacks) {
             list.add(stack.serialize());
         }

@@ -12,11 +12,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import hellfirepvp.astralsorcery.common.lib.IngredientSerializersAS;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.common.crafting.IIngredientSerializer;
-import net.minecraftforge.common.crafting.StackList;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,7 +44,7 @@ public class CrystalIngredient extends Ingredient {
         this.canBeCelestialCrystal = canBeCelestialCrystal;
     }
 
-    private static Stream<IItemList> getItems(boolean hasToBeAttuned, boolean hasToBeCelestial, boolean canBeAttuned, boolean canBeCelestialCrystal) {
+    private static Stream<? extends Ingredient.Value> getItems(boolean hasToBeAttuned, boolean hasToBeCelestial, boolean canBeAttuned, boolean canBeCelestialCrystal) {
         if (hasToBeAttuned) {
             canBeAttuned = true;
         }
@@ -80,7 +79,9 @@ public class CrystalIngredient extends Ingredient {
                 }
             }
         }
-        return Stream.of(new StackList(stacks));
+        // PORT (1.20.1): Forge's StackList was removed; emit one vanilla ItemValue per stack
+        // (Ingredient OR-combines its values, preserving the "matches any of these crystals" behaviour).
+        return stacks.stream().map(Ingredient.ItemValue::new);
     }
 
     public boolean hasToBeAttuned() {
@@ -100,7 +101,7 @@ public class CrystalIngredient extends Ingredient {
     }
 
     @Override
-    public JsonElement serialize() {
+    public JsonElement toJson() {
         JsonObject object = new JsonObject();
         object.addProperty("type", CraftingHelper.getID(IngredientSerializersAS.CRYSTAL_SERIALIZER).toString());
         object.addProperty("hasToBeAttuned", this.hasToBeAttuned());

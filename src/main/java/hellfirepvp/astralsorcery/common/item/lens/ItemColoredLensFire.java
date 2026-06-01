@@ -22,21 +22,20 @@ import hellfirepvp.astralsorcery.common.util.RecipeHelper;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.item.ItemEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.DamageSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.util.Tuple;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.util.Constants;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -46,6 +45,10 @@ import net.minecraftforge.common.util.Constants;
  * Date: 21.09.2019 / 17:51
  */
 public class ItemColoredLensFire extends ItemColoredLens {
+
+    // PORT (1.20.1): static randomness for the (static) effect/lens-tick helpers; 1.16 relied on an
+    // implicit Item-level Random that no longer exists.
+    private static final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create();
 
     private static final ColorTypeFire COLOR_TYPE_FIRE = new ColorTypeFire();
 
@@ -77,14 +80,14 @@ public class ItemColoredLensFire extends ItemColoredLens {
         }
 
         @Override
-        public void entityInBeam(World world, Vector3 origin, Vector3 target, Entity entity, PartialEffectExecutor executor) {
-            if (world.isRemote()) {
+        public void entityInBeam(Level world, Vector3 origin, Vector3 target, Entity entity, PartialEffectExecutor executor) {
+            if (world.isClientSide()) {
                 return;
             }
             if (entity instanceof ItemEntity) {
                 ItemStack current = ((ItemEntity) entity).getItem();
 
-                ItemStack result = RecipeHelper.findSmeltingResult(entity.getEntityWorld(), current).map(Tuple::getA).orElse(ItemStack.EMPTY);
+                ItemStack result = RecipeHelper.findSmeltingResult(entity.level(), current).map(Tuple::getA).orElse(ItemStack.EMPTY);
                 if (result.isEmpty()) {
                     return;
                 }
@@ -95,31 +98,31 @@ public class ItemColoredLensFire extends ItemColoredLens {
                         continue;
                     }
                     Vector3 entityPos = Vector3.atEntityCorner(entity);
-                    ItemUtils.dropItemNaturally(entity.getEntityWorld(), entityPos.getX(), entityPos.getY(), entityPos.getZ(), ItemUtils.copyStackWithSize(result, result.getCount()));
+                    ItemUtils.dropItemNaturally(entity.level(), entityPos.getX(), entityPos.getY(), entityPos.getZ(), ItemUtils.copyStackWithSize(result, result.getCount()));
                     if (current.getCount() > 1) {
                         current.shrink(1);
                         ((ItemEntity) entity).setItem(current);
                     } else {
-                        entity.remove();
+                        entity.discard();
                     }
                     return;
                 }
             } else if (entity instanceof LivingEntity) {
-                if (entity instanceof PlayerEntity) {
+                if (entity instanceof Player) {
                     if (!GeneralConfig.CONFIG.doColoredLensesAffectPlayers.get() ||
                             entity.getServer() == null ||
-                            !entity.getServer().isPVPEnabled()) {
+                            !entity.getServer().isPvpAllowed()) {
                         return;
                     }
                 }
-                entity.attackEntityFrom(DamageSource.ON_FIRE, 0.5F);
-                entity.setFire(5);
+                entity.hurt(entity.level().damageSources().onFire(), 0.5F);
+                entity.setSecondsOnFire(5);
             }
         }
 
         @Override
-        public void blockInBeam(World world, BlockPos pos, BlockState state, PartialEffectExecutor executor) {
-            if (!(world instanceof ServerWorld)) {
+        public void blockInBeam(Level world, BlockPos pos, BlockState state, PartialEffectExecutor executor) {
+            if (!(world instanceof ServerLevel)) {
                 return;
             }
 
@@ -144,8 +147,8 @@ public class ItemColoredLensFire extends ItemColoredLens {
 
                 BlockState resState = ItemUtils.createBlockState(result);
                 if (resState != null) {
-                    world.setBlockState(pos, resState, Constants.BlockFlags.DEFAULT);
-                } else if (world.setBlockState(pos, Blocks.AIR.getDefaultState(), Constants.BlockFlags.DEFAULT)) {
+                    world.setBlock(pos, resState, net.minecraft.world.level.block.Block.UPDATE_ALL);
+                } else if (world.setBlock(pos, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL)) {
                     ItemUtils.dropItemNaturally(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, result);
                 }
                 return;
