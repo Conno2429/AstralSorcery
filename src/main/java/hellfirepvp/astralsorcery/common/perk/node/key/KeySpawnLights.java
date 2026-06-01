@@ -17,9 +17,9 @@ import hellfirepvp.astralsorcery.common.perk.node.KeyPerk;
 import hellfirepvp.astralsorcery.common.perk.tick.PlayerTickPerk;
 import hellfirepvp.astralsorcery.common.tile.TileIlluminator;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.fml.LogicalSide;
 
@@ -43,7 +43,7 @@ public class KeySpawnLights extends KeyPerk implements PlayerTickPerk {
     }
 
     @Override
-    public void onPlayerTick(PlayerEntity player, LogicalSide side) {
+    public void onPlayerTick(Player player, LogicalSide side) {
         if (side.isServer()) {
             PlayerProgress prog = ResearchHelper.getProgress(player, side);
             if (!prog.isValid() || !prog.doPerkAbilities()) {
@@ -51,18 +51,18 @@ public class KeySpawnLights extends KeyPerk implements PlayerTickPerk {
             }
             int spawnRate = CONFIG.lightSpawnRate.get();
             spawnRate = Math.max(spawnRate, 1);
-            if (player.ticksExisted % spawnRate == 0) {
+            if (player.tickCount % spawnRate == 0) {
                 int attempts = 4;
                 while (attempts > 0) {
                     int radius = CONFIG.lightSpawnRadius.get();
-                    BlockPos pos = player.getPosition().add(
+                    BlockPos pos = player.blockPosition().offset(
                             rand.nextInt(radius) * (rand.nextBoolean() ? 1 : -1),
                             rand.nextInt(radius) * (rand.nextBoolean() ? 1 : -1),
                             rand.nextInt(radius) * (rand.nextBoolean() ? 1 : -1));
-                    if (MiscUtils.executeWithChunk(player.getEntityWorld(), pos, () -> {
-                        if (TileIlluminator.ILLUMINATOR_CHECK.test(player.getEntityWorld(), pos, player.getEntityWorld().getBlockState(pos)) &&
+                    if (MiscUtils.executeWithChunk(player.level(), pos, () -> {
+                        if (TileIlluminator.ILLUMINATOR_CHECK.test(player.level(), pos, player.level().getBlockState(pos)) &&
                                 AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, CONFIG.chargeCost.get(), true)) {
-                            if (player.getEntityWorld().setBlockState(pos, BlocksAS.FLARE_LIGHT.getDefaultState())) {
+                            if (player.level().setBlockAndUpdate(pos, BlocksAS.FLARE_LIGHT.defaultBlockState())) {
                                 AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, CONFIG.chargeCost.get(), false);
                                 return true;
                             }
