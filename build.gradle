@@ -639,6 +639,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/research/ResearchIOThread.java'
     include 'hellfirepvp/astralsorcery/common/data/research/ResearchSyncHelper.java'
     include 'hellfirepvp/astralsorcery/common/data/research/GatedKnowledge.java'
+    include 'hellfirepvp/astralsorcery/common/data/research/ResearchManager.java'
+    include 'hellfirepvp/astralsorcery/common/perk/PerkEffectHelper.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncPerkActivity.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/server/PktSyncModifierSource.java'
 
     include 'hellfirepvp/astralsorcery/common/advancement/ListenerCriterionTrigger.java'
     include 'hellfirepvp/astralsorcery/common/advancement/instance/ConstellationInstance.java'
