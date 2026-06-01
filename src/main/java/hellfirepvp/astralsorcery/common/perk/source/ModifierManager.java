@@ -13,7 +13,7 @@ import hellfirepvp.astralsorcery.common.event.ASRegistryEvents;
 import hellfirepvp.astralsorcery.common.perk.source.provider.PerkSourceProvider;
 // PORT: equipment-perk provider deferred (perk.source.provider.equipment.* drags the perk
 // modifier/attribute tree). EquipmentSourceProvider registration re-added when that lands.
-//import hellfirepvp.astralsorcery.common.perk.source.provider.equipment.EquipmentSourceProvider;
+import hellfirepvp.astralsorcery.common.perk.source.provider.equipment.EquipmentSourceProvider;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,8 +56,7 @@ public class ModifierManager implements ITickHandler {
             //Special dummy handler for perks. They're handled differently.. (and i don't wanna refactor AGAIN)
             sourceProviders.put(PERK_PROVIDER_KEY, new PerkSourceProvider());
 
-            // PORT: EquipmentSourceProvider deferred (perk modifier/attribute tree).
-            //sourceProviders.put(EQUIPMENT_PROVIDER_KEY, new EquipmentSourceProvider());
+            sourceProviders.put(EQUIPMENT_PROVIDER_KEY, new EquipmentSourceProvider());
 
             MinecraftForge.EVENT_BUS.post(new ASRegistryEvents.ModifierSourceRegister(sourceProvider -> {
                 sourceProviders.put(sourceProvider.getKey(), sourceProvider);

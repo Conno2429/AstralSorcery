@@ -8,9 +8,12 @@
 
 package hellfirepvp.astralsorcery.common.perk.source;
 
+import hellfirepvp.astralsorcery.common.perk.PerkEffectHelper;
+import hellfirepvp.astralsorcery.common.network.play.server.PktSyncModifierSource;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.fml.LogicalSide;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -57,10 +60,36 @@ public abstract class ModifierSourceProvider<T extends ModifierSource> {
         }
     }
 
-    // PORT: updateSource(...) dropped in the research/perk keystone reduction. It pushed
-    // PerkEffectHelper + PktSyncModifierSource sync packets and was only called by the
-    // deferred EquipmentSourceProvider (PerkSourceProvider does not use it). Re-add together
-    // with PerkEffectHelper / PktSyncModifierSource / the equipment provider.
+    protected void updateSource(ServerPlayer player, ResourceLocation identifier, @Nullable T source) {
+        boolean needsRemoval = false, needsAddition = false;
+
+        T existing = this.getModifier(player, identifier);
+        if (existing != null) {
+            if (!existing.isEqual(source)) {
+                needsRemoval = true;
+            } else {
+                return; //Nothing to do
+            }
+        }
+        if (source != null) {
+            needsAddition = true;
+        }
+
+        if (needsRemoval) {
+            if (needsAddition) {
+                PerkEffectHelper.updateSource(player, LogicalSide.SERVER, existing, source);
+                // PORT: client sync gated on the networking SCC (PacketChannel). Re-add when it lands.
+                // PacketChannel.CHANNEL.sendToPlayer(player, PktSyncModifierSource.update(existing, source));
+            } else {
+                PerkEffectHelper.modifySource(player, LogicalSide.SERVER, existing, PerkEffectHelper.Action.REMOVE);
+                // PacketChannel.CHANNEL.sendToPlayer(player, PktSyncModifierSource.remove(existing));
+            }
+        } else if (needsAddition) {
+            PerkEffectHelper.modifySource(player, LogicalSide.SERVER, source, PerkEffectHelper.Action.ADD);
+            // PacketChannel.CHANNEL.sendToPlayer(player, PktSyncModifierSource.add(source));
+        }
+        this.setModifier(player, identifier, source);
+    }
 
     public final ResourceLocation getKey() {
         return key;
