@@ -605,6 +605,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/ore/BlockStarmetalOre.java'
     include 'hellfirepvp/astralsorcery/common/block/ore/BlockStarmetal.java'
     include 'hellfirepvp/astralsorcery/common/block/foliage/BlockGlowFlower.java'
+    // block holder + registry (RegisterEvent on the BLOCK registry; tile/fluid blocks reduced out
+    // until the BlockEntity/fluid subsystems land — see RegistryBlocks/BlocksAS PORT notes)
+    include 'hellfirepvp/astralsorcery/common/lib/BlocksAS.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryBlocks.java'
     // first TILE-BLOCK: ContainerBlock->BaseEntityBlock + getTicker pattern (drives TileEntityTick.tick())
     include 'hellfirepvp/astralsorcery/common/block/tile/BlockRitualLink.java'
 

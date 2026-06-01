@@ -18,15 +18,18 @@ import hellfirepvp.astralsorcery.common.block.ore.BlockAquamarineSandOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockRockCrystalOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetal;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetalOre;
-import hellfirepvp.astralsorcery.common.block.tile.*;
-import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarAttunement;
-import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarConstellation;
-import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarDiscovery;
-import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarRadiance;
-import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockCelestialCollectorCrystal;
-import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockRockCollectorCrystal;
-import hellfirepvp.astralsorcery.common.block.tile.fountain.BlockFountainPrime;
-import hellfirepvp.astralsorcery.common.fluid.BlockLiquidStarlight;
+// PORT (1.20.1): the tile-entity blocks and the liquid-starlight fluid block are gated on the
+// BlockEntity/fluid subsystems (not yet in the build). Their imports + holder fields below are
+// commented out together; re-enable them as a unit once those subsystems land.
+//import hellfirepvp.astralsorcery.common.block.tile.*;
+//import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarAttunement;
+//import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarConstellation;
+//import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarDiscovery;
+//import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarRadiance;
+//import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockCelestialCollectorCrystal;
+//import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockRockCollectorCrystal;
+//import hellfirepvp.astralsorcery.common.block.tile.fountain.BlockFountainPrime;
+//import hellfirepvp.astralsorcery.common.fluid.BlockLiquidStarlight;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -39,7 +42,7 @@ public class BlocksAS {
 
     private BlocksAS() {}
 
-    public static BlockLiquidStarlight FLUID_LIQUID_STARLIGHT;
+    //public static BlockLiquidStarlight FLUID_LIQUID_STARLIGHT;
 
     public static BlockMarbleArch          MARBLE_ARCH;
     public static BlockMarbleBricks        MARBLE_BRICKS;
@@ -75,6 +78,9 @@ public class BlocksAS {
     public static BlockStarmetal         STARMETAL;
     public static BlockGlowFlower        GLOW_FLOWER;
 
+    // PORT (1.20.1): tile-entity-backed block holders — gated on the BlockEntity subsystem.
+    // Re-enable together with the imports above once that subsystem lands.
+    /*
     public static BlockSpectralRelay             SPECTRAL_RELAY;
     public static BlockAltarDiscovery            ALTAR_DISCOVERY;
     public static BlockAltarAttunement           ALTAR_ATTUNEMENT;
@@ -108,5 +114,6 @@ public class BlocksAS {
     public static BlockTranslucentBlock          TRANSLUCENT_BLOCK;
     public static BlockVanishing                 VANISHING;
     public static BlockStructural                STRUCTURAL;
+    */
 
 }
