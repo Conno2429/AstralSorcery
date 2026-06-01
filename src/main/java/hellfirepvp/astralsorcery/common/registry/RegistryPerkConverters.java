@@ -11,12 +11,17 @@ package hellfirepvp.astralsorcery.common.registry;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.PerkConverter;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.node.focus.KeyGelu;
 import hellfirepvp.astralsorcery.common.perk.source.ModifierSource;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -34,18 +39,39 @@ public class RegistryPerkConverters {
 
     private RegistryPerkConverters() {}
 
+    // PORT (1.20.1): see RegistryPerkAttributeTypes — custom forge registry populated via
+    // RegisterEvent on the mod bus, with the imperative init() body kept intact.
+    private static RegisterEvent.RegisterHelper<PerkConverter> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryPerkConverters::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        ResourceKey<Registry<PerkConverter>> key =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_PERK_ATTRIBUTE_CONVERTERS);
+        event.register(key, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
+
     public static void init() {
         IDENTITY = register(new PerkConverter(AstralSorcery.key("identity")) {
             @Nonnull
             @Override
-            public PerkAttributeModifier convertModifier(PlayerEntity player, PlayerProgress progress, PerkAttributeModifier modifier, @Nullable ModifierSource owningSource) {
+            public PerkAttributeModifier convertModifier(Player player, PlayerProgress progress, PerkAttributeModifier modifier, @Nullable ModifierSource owningSource) {
                 return modifier;
             }
         });
         FOCUS_ALCARA = register(new PerkConverter(AstralSorcery.key("focus_alcara")) {
             @Nonnull
             @Override
-            public PerkAttributeModifier convertModifier(PlayerEntity player, PlayerProgress progress, PerkAttributeModifier modifier, @Nullable ModifierSource owningSource) {
+            public PerkAttributeModifier convertModifier(Player player, PlayerProgress progress, PerkAttributeModifier modifier, @Nullable ModifierSource owningSource) {
                 if (modifier.getAttributeType().equals(PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EXP)) {
                     return modifier.convertModifier(PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, modifier.getMode(), modifier.getValue(player, progress));
                 }
@@ -55,7 +81,7 @@ public class RegistryPerkConverters {
         FOCUS_GELU = register(new PerkConverter(AstralSorcery.key("focus_gelu")) {
             @Nonnull
             @Override
-            public PerkAttributeModifier convertModifier(PlayerEntity player, PlayerProgress progress, PerkAttributeModifier modifier, @Nullable ModifierSource owningSource) {
+            public PerkAttributeModifier convertModifier(Player player, PlayerProgress progress, PerkAttributeModifier modifier, @Nullable ModifierSource owningSource) {
                 if (modifier.getAttributeType().equals(PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT) &&
                         owningSource != null && !(owningSource instanceof KeyGelu)) {
                     return modifier.convertModifier(PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, ModifierType.STACKING_MULTIPLY, 1F);
@@ -66,7 +92,7 @@ public class RegistryPerkConverters {
     }
 
     private static <T extends PerkConverter> T register(T converter) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(converter);
+        activeHelper.register(converter.getRegistryName(), converter);
         return converter;
     }
 }

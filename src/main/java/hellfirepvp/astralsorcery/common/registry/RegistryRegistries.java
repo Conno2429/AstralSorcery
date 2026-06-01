@@ -18,9 +18,9 @@ package hellfirepvp.astralsorcery.common.registry;
 //import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
 //import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
-//import hellfirepvp.astralsorcery.common.perk.PerkConverter;
-//import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
-//import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
+import hellfirepvp.astralsorcery.common.perk.PerkConverter;
+import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
+import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
 //import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeTypeHelper;
 //import hellfirepvp.astralsorcery.common.structure.types.StructureType;
@@ -77,19 +77,19 @@ public class RegistryRegistries {
         //        .disableOverrides(),
         //    reg -> REGISTRY_ENGRAVING_EFFECT = reg);
 
-        //event.create(new RegistryBuilder<PerkConverter>()
-        //        .setName(REGISTRY_NAME_PERK_ATTRIBUTE_CONVERTERS)
-        //        .disableSaving()
-        //        .disableOverrides()
-        //        .allowModification(),
-        //    reg -> REGISTRY_PERK_ATTRIBUTE_CONVERTERS = reg);
+        event.create(new RegistryBuilder<PerkConverter>()
+                .setName(REGISTRY_NAME_PERK_ATTRIBUTE_CONVERTERS)
+                .disableSaving()
+                .disableOverrides()
+                .allowModification(),
+            reg -> REGISTRY_PERK_ATTRIBUTE_CONVERTERS = reg);
 
-        //event.create(new RegistryBuilder<PerkAttributeModifier>()
-        //        .setName(REGISTRY_NAME_PERK_CUSTOM_MODIFIERS)
-        //        .disableSaving()
-        //        .disableOverrides()
-        //        .allowModification(),
-        //    reg -> REGISTRY_PERK_CUSTOM_MODIFIERS = reg);
+        event.create(new RegistryBuilder<PerkAttributeModifier>()
+                .setName(REGISTRY_NAME_PERK_CUSTOM_MODIFIERS)
+                .disableSaving()
+                .disableOverrides()
+                .allowModification(),
+            reg -> REGISTRY_PERK_CUSTOM_MODIFIERS = reg);
 
         //event.create(new RegistryBuilder<StructureType>()
         //        .setName(REGISTRY_NAME_STRUCTURE_TYPES)
@@ -103,11 +103,11 @@ public class RegistryRegistries {
                 .disableOverrides(),
             reg -> REGISTRY_PERK_ATTRIBUTE_TYPES = reg);
 
-        //event.create(new RegistryBuilder<PerkAttributeReader>()
-        //        .setName(REGISTRY_NAME_PERK_ATTRIBUTE_READERS)
-        //        .disableSaving()
-        //        .disableOverrides(),
-        //    reg -> REGISTRY_PERK_ATTRIBUTE_READERS = reg);
+        event.create(new RegistryBuilder<PerkAttributeReader>()
+                .setName(REGISTRY_NAME_PERK_ATTRIBUTE_READERS)
+                .disableSaving()
+                .disableOverrides(),
+            reg -> REGISTRY_PERK_ATTRIBUTE_READERS = reg);
 
         //event.create(new RegistryBuilder<CrystalProperty>()
         //        .setName(REGISTRY_NAME_CRYSTAL_PROPERTIES)

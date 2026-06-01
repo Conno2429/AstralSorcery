@@ -11,10 +11,15 @@ package hellfirepvp.astralsorcery.common.registry;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.PlayerProgress;
 import hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.LogicalSide;
+import net.minecraftforge.registries.RegisterEvent;
 
 import static hellfirepvp.astralsorcery.common.lib.PerkCustomModifiersAS.*;
 
@@ -29,6 +34,27 @@ public class RegistryPerkCustomModifiers {
 
     private RegistryPerkCustomModifiers() {}
 
+    // PORT (1.20.1): see RegistryPerkAttributeTypes — custom forge registry populated via
+    // RegisterEvent on the mod bus, with the imperative init() body kept intact.
+    private static RegisterEvent.RegisterHelper<PerkAttributeModifier> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryPerkCustomModifiers::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        ResourceKey<Registry<PerkAttributeModifier>> key =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_PERK_CUSTOM_MODIFIERS);
+        event.register(key, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
+
     public static void init() {
         FOCUS_GELU = register(new PerkAttributeModifier(AstralSorcery.key("focus_gelu"),
                 PerkAttributeTypesAS.ATTR_TYPE_INC_PERK_EFFECT, ModifierType.ADDED_MULTIPLY, 0.02F) {
@@ -40,7 +66,7 @@ public class RegistryPerkCustomModifiers {
             }
 
             @Override
-            public float getValue(PlayerEntity player, PlayerProgress progress) {
+            public float getValue(Player player, PlayerProgress progress) {
                 return getRawValue() * progress.getPerkData().getEffectGrantingPerks().size();
             }
 
@@ -59,8 +85,8 @@ public class RegistryPerkCustomModifiers {
             }
 
             @Override
-            public float getValue(PlayerEntity player, PlayerProgress progress) {
-                LogicalSide side = player.getEntityWorld().isRemote() ? LogicalSide.CLIENT : LogicalSide.SERVER;
+            public float getValue(Player player, PlayerProgress progress) {
+                LogicalSide side = player.level().isClientSide() ? LogicalSide.CLIENT : LogicalSide.SERVER;
                 return 1F + (0.05F * progress.getPerkData().getAvailablePerkPoints(player, side));
             }
 
@@ -79,7 +105,7 @@ public class RegistryPerkCustomModifiers {
             }
 
             @Override
-            public float getValue(PlayerEntity player, PlayerProgress progress) {
+            public float getValue(Player player, PlayerProgress progress) {
                 return getRawValue() * progress.getPerkData().getEffectGrantingPerks().size();
             }
 
@@ -91,7 +117,7 @@ public class RegistryPerkCustomModifiers {
     }
 
     private static <T extends PerkAttributeModifier> T register(T modifier) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(modifier);
+        activeHelper.register(modifier.getRegistryName(), modifier);
         return modifier;
     }
 }

@@ -10,16 +10,18 @@ package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.base.Mods;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.reader.*;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.attributes.Attribute;
-import net.minecraft.entity.ai.attributes.Attributes;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.fml.RegistryObject;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegisterEvent;
+import net.minecraftforge.registries.RegistryObject;
 
 import static hellfirepvp.astralsorcery.common.lib.PerkAttributeTypesAS.*;
 
@@ -34,18 +36,41 @@ public class RegistryPerkAttributeReaders {
 
     private RegistryPerkAttributeReaders() {}
 
+    // PORT (1.20.1): see RegistryPerkAttributeTypes — custom forge registry populated via
+    // RegisterEvent on the mod bus, with the imperative init() body kept intact.
+    private static RegisterEvent.RegisterHelper<PerkAttributeReader> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryPerkAttributeReaders::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        ResourceKey<Registry<PerkAttributeReader>> key =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_PERK_ATTRIBUTE_READERS);
+        event.register(key, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
+
     public static void init() {
-        register(new ReaderVanillaAttribute(ATTR_TYPE_MELEE_DAMAGE, ref("generic.attack_damage")).formatAsDecimal());
-        register(new ReaderVanillaAttribute(ATTR_TYPE_HEALTH, ref("generic.max_health")));
-        register(new ReaderVanillaAttribute(ATTR_TYPE_MOVESPEED, ref("generic.movement_speed")).formatAsDecimal());
-        register(new ReaderVanillaAttribute(ATTR_TYPE_SWIMSPEED, ForgeMod.SWIM_SPEED).formatAsDecimal());
-        register(new ReaderVanillaAttribute(ATTR_TYPE_ARMOR, ref("generic.armor")));
-        register(new ReaderVanillaAttribute(ATTR_TYPE_ARMOR_TOUGHNESS, ref("generic.armor_toughness")));
-        register(new ReaderVanillaAttribute(ATTR_TYPE_ATTACK_SPEED, ref("generic.attack_speed")).formatAsDecimal());
-        register(new ReaderVanillaAttribute(ATTR_TYPE_REACH, ForgeMod.REACH_DISTANCE).formatAsDecimal());
-        register(new ReaderVanillaAttribute(ATTR_TYPE_LUCK, ref("generic.luck")).formatAsDecimal());
-        register(new ReaderFlatAttribute(ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM, 1000F)).formatAsDecimal();
-        register(new ReaderFlatAttribute(ATTR_TYPE_MINING_SIZE, 0F));
+        add(new ReaderVanillaAttribute(ATTR_TYPE_MELEE_DAMAGE, ref("generic.attack_damage")).formatAsDecimal());
+        add(new ReaderVanillaAttribute(ATTR_TYPE_HEALTH, ref("generic.max_health")));
+        add(new ReaderVanillaAttribute(ATTR_TYPE_MOVESPEED, ref("generic.movement_speed")).formatAsDecimal());
+        add(new ReaderVanillaAttribute(ATTR_TYPE_SWIMSPEED, ForgeMod.SWIM_SPEED).formatAsDecimal());
+        add(new ReaderVanillaAttribute(ATTR_TYPE_ARMOR, ref("generic.armor")));
+        add(new ReaderVanillaAttribute(ATTR_TYPE_ARMOR_TOUGHNESS, ref("generic.armor_toughness")));
+        add(new ReaderVanillaAttribute(ATTR_TYPE_ATTACK_SPEED, ref("generic.attack_speed")).formatAsDecimal());
+        add(new ReaderVanillaAttribute(ATTR_TYPE_REACH, ForgeMod.BLOCK_REACH).formatAsDecimal());
+        add(new ReaderVanillaAttribute(ATTR_TYPE_LUCK, ref("generic.luck")).formatAsDecimal());
+        add(new ReaderFlatAttribute(ATTR_TYPE_ALIGNMENT_CHARGE_MAXIMUM, 1000F)).formatAsDecimal();
+        // PORT (1.20.1): ATTR_TYPE_MINING_SIZE is not registered yet (AttributeTypeMiningSize is
+        // BlockUtils-gated) so its holder is null — re-add this reader once that type lands.
+        //add(new ReaderFlatAttribute(ATTR_TYPE_MINING_SIZE, 0F));
 
         registerDefaultReader(ATTR_TYPE_INC_PERK_EFFECT);
         registerDefaultReader(ATTR_TYPE_INC_PERK_EXP);
@@ -60,26 +85,28 @@ public class RegistryPerkAttributeReaders {
         registerDefaultReader(ATTR_TYPE_INC_DODGE);
         registerDefaultReader(ATTR_TYPE_INC_CRIT_CHANCE);
         registerDefaultReader(ATTR_TYPE_ATTACK_LIFE_LEECH);
-        registerDefaultReader(ATTR_TYPE_INC_THORNS);
+        // PORT (1.20.1): ATTR_TYPE_INC_THORNS is not registered yet (AttributeTypeThorns is
+        // DamageUtil/CommonProxy-gated) so its holder is null — re-add once that type lands.
+        //registerDefaultReader(ATTR_TYPE_INC_THORNS);
         registerDefaultReader(ATTR_TYPE_COOLDOWN_REDUCTION);
 
-        register(new ReaderBreakSpeed(ATTR_TYPE_INC_HARVEST_SPEED));
+        add(new ReaderBreakSpeed(ATTR_TYPE_INC_HARVEST_SPEED));
     }
 
     private static RegistryObject<Attribute> ref(String key) {
-        return RegistryObject.of(new ResourceLocation(key), ForgeRegistries.ATTRIBUTES);
+        return RegistryObject.create(new ResourceLocation(key), ForgeRegistries.ATTRIBUTES);
     }
 
     private static PerkAttributeReader registerDefaultReader(PerkAttributeType type) {
         if (type.isMultiplicative()) {
-            return register(new ReaderPercentageAttribute(type));
+            return add(new ReaderPercentageAttribute(type));
         } else {
-            return register(new ReaderAddedPercentage(type));
+            return add(new ReaderAddedPercentage(type));
         }
     }
 
-    private static <T extends PerkAttributeReader> T register(T reader) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(reader);
+    private static <T extends PerkAttributeReader> T add(T reader) {
+        activeHelper.register(reader.getRegistryName(), reader);
         return reader;
     }
 
