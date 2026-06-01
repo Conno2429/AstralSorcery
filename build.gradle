@@ -496,6 +496,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/lens/ItemColoredLensGrowth.java'
     include 'hellfirepvp/astralsorcery/common/item/lens/ItemColoredLensPush.java'
     include 'hellfirepvp/astralsorcery/common/item/lens/ItemColoredLensSpectral.java'
+    // Phase 2: standalone liquid-starlight / meltable nojson recipes
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/meltable/FurnaceMeltableRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/InfusedWoodRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/GrowCrystalSizeRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/MergeCrystalsRecipe.java'
     include 'hellfirepvp/astralsorcery/common/loot/CopyConstellation.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationRenderInfos.java'
     include 'hellfirepvp/astralsorcery/common/constellation/world/ActiveCelestialsHandler.java'
