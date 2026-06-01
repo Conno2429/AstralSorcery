@@ -330,6 +330,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/SphereBuilder.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightBlockEndpoints.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightConnections.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/server/DataLightBlockEndpoints.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/server/DataTimeFreezeEntities.java'
+    include 'hellfirepvp/astralsorcery/common/util/ASMHookEndpoint.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/freezing/WorldFreezingRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/freezing/BlockFreezingRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/meltable/WorldMeltableRecipe.java'
@@ -408,6 +411,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktClearBlockStorageStack.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktDiscoverConstellation.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktToggleClientOption.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/client/PktPerkGemModification.java'
+    include 'hellfirepvp/astralsorcery/common/network/login/server/PktLoginSyncDataHolder.java'
 
     // config-backed data registries (ConfigDataAdapter subclasses; entries already ported)
     include 'hellfirepvp/astralsorcery/common/data/config/registry/EntityTransmutationRegistry.java'
@@ -687,6 +692,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/source/provider/PerkSourceProvider.java'
     // perk-tree render point + its render base (no screen/asset coupling)
     include 'hellfirepvp/astralsorcery/common/perk/tree/PerkTreePoint.java'
+    include 'hellfirepvp/astralsorcery/common/perk/tree/PerkTreeGem.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/perk/PerkRender.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/perk/PerkRenderGroup.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/perk/BatchPerkContext.java'
