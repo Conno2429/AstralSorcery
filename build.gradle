@@ -798,6 +798,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/block/BlockMatchInformation.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/AttributeTypeMiningSize.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryCapabilities.java'
+    include 'hellfirepvp/astralsorcery/common/loot/global/LootModifierScorchingHeat.java'
+    include 'hellfirepvp/astralsorcery/common/loot/global/LootModifierPerkVoidTrash.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/perk/group/PerkPointHaloRenderGroup.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/perk/PerkTreeSizeHandler.java'
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktShootEntity.java'

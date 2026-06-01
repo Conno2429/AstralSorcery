@@ -8,30 +8,30 @@
 
 package hellfirepvp.astralsorcery.common.loot.global;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import hellfirepvp.astralsorcery.common.util.RecipeHelper;
 import hellfirepvp.astralsorcery.common.util.loot.LootUtil;
-import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.item.ExperienceOrbEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootContext;
-import net.minecraft.loot.LootParameterSets;
-import net.minecraft.loot.LootParameters;
-import net.minecraft.loot.conditions.ILootCondition;
-import net.minecraft.util.ResourceLocation;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Tuple;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraftforge.common.loot.GlobalLootModifierSerializer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.loot.IGlobalLootModifier;
 import net.minecraftforge.common.loot.LootModifier;
-import net.minecraftforge.fml.hooks.BasicEventHooks;
+import net.minecraftforge.event.ForgeEventFactory;
 
 import javax.annotation.Nonnull;
-import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -44,36 +44,40 @@ import java.util.stream.Collectors;
  */
 public class LootModifierScorchingHeat extends LootModifier {
 
-    private LootModifierScorchingHeat(ILootCondition[] conditionsIn) {
+    // PORT (1.20.1): GlobalLootModifierSerializer was removed in 1.18.2 — LootModifier is now codec-driven.
+    public static final Codec<LootModifierScorchingHeat> CODEC =
+            RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, LootModifierScorchingHeat::new));
+
+    private LootModifierScorchingHeat(LootItemCondition[] conditionsIn) {
         super(conditionsIn);
     }
 
     @Nonnull
     @Override
-    protected List<ItemStack> doApply(List<ItemStack> generatedLoot, LootContext context) {
-        if (!LootUtil.doesContextFulfillSet(context, LootParameterSets.BLOCK)) {
+    protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
+        if (!LootUtil.doesContextFulfillSet(context, LootContextParamSets.BLOCK)) {
             return generatedLoot;
         }
         return generatedLoot.stream()
                 .filter(stack -> !stack.isEmpty())
                 .map(stack -> {
-                    Optional<Tuple<ItemStack, Float>> furnaceResult = RecipeHelper.findSmeltingResult(context.getWorld(), stack);
-                    if (context.has(LootParameters.THIS_ENTITY)) {
-                        Entity e = context.get(LootParameters.THIS_ENTITY);
-                        if (e instanceof PlayerEntity) {
-                            furnaceResult.ifPresent(result -> BasicEventHooks.firePlayerSmeltedEvent((PlayerEntity) e, result.getA()));
+                    Optional<Tuple<ItemStack, Float>> furnaceResult = RecipeHelper.findSmeltingResult(context.getLevel(), stack);
+                    if (context.hasParam(LootContextParams.THIS_ENTITY)) {
+                        Entity e = context.getParamOrNull(LootContextParams.THIS_ENTITY);
+                        if (e instanceof Player) {
+                            furnaceResult.ifPresent(result -> ForgeEventFactory.firePlayerSmeltedEvent((Player) e, result.getA()));
                         }
                     }
                     furnaceResult.ifPresent(result -> {
                         ItemStack resultStack = result.getA();
                         float resultExp = result.getB();
 
-                        ItemStack tool = context.get(LootParameters.TOOL);
-                        if (!tool.isEmpty() && !(resultStack.getItem() instanceof BlockItem)) {
-                            int silkTouch = EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, tool);
+                        ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
+                        if (tool != null && !tool.isEmpty() && !(resultStack.getItem() instanceof BlockItem)) {
+                            int silkTouch = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, tool);
                             if (silkTouch <= 0) {
                                 int addedCount = 0;
-                                int fortuneLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.FORTUNE, tool);
+                                int fortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, tool);
                                 if (fortuneLevel > 0) {
                                     addedCount = Math.max(context.getRandom().nextInt(fortuneLevel + 2) - 1, 0);
                                     resultStack.setCount(resultStack.getCount() * (addedCount + 1));
@@ -87,10 +91,10 @@ public class LootModifierScorchingHeat extends LootModifier {
                                         iExp += 1;
                                     }
                                     if (iExp >= 1) {
-                                        Vector3d blockPos = context.get(LootParameters.field_237457_g_);
+                                        Vec3 blockPos = context.getParamOrNull(LootContextParams.ORIGIN);
                                         if (blockPos != null) {
-                                            ServerWorld world = context.getWorld();
-                                            world.addEntity(new ExperienceOrbEntity(world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), iExp));
+                                            ServerLevel world = context.getLevel();
+                                            world.addFreshEntity(new ExperienceOrb(world, blockPos.x(), blockPos.y(), blockPos.z(), iExp));
                                         }
                                     }
                                 }
@@ -99,19 +103,11 @@ public class LootModifierScorchingHeat extends LootModifier {
                     });
                     return furnaceResult.map(Tuple::getA).orElse(stack);
                 })
-                .collect(Collectors.toList());
+                .collect(Collectors.toCollection(ObjectArrayList::new));
     }
 
-    public static class Serializer extends GlobalLootModifierSerializer<LootModifierScorchingHeat> {
-
-        @Override
-        public LootModifierScorchingHeat read(ResourceLocation location, JsonObject object, ILootCondition[] lootConditions) {
-            return new LootModifierScorchingHeat(lootConditions);
-        }
-
-        @Override
-        public JsonObject write(LootModifierScorchingHeat instance) {
-            return this.makeConditions(instance.conditions);
-        }
+    @Override
+    public Codec<? extends IGlobalLootModifier> codec() {
+        return CODEC;
     }
 }
