@@ -122,6 +122,7 @@ public class BlocksAS {
     */
 
     // PORT (1.20.1): hoisted out of the gated block — their block classes are in the build cut.
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockCelestialGateway  GATEWAY;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockGemCrystalCluster GEM_CRYSTAL_CLUSTER;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockSpectralRelay    SPECTRAL_RELAY;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockFlareLight       FLARE_LIGHT;
