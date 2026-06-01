@@ -12,6 +12,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import hellfirepvp.astralsorcery.common.block.tile.altar.AltarType;
 import hellfirepvp.astralsorcery.common.constellation.ConstellationItem;
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IMinorConstellation;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
@@ -20,10 +21,10 @@ import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeGrid;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.util.JSONUtils;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -57,15 +58,15 @@ public class ConstellationItemRecipe extends SimpleAltarRecipe {
     public void deserializeAdditionalJson(JsonObject recipeObject) throws JsonSyntaxException {
         super.deserializeAdditionalJson(recipeObject);
 
-        if (JSONUtils.hasField(recipeObject, KEY_CONSTELLATION_ATTUNE)) {
-            ResourceLocation cstName = new ResourceLocation(JSONUtils.getString(recipeObject, KEY_CONSTELLATION_ATTUNE));
+        if (GsonHelper.isValidNode(recipeObject, KEY_CONSTELLATION_ATTUNE)) {
+            ResourceLocation cstName = new ResourceLocation(GsonHelper.getAsString(recipeObject, KEY_CONSTELLATION_ATTUNE));
             IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstName);
             if (cst instanceof IWeakConstellation) {
                 this.attunedConstellation = (IWeakConstellation) cst;
             }
         }
-        if (JSONUtils.hasField(recipeObject, KEY_CONSTELLATION_TRAIT)) {
-            ResourceLocation cstName = new ResourceLocation(JSONUtils.getString(recipeObject, KEY_CONSTELLATION_TRAIT));
+        if (GsonHelper.isValidNode(recipeObject, KEY_CONSTELLATION_TRAIT)) {
+            ResourceLocation cstName = new ResourceLocation(GsonHelper.getAsString(recipeObject, KEY_CONSTELLATION_TRAIT));
             IConstellation cst = RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(cstName);
             if (cst instanceof IMinorConstellation) {
                 this.setTraitConstellation((IMinorConstellation) cst);
@@ -131,18 +132,19 @@ public class ConstellationItemRecipe extends SimpleAltarRecipe {
     }
 
     @Override
-    public void writeRecipeSync(PacketBuffer buf) {
+    public void writeRecipeSync(FriendlyByteBuf buf) {
         super.writeRecipeSync(buf);
 
-        ByteBufUtils.writeOptional(buf, this.getAttunedConstellation(), ByteBufUtils::writeRegistryEntry);
-        ByteBufUtils.writeOptional(buf, this.getTraitConstellation(), ByteBufUtils::writeRegistryEntry);
+        // PORT: ByteBufUtils.write/readRegistryEntry dropped — sync constellations by ResourceLocation
+        ByteBufUtils.writeOptional(buf, this.getAttunedConstellation(), (b, c) -> ByteBufUtils.writeResourceLocation(b, c.getRegistryName()));
+        ByteBufUtils.writeOptional(buf, this.getTraitConstellation(), (b, c) -> ByteBufUtils.writeResourceLocation(b, c.getRegistryName()));
     }
 
     @Override
-    public void readRecipeSync(PacketBuffer buf) {
+    public void readRecipeSync(FriendlyByteBuf buf) {
         super.readRecipeSync(buf);
 
-        this.attunedConstellation = ByteBufUtils.readOptional(buf, ByteBufUtils::readRegistryEntry);
-        this.traitConstellation = ByteBufUtils.readOptional(buf, ByteBufUtils::readRegistryEntry);
+        this.attunedConstellation = ByteBufUtils.readOptional(buf, b -> (IWeakConstellation) ConstellationRegistry.getConstellation(ByteBufUtils.readResourceLocation(b)));
+        this.traitConstellation = ByteBufUtils.readOptional(buf, b -> (IMinorConstellation) ConstellationRegistry.getConstellation(ByteBufUtils.readResourceLocation(b)));
     }
 }

@@ -19,15 +19,15 @@ import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeGrid;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.tags.Tag;
-import net.minecraft.util.IItemProvider;
-import net.minecraft.util.JSONUtils;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.resources.ResourceLocation;
 
 import javax.annotation.Nonnull;
 import java.util.List;
@@ -53,16 +53,16 @@ public class NBTCopyRecipe extends SimpleAltarRecipe {
         return new NBTCopyRecipe(other.getId(), other.getAltarType(), other.getDuration(), other.getStarlightRequirement(), other.getInputs());
     }
 
-    public <T extends NBTCopyRecipe> T addNBTCopyMatchIngredient(Tag<Item> tag) {
-        return this.addNBTCopyMatchIngredient(Ingredient.fromTag(tag));
+    public <T extends NBTCopyRecipe> T addNBTCopyMatchIngredient(TagKey<Item> tag) {
+        return this.addNBTCopyMatchIngredient(Ingredient.of(tag));
     }
 
     public <T extends NBTCopyRecipe> T addNBTCopyMatchIngredient(ItemStack... items) {
-        return this.addNBTCopyMatchIngredient(Ingredient.fromStacks(items));
+        return this.addNBTCopyMatchIngredient(Ingredient.of(items));
     }
 
-    public <T extends NBTCopyRecipe> T addNBTCopyMatchIngredient(IItemProvider... items) {
-        return this.addNBTCopyMatchIngredient(Ingredient.fromItems(items));
+    public <T extends NBTCopyRecipe> T addNBTCopyMatchIngredient(ItemLike... items) {
+        return this.addNBTCopyMatchIngredient(Ingredient.of(items));
     }
 
     public <T extends NBTCopyRecipe> T addNBTCopyMatchIngredient(Ingredient ingredient) {
@@ -74,9 +74,9 @@ public class NBTCopyRecipe extends SimpleAltarRecipe {
     public void deserializeAdditionalJson(JsonObject recipeObject) throws JsonSyntaxException {
         super.deserializeAdditionalJson(recipeObject);
 
-        JsonArray list = JSONUtils.getJsonArray(recipeObject, KEY_SEARCH_ITEMS, new JsonArray());
+        JsonArray list = GsonHelper.getAsJsonArray(recipeObject, KEY_SEARCH_ITEMS, new JsonArray());
         for (JsonElement element : list) {
-            this.searchIngredients.add(Ingredient.deserialize(element));
+            this.searchIngredients.add(Ingredient.fromJson(element));
         }
     }
 
@@ -86,7 +86,7 @@ public class NBTCopyRecipe extends SimpleAltarRecipe {
 
         JsonArray list = new JsonArray();
         for (Ingredient ingredient : this.searchIngredients) {
-            list.add(ingredient.serialize());
+            list.add(ingredient.toJson());
         }
         recipeObject.add(KEY_SEARCH_ITEMS, list);
     }
@@ -96,7 +96,7 @@ public class NBTCopyRecipe extends SimpleAltarRecipe {
     public List<ItemStack> getOutputs(TileAltar altar) {
         List<ItemStack> outputs = super.getOutputs(altar);
 
-        List<CompoundNBT> foundTags = Lists.newArrayList();
+        List<CompoundTag> foundTags = Lists.newArrayList();
         for (ItemStack existing : altar.getInventory()) {
             for (Ingredient match : this.searchIngredients) {
                 if (match.test(existing) && existing.hasTag()) {
@@ -105,8 +105,8 @@ public class NBTCopyRecipe extends SimpleAltarRecipe {
             }
         }
         for (ItemStack output : outputs) {
-            CompoundNBT tag = output.getOrCreateTag();
-            for (CompoundNBT foundTag : foundTags) {
+            CompoundTag tag = output.getOrCreateTag();
+            for (CompoundTag foundTag : foundTags) {
                 NBTHelper.deepMerge(tag, foundTag, true);
             }
         }
@@ -114,16 +114,16 @@ public class NBTCopyRecipe extends SimpleAltarRecipe {
     }
 
     @Override
-    public void readRecipeSync(PacketBuffer buf) {
+    public void readRecipeSync(FriendlyByteBuf buf) {
         super.readRecipeSync(buf);
 
-        this.searchIngredients = ByteBufUtils.readList(buf, Ingredient::read);
+        this.searchIngredients = ByteBufUtils.readList(buf, Ingredient::fromNetwork);
     }
 
     @Override
-    public void writeRecipeSync(PacketBuffer buf) {
+    public void writeRecipeSync(FriendlyByteBuf buf) {
         super.writeRecipeSync(buf);
 
-        ByteBufUtils.writeCollection(buf, this.searchIngredients, (buffer, ingredient) -> ingredient.write(buffer));
+        ByteBufUtils.writeCollection(buf, this.searchIngredients, (buffer, ingredient) -> ingredient.toNetwork(buffer));
     }
 }
