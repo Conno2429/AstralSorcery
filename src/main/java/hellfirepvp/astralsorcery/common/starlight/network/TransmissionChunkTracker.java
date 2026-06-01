@@ -8,10 +8,10 @@
 
 package hellfirepvp.astralsorcery.common.starlight.network;
 
-import net.minecraft.world.IWorld;
-import net.minecraft.world.World;
-import net.minecraftforge.event.world.ChunkEvent;
-import net.minecraftforge.event.world.WorldEvent;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.event.level.ChunkEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 
 /**
@@ -35,41 +35,41 @@ public class TransmissionChunkTracker {
     }
 
     private void onChLoad(ChunkEvent.Load event) {
-        IWorld iWorld = event.getWorld();
-        if (iWorld.isRemote() || !(iWorld instanceof World)) {
+        LevelAccessor iWorld = event.getLevel();
+        if (iWorld.isClientSide() || !(iWorld instanceof Level)) {
             return;
         }
-        TransmissionWorldHandler handle = StarlightTransmissionHandler.getInstance().getWorldHandler((World) iWorld);
+        TransmissionWorldHandler handle = StarlightTransmissionHandler.getInstance().getWorldHandler((Level) iWorld);
         if (handle != null) {
             handle.informChunkLoad(event.getChunk().getPos());
         }
     }
 
     private void onChUnload(ChunkEvent.Unload event) {
-        IWorld iWorld = event.getWorld();
-        if (iWorld.isRemote() || !(iWorld instanceof World)) {
+        LevelAccessor iWorld = event.getLevel();
+        if (iWorld.isClientSide() || !(iWorld instanceof Level)) {
             return;
         }
-        TransmissionWorldHandler handle = StarlightTransmissionHandler.getInstance().getWorldHandler((World) iWorld);
+        TransmissionWorldHandler handle = StarlightTransmissionHandler.getInstance().getWorldHandler((Level) iWorld);
         if (handle != null) {
             handle.informChunkUnload(event.getChunk().getPos());
         }
     }
 
-    private void onWorldLoad(WorldEvent.Load event) {
-        IWorld iWorld = event.getWorld();
-        if (iWorld.isRemote() || !(iWorld instanceof World)) {
+    private void onWorldLoad(LevelEvent.Load event) {
+        LevelAccessor iWorld = event.getLevel();
+        if (iWorld.isClientSide() || !(iWorld instanceof Level)) {
             return;
         }
-        StarlightUpdateHandler.getInstance().informWorldLoad((World) iWorld);
+        StarlightUpdateHandler.getInstance().informWorldLoad((Level) iWorld);
     }
 
-    private void onWorldUnload(WorldEvent.Unload event) {
-        IWorld iWorld = event.getWorld();
-        if (iWorld.isRemote() || !(iWorld instanceof World)) {
+    private void onWorldUnload(LevelEvent.Unload event) {
+        LevelAccessor iWorld = event.getLevel();
+        if (iWorld.isClientSide() || !(iWorld instanceof Level)) {
             return;
         }
-        StarlightTransmissionHandler.getInstance().informWorldUnload((World) iWorld);
+        StarlightTransmissionHandler.getInstance().informWorldUnload((Level) iWorld);
     }
 
 }

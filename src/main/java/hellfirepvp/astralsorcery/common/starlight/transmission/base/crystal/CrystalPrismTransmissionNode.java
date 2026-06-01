@@ -12,11 +12,12 @@ import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.SimplePrismTransmissionNode;
 import hellfirepvp.astralsorcery.common.starlight.transmission.registry.TransmissionProvider;
-import hellfirepvp.astralsorcery.common.tile.TilePrism;
+// PORT: TilePrism (tile subsystem) not yet in build — re-add when tiles land
+//import hellfirepvp.astralsorcery.common.tile.TilePrism;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -46,11 +47,12 @@ public class CrystalPrismTransmissionNode extends SimplePrismTransmissionNode {
     }
 
     @Override
-    public void onTransmissionTick(World world, float starlightAmt, IWeakConstellation type) {
-        TilePrism prism = MiscUtils.getTileAt(world, getLocationPos(), TilePrism.class, false);
-        if (prism != null) {
-            prism.transmissionTick(starlightAmt, type);
-        }
+    public void onTransmissionTick(Level world, float starlightAmt, IWeakConstellation type) {
+        // PORT: TilePrism not yet in build — restore prism.transmissionTick(starlightAmt, type) when tiles land
+//        TilePrism prism = MiscUtils.getTileAt(world, getLocationPos(), TilePrism.class, false);
+//        if (prism != null) {
+//            prism.transmissionTick(starlightAmt, type);
+//        }
     }
 
     @Override
@@ -74,7 +76,7 @@ public class CrystalPrismTransmissionNode extends SimplePrismTransmissionNode {
     }
 
     @Override
-    public void readFromNBT(CompoundNBT compound) {
+    public void readFromNBT(CompoundTag compound) {
         super.readFromNBT(compound);
 
         this.attributes = CrystalAttributes.getCrystalAttributes(compound);
@@ -82,7 +84,7 @@ public class CrystalPrismTransmissionNode extends SimplePrismTransmissionNode {
     }
 
     @Override
-    public void writeToNBT(CompoundNBT compound) {
+    public void writeToNBT(CompoundTag compound) {
         super.writeToNBT(compound);
 
         if (this.attributes != null) {

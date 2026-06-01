@@ -10,7 +10,8 @@ package hellfirepvp.astralsorcery.common.starlight.network;
 
 import hellfirepvp.astralsorcery.common.block.base.BlockStarlightRecipient;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
-import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
+// PORT: CrystalCalculations (crystal-calc, tile-gated) not yet in build — throughput multipliers stubbed to 1F
+//import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 import hellfirepvp.astralsorcery.common.data.sync.SyncDataHolder;
 import hellfirepvp.astralsorcery.common.data.sync.server.DataLightBlockEndpoints;
 import hellfirepvp.astralsorcery.common.data.sync.server.DataLightConnections;
@@ -20,11 +21,11 @@ import hellfirepvp.astralsorcery.common.starlight.transmission.IPrismTransmissio
 import hellfirepvp.astralsorcery.common.starlight.transmission.ITransmissionReceiver;
 import hellfirepvp.astralsorcery.common.starlight.transmission.NodeConnection;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 
 import java.util.*;
 
@@ -54,14 +55,14 @@ public class TransmissionChain {
         this.sourceNode = sourceNode;
     }
 
-    public static void buildNetworkChain(World world, TransmissionWorldHandler handle, IIndependentStarlightSource source, WorldNetworkHandler netHandler, BlockPos sourcePos) {
+    public static void buildNetworkChain(Level world, TransmissionWorldHandler handle, IIndependentStarlightSource source, WorldNetworkHandler netHandler, BlockPos sourcePos) {
         TransmissionChain chain = buildFromSource(netHandler, sourcePos);
         handle.updateNetworkChainData(world, chain, source, netHandler, sourcePos);
         SyncDataHolder.executeServer(SyncDataHolder.DATA_LIGHT_CONNECTIONS, DataLightConnections.class, data -> {
-            data.updateNewConnectionsThreaded(netHandler.getWorld().getDimensionKey(), chain.getFoundConnections());
+            data.updateNewConnectionsThreaded(netHandler.getLevel().dimension(), chain.getFoundConnections());
         });
         SyncDataHolder.executeServer(SyncDataHolder.DATA_LIGHT_BLOCK_ENDPOINTS, DataLightBlockEndpoints.class, data -> {
-            data.updateNewEndpoints(netHandler.getWorld().getDimensionKey(), chain.getResolvedNormalBlockPositions());
+            data.updateNewEndpoints(netHandler.getLevel().dimension(), chain.getResolvedNormalBlockPositions());
         });
     }
 
@@ -75,11 +76,11 @@ public class TransmissionChain {
         }
 
         chain.calculateInvolvedChunks();
-        chain.resolveLoadedEndpoints(netHandler.getWorld());
+        chain.resolveLoadedEndpoints(netHandler.getLevel());
         return chain;
     }
 
-    private void resolveLoadedEndpoints(World world) {
+    private void resolveLoadedEndpoints(Level world) {
         for (BlockPos pos : uncheckedEndpointsBlock) {
             MiscUtils.executeWithChunk(world, pos, () -> {
                 BlockState state = world.getBlockState(pos);
@@ -92,11 +93,11 @@ public class TransmissionChain {
         }
     }
 
-    protected void updatePosAsResolved(World world, BlockPos pos) {
+    protected void updatePosAsResolved(Level world, BlockPos pos) {
         if (uncheckedEndpointsBlock.contains(pos) && !resolvedNormalBlockPositions.contains(pos)) {
             resolvedNormalBlockPositions.add(pos);
             SyncDataHolder.executeServer(SyncDataHolder.DATA_LIGHT_BLOCK_ENDPOINTS, DataLightBlockEndpoints.class, data -> {
-                data.updateNewEndpoint(world.getDimensionKey(), pos);
+                data.updateNewEndpoint(world.dimension(), pos);
             });
         }
     }
@@ -105,9 +106,11 @@ public class TransmissionChain {
         if (lossMultiplier <= 0.001F) return; //No. we don't transfer a part less than 0.1% of the starlight.
 
         CrystalAttributes lensProperties = node.getTransmissionProperties();
-        float lossPerc = lossMultiplier * CrystalCalculations.getThroughputMultiplier(lensProperties);
+        // PORT: CrystalCalculations not yet in build — restore getThroughputMultiplier(lensProperties)
+        // and getThroughputEffectMultiplier(lensProperties) (both default to 1F here) when crystal-calc lands
+        float lossPerc = lossMultiplier * 1F;
         float nextHopLossPerc = lossPerc * node.getTransmissionThroughputMultiplier();
-        float transmissionPerc = lossPerc * node.getTransmissionConsumptionMultiplier() * CrystalCalculations.getThroughputEffectMultiplier(lensProperties);
+        float transmissionPerc = lossPerc * node.getTransmissionConsumptionMultiplier() * 1F;
 
         List<NodeConnection<IPrismTransmissionNode>> next = node.queryNext(handler);
         float nextLoss = nextHopLossPerc / ((float) next.size());

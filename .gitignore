@@ -61,3 +61,6 @@ gradle.properties
 # Do not commit generated resources
 /src/generated/seam.py
 _score.py
+_closure.py
+_cutfiles.txt
+_build.log

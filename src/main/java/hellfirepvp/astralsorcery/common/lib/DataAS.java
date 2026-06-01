@@ -8,7 +8,8 @@
 
 package hellfirepvp.astralsorcery.common.lib;
 
-import hellfirepvp.astralsorcery.common.data.world.GatewayCache;
+// PORT: GatewayCache (gateway subsystem) not yet in build
+//import hellfirepvp.astralsorcery.common.data.world.GatewayCache;
 import hellfirepvp.astralsorcery.common.data.world.LightNetworkBuffer;
 import hellfirepvp.astralsorcery.common.data.world.RockCrystalBuffer;
 import hellfirepvp.astralsorcery.common.data.world.StorageNetworkBuffer;
@@ -27,7 +28,7 @@ public class DataAS {
 
     public static WorldCacheDomain DOMAIN_AS;
 
-    public static WorldCacheDomain.SaveKey<GatewayCache> KEY_GATEWAY_CACHE;
+//    public static WorldCacheDomain.SaveKey<GatewayCache> KEY_GATEWAY_CACHE; // PORT: re-add with GatewayCache
     public static WorldCacheDomain.SaveKey<LightNetworkBuffer> KEY_STARLIGHT_NETWORK;
     public static WorldCacheDomain.SaveKey<StorageNetworkBuffer> KEY_STORAGE_NETWORK;
     public static WorldCacheDomain.SaveKey<RockCrystalBuffer> KEY_ROCK_CRYSTAL_BUFFER;

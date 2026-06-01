@@ -15,22 +15,24 @@ import hellfirepvp.astralsorcery.common.constellation.SkyHandler;
 import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.constellation.world.WorldContext;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
-import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
-import hellfirepvp.astralsorcery.common.network.PacketChannel;
-import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
+// PORT: CrystalCalculations (crystal-calc, tile-gated), PktPlayEffect/PacketChannel (effect packet),
+// TileCollectorCrystal (tile subsystem) not yet in build — re-add + restore the stubbed bodies when they land
+//import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
+//import hellfirepvp.astralsorcery.common.network.PacketChannel;
+//import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.starlight.IIndependentStarlightSource;
 import hellfirepvp.astralsorcery.common.starlight.transmission.registry.SourceClassRegistry;
-import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
+//import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import hellfirepvp.astralsorcery.common.util.world.SkyCollectionHelper;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.world.server.ServerWorld;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.fml.LogicalSide;
 
 import javax.annotation.Nonnull;
@@ -61,7 +63,7 @@ public class IndependentCrystalSource implements IIndependentStarlightSource {
     private boolean enhanced = false;
 
     @Override
-    public float produceStarlightTick(ServerWorld world, BlockPos pos) {
+    public float produceStarlightTick(ServerLevel world, BlockPos pos) {
         if (!doesSeeSky || crystalAttributes == null) {
             return 0F;
         }
@@ -75,18 +77,21 @@ public class IndependentCrystalSource implements IIndependentStarlightSource {
             posDistribution = SkyCollectionHelper.getSkyNoiseDistribution(world, pos);
         }
 
-        if (closestOtherCollector != null && rand.nextInt(40) == 0) {
-            PktPlayEffect pkt = new PktPlayEffect(PktPlayEffect.Type.LIGHTNING)
-                    .addData(buf -> {
-                        ByteBufUtils.writeVector(buf, new Vector3(pos).add(0.5, 0.5, 0.5));
-                        ByteBufUtils.writeVector(buf, new Vector3(closestOtherCollector).add(0.5, 0.5, 0.5));
-                        buf.writeInt(this.constellation.getConstellationColor().darker().getRGB());
-                    });
-            PacketChannel.CHANNEL.sendToAllAround(pkt, PacketChannel.pointFromPos(world, pos, 32));
-        }
+        // PORT: PktPlayEffect/PacketChannel (effect packet) not yet in build — restore the LIGHTNING fx when it lands
+//        if (closestOtherCollector != null && rand.nextInt(40) == 0) {
+//            PktPlayEffect pkt = new PktPlayEffect(PktPlayEffect.Type.LIGHTNING)
+//                    .addData(buf -> {
+//                        ByteBufUtils.writeVector(buf, new Vector3(pos).add(0.5, 0.5, 0.5));
+//                        ByteBufUtils.writeVector(buf, new Vector3(closestOtherCollector).add(0.5, 0.5, 0.5));
+//                        buf.writeInt(this.constellation.getConstellationColor().darker().getRGB());
+//                    });
+//            PacketChannel.CHANNEL.sendToAllAround(pkt, PacketChannel.pointFromPos(world, pos, 32));
+//        }
 
         Function<Float, Float> distrFunction = getDistributionFunc();
-        float perc = CrystalCalculations.getCollectorCrystalCollectionRate(this);
+        // PORT: CrystalCalculations (crystal-calc, tile-gated) not yet in build — placeholder rate of 1F;
+        // restore CrystalCalculations.getCollectorCrystalCollectionRate(this) when crystal-calc lands
+        float perc = 1F;
         perc *= distrFunction.apply(0.3F + (0.7F * DayTimeHelper.getCurrentDaytimeDistribution(world)));
         perc *= collectionDstMultiplier;
         perc *= 1 + (0.3 * posDistribution);
@@ -108,16 +113,17 @@ public class IndependentCrystalSource implements IIndependentStarlightSource {
     }
 
     @Override
-    public <T extends TileEntity> boolean updateFromTileEntity(T tile) {
-        if (!(tile instanceof TileCollectorCrystal)) {
-            return true;
-        }
-        TileCollectorCrystal tcc = (TileCollectorCrystal) tile;
-        this.doesSeeSky = tcc.doesSeeSky();
-        this.doesAutoLink = !tcc.isPlayerMade(); //Structural, not player-placed.
-        this.enhanced = tcc.isEnhanced();
-        this.constellation = tcc.getAttunedConstellation();
-        this.crystalAttributes = tcc.getAttributes();
+    public <T extends BlockEntity> boolean updateFromTileEntity(T tile) {
+        // PORT: TileCollectorCrystal (tile subsystem) not yet in build — restore the state-pull when it lands
+//        if (!(tile instanceof TileCollectorCrystal)) {
+//            return true;
+//        }
+//        TileCollectorCrystal tcc = (TileCollectorCrystal) tile;
+//        this.doesSeeSky = tcc.doesSeeSky();
+//        this.doesAutoLink = !tcc.isPlayerMade(); //Structural, not player-placed.
+//        this.enhanced = tcc.isEnhanced();
+//        this.constellation = tcc.getAttunedConstellation();
+//        this.crystalAttributes = tcc.getAttributes();
         return true;
     }
 
@@ -129,7 +135,7 @@ public class IndependentCrystalSource implements IIndependentStarlightSource {
             if (other.equals(thisPos)) {
                 continue;
             }
-            double dstSq = thisPos.distanceSq(Vector3d.copy(other), false);
+            double dstSq = thisPos.distSqr(other);
             if (dstSq < minDstSq) {
                 minDstSq = dstSq;
                 closest = other;
@@ -161,7 +167,7 @@ public class IndependentCrystalSource implements IIndependentStarlightSource {
     }
 
     @Override
-    public void readFromNBT(CompoundNBT compound) {
+    public void readFromNBT(CompoundTag compound) {
         this.constellation = NBTHelper.readOptional(compound, "constellation", (nbt) -> {
             IConstellation cst = IConstellation.readFromNBT(nbt);
             if (cst instanceof IWeakConstellation) {
@@ -178,7 +184,7 @@ public class IndependentCrystalSource implements IIndependentStarlightSource {
     }
 
     @Override
-    public void writeToNBT(CompoundNBT compound) {
+    public void writeToNBT(CompoundTag compound) {
         if (crystalAttributes != null) {
             crystalAttributes.store(compound);
         }
