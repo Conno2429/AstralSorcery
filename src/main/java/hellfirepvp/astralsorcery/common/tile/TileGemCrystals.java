@@ -18,7 +18,8 @@ import hellfirepvp.astralsorcery.common.lib.TileEntityTypesAS;
 import hellfirepvp.astralsorcery.common.tile.base.TileEntityTick;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.block.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -33,15 +34,15 @@ public class TileGemCrystals extends TileEntityTick {
 
     public static final int TICK_GROWTH_CHANCE = 10_000;
 
-    public TileGemCrystals() {
-        super(TileEntityTypesAS.GEM_CRYSTAL_CLUSTER);
+    public TileGemCrystals(BlockPos pos, BlockState state) {
+        super(TileEntityTypesAS.GEM_CRYSTAL_CLUSTER, pos, state);
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        if (!getWorld().isRemote()) {
+        if (!getWorld().isClientSide()) {
             if (getGrowth().getGrowthStage() < 2 && doesSeeSky()) {
                 this.tryGrowWithChance(TICK_GROWTH_CHANCE);
             } else if (getGrowth().getGrowthStage() == 2) {
@@ -85,11 +86,11 @@ public class TileGemCrystals extends TileEntityTick {
 
     public BlockGemCrystalCluster.GrowthStageType getGrowth() {
         BlockState current = getWorld().getBlockState(getPos());
-        return current.get(BlockGemCrystalCluster.STAGE);
+        return current.getValue(BlockGemCrystalCluster.STAGE);
     }
 
     public void setGrowth(BlockGemCrystalCluster.GrowthStageType stage) {
-        BlockState next = BlocksAS.GEM_CRYSTAL_CLUSTER.getDefaultState().with(BlockGemCrystalCluster.STAGE, stage);
-        getWorld().setBlockState(getPos(), next);
+        BlockState next = BlocksAS.GEM_CRYSTAL_CLUSTER.defaultBlockState().setValue(BlockGemCrystalCluster.STAGE, stage);
+        getWorld().setBlockAndUpdate(getPos(), next);
     }
 }

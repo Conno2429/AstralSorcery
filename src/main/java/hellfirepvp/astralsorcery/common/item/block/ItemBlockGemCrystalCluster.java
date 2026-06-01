@@ -10,13 +10,10 @@ package hellfirepvp.astralsorcery.common.item.block;
 
 import hellfirepvp.astralsorcery.common.block.tile.BlockGemCrystalCluster;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.item.BlockItemUseContext;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -34,23 +31,16 @@ public class ItemBlockGemCrystalCluster extends ItemBlockCustom {
         super(block, itemProperties);
     }
 
-    @Override
-    public void fillItemGroup(ItemGroup group, NonNullList<ItemStack> items) {
-        if (isInGroup(group)) {
-            for (BlockGemCrystalCluster.GrowthStageType stage : BlockGemCrystalCluster.STAGE.getAllowedValues()) {
-                ItemStack cluster = new ItemStack(this);
-                this.setDamage(cluster, stage.ordinal());
-                items.add(cluster);
-            }
-        }
-    }
+    // PORT (1.20.1): Item#fillItemGroup/isInGroup removed — creative-tab population is now via
+    // CreativeModeTab.displayItems. The per-growth-stage cluster variants are dropped here; restore
+    // via the tab's displayItems builder if wanted.
 
     @Nullable
     @Override
-    protected BlockState getStateForPlacement(BlockItemUseContext context) {
-        BlockState toPlace = super.getStateForPlacement(context);
+    protected BlockState getPlacementState(BlockPlaceContext context) {
+        BlockState toPlace = super.getPlacementState(context);
         if (toPlace != null) {
-            return toPlace.with(BlockGemCrystalCluster.STAGE, this.getGrowthStage(context.getItem()));
+            return toPlace.setValue(BlockGemCrystalCluster.STAGE, this.getGrowthStage(context.getItemInHand()));
         }
         return null;
     }
@@ -60,20 +50,20 @@ public class ItemBlockGemCrystalCluster extends ItemBlockCustom {
         if (stack.isEmpty() || !(stack.getItem() instanceof ItemBlockGemCrystalCluster)) {
             return BlockGemCrystalCluster.GrowthStageType.STAGE_0;
         }
-        return MiscUtils.getEnumEntry(BlockGemCrystalCluster.GrowthStageType.class, this.getDamage(stack));
+        return MiscUtils.getEnumEntry(BlockGemCrystalCluster.GrowthStageType.class, stack.getDamageValue());
     }
 
     @Override
-    public String getTranslationKey(ItemStack stack) {
+    public String getDescriptionId(ItemStack stack) {
         BlockGemCrystalCluster.GrowthStageType stage = this.getGrowthStage(stack);
         switch (stage) {
             case STAGE_2_SKY:
-                return super.getTranslationKey(stack) + ".sky";
+                return super.getDescriptionId(stack) + ".sky";
             case STAGE_2_DAY:
-                return super.getTranslationKey(stack) + ".day";
+                return super.getDescriptionId(stack) + ".day";
             case STAGE_2_NIGHT:
-                return super.getTranslationKey(stack) + ".night";
+                return super.getDescriptionId(stack) + ".night";
         }
-        return super.getTranslationKey(stack);
+        return super.getDescriptionId(stack);
     }
 }

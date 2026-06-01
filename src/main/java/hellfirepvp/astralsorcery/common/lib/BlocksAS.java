@@ -97,7 +97,6 @@ public class BlocksAS {
     public static BlockAltarRadiance             ALTAR_RADIANCE;
     public static BlockAttunementAltar           ATTUNEMENT_ALTAR;
     public static BlockCelestialCrystalCluster   CELESTIAL_CRYSTAL_CLUSTER;
-    public static BlockGemCrystalCluster         GEM_CRYSTAL_CLUSTER;
     public static BlockRockCollectorCrystal      ROCK_COLLECTOR_CRYSTAL;
     public static BlockCelestialCollectorCrystal CELESTIAL_COLLECTOR_CRYSTAL;
     public static BlockLens                      LENS;
@@ -123,6 +122,7 @@ public class BlocksAS {
     */
 
     // PORT (1.20.1): hoisted out of the gated block — their block classes are in the build cut.
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockGemCrystalCluster GEM_CRYSTAL_CLUSTER;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockSpectralRelay    SPECTRAL_RELAY;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockFlareLight       FLARE_LIGHT;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockTranslucentBlock TRANSLUCENT_BLOCK;

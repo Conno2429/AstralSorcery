@@ -18,25 +18,31 @@ import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.tile.TileGemCrystals;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.block.*;
-import net.minecraft.block.material.Material;
-import net.minecraft.item.BlockItem;
-import net.minecraft.pathfinding.PathType;
-import net.minecraft.state.EnumProperty;
-import net.minecraft.state.StateContainer;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.Direction;
-import net.minecraft.util.IStringSerializable;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.util.math.shapes.ISelectionContext;
-import net.minecraft.util.math.shapes.VoxelShape;
-import net.minecraft.util.math.shapes.VoxelShapes;
-import net.minecraft.world.IBlockReader;
-import net.minecraft.world.IWorld;
-import net.minecraft.world.IWorldReader;
-import net.minecraft.world.World;
-import net.minecraftforge.common.ToolType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.core.Direction;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.Level;
 
 import javax.annotation.Nullable;
 import java.awt.*;
@@ -49,23 +55,25 @@ import java.util.Locale;
  * Created by HellFirePvP
  * Date: 16.11.2019 / 10:06
  */
-public class BlockGemCrystalCluster extends ContainerBlock implements CustomItemBlock {
+public class BlockGemCrystalCluster extends BaseEntityBlock implements CustomItemBlock {
 
-    private static final VoxelShape STAGE_0       = Block.makeCuboidShape(4, 0, 4, 12,  6, 12);
-    private static final VoxelShape STAGE_1       = Block.makeCuboidShape(4, 0, 4, 12,  8, 12);
-    private static final VoxelShape STAGE_2_SKY   = Block.makeCuboidShape(5, 0, 5, 11, 10, 11);
-    private static final VoxelShape STAGE_2_DAY   = Block.makeCuboidShape(4, 0, 4, 12, 10, 12);
-    private static final VoxelShape STAGE_2_NIGHT = Block.makeCuboidShape(5, 0, 5, 11,  8, 11);
+    private static final VoxelShape STAGE_0       = Block.box(4, 0, 4, 12,  6, 12);
+    private static final VoxelShape STAGE_1       = Block.box(4, 0, 4, 12,  8, 12);
+    private static final VoxelShape STAGE_2_SKY   = Block.box(5, 0, 5, 11, 10, 11);
+    private static final VoxelShape STAGE_2_DAY   = Block.box(4, 0, 4, 12, 10, 12);
+    private static final VoxelShape STAGE_2_NIGHT = Block.box(5, 0, 5, 11,  8, 11);
 
     public static final EnumProperty<GrowthStageType> STAGE = EnumProperty.create("stage", GrowthStageType.class);
 
     public BlockGemCrystalCluster() {
-        super(Properties.create(Material.GLASS, CollectorCrystalType.ROCK_CRYSTAL.getMaterialColor())
-                .hardnessAndResistance(3, 3)
-                .harvestTool(ToolType.PICKAXE)
-                .harvestLevel(1)
+        // 1.20.1: harvestTool(ToolType.PICKAXE)/harvestLevel dropped (harvest is tag-driven now);
+        // Material.GLASS dropped -> mapColor()+default solidity; OffsetType.XZ now set via Properties.
+        super(BlockBehaviour.Properties.of()
+                .mapColor(CollectorCrystalType.ROCK_CRYSTAL.getMaterialColor())
+                .strength(3, 3)
                 .sound(SoundType.GLASS)
-                .setLightLevel((state) -> 6));
+                .lightLevel((state) -> 6)
+                .offsetType(BlockBehaviour.OffsetType.XZ));
     }
 
     @Override
@@ -74,15 +82,15 @@ public class BlockGemCrystalCluster extends ContainerBlock implements CustomItem
     }
 
     @Override
-    protected void fillStateContainer(StateContainer.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(STAGE);
     }
 
     @Override
-    public VoxelShape getShape(BlockState state, IBlockReader world, BlockPos pos, ISelectionContext context) {
-        Vector3d offset = state.getOffset(world, pos);
-        VoxelShape shape = VoxelShapes.fullCube();
-        switch (state.get(STAGE)) {
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        Vec3 offset = state.getOffset(world, pos);
+        VoxelShape shape = Shapes.block();
+        switch (state.getValue(STAGE)) {
             case STAGE_0:
                 shape = STAGE_0;
                 break;
@@ -99,66 +107,60 @@ public class BlockGemCrystalCluster extends ContainerBlock implements CustomItem
                 shape = STAGE_2_NIGHT;
                 break;
         }
-        return shape.withOffset(offset.x, offset.y, offset.z);
+        return shape.move(offset.x, offset.y, offset.z);
     }
 
     @Override
-    public OffsetType getOffsetType() {
-        return OffsetType.XZ;
-    }
-
-    /*
-    TODO custom states via state container
-    @Override
-    public Vector3d getOffset(BlockState state, IBlockReader world, BlockPos pos) {
-        return super.getOffset(state, world, pos).mul(0.7, 0.7, 0.7);
-    }*/
-
-    @Override
-    public BlockState updatePostPlacement(BlockState state, Direction placedAgainst, BlockState facingState, IWorld world, BlockPos pos, BlockPos facingPos) {
-        if (!this.isValidPosition(state, world, pos)) {
-            return Blocks.AIR.getDefaultState();
+    public BlockState updateShape(BlockState state, Direction placedAgainst, BlockState facingState, LevelAccessor world, BlockPos pos, BlockPos facingPos) {
+        if (!this.canSurvive(state, world, pos)) {
+            return Blocks.AIR.defaultBlockState();
         }
         return state;
     }
 
     @Override
-    public boolean isValidPosition(BlockState state, IWorldReader world, BlockPos pos) {
-        return hasSolidSideOnTop(world, pos.down());
+    public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
+        return canSupportRigidBlock(world, pos.below());
     }
 
     @Override
-    public void onReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean isMoving) {
+    public void onRemove(BlockState state, Level world, BlockPos pos, BlockState newState, boolean isMoving) {
         if (state.getBlock() != newState.getBlock()) {
-            super.onReplaced(state, world, pos, newState, isMoving);
+            super.onRemove(state, world, pos, newState, isMoving);
 
             PktPlayEffect effect = new PktPlayEffect(PktPlayEffect.Type.GEM_CRYSTAL_BREAK)
                     .addData(buf -> {
                         ByteBufUtils.writeVector(buf, new Vector3(pos).add(state.getOffset(world, pos)));
-                        buf.writeInt(state.get(STAGE).ordinal());
+                        buf.writeInt(state.getValue(STAGE).ordinal());
                     });
             PacketChannel.CHANNEL.sendToAllAround(effect, PacketChannel.pointFromPos(world, pos, 32));
         }
     }
 
     @Override
-    public boolean allowsMovement(BlockState state, IBlockReader worldIn, BlockPos pos, PathType type) {
+    public boolean isPathfindable(BlockState state, BlockGetter worldIn, BlockPos pos, PathComputationType type) {
         return false;
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Nullable
     @Override
-    public TileEntity createNewTileEntity(IBlockReader world) {
-        return new TileGemCrystals();
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new TileGemCrystals(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return (lvl, p, st, tile) -> ((TileGemCrystals) tile).tick();
     }
 
 
-    public static enum GrowthStageType implements IStringSerializable {
+    public static enum GrowthStageType implements StringRepresentable {
 
         STAGE_0      (0, Color.WHITE),
         STAGE_1      (1, Color.WHITE),
@@ -182,7 +184,7 @@ public class BlockGemCrystalCluster extends ContainerBlock implements CustomItem
             return growthStage;
         }
 
-        public GrowthStageType grow(World world) {
+        public GrowthStageType grow(Level world) {
             if (this == STAGE_0) {
                 return STAGE_1;
             }
@@ -207,13 +209,13 @@ public class BlockGemCrystalCluster extends ContainerBlock implements CustomItem
         }
 
         @Override
-        public String getString() {
+        public String getSerializedName() {
             return name().toLowerCase(Locale.ROOT);
         }
 
         @Override
         public String toString() {
-            return this.getString();
+            return this.getSerializedName();
         }
     }
 }
