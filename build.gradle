@@ -695,6 +695,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/cmd/sub/CommandMaximizeAll.java'
     include 'hellfirepvp/astralsorcery/common/cmd/sub/CommandAttune.java'
     include 'hellfirepvp/astralsorcery/common/cmd/sub/CommandConstellation.java'
+    include 'hellfirepvp/astralsorcery/common/cmd/sub/CommandProgress.java'
+    include 'hellfirepvp/astralsorcery/common/cmd/CommandAstralSorcery.java'
     include 'hellfirepvp/astralsorcery/common/cmd/argument/ArgumentTypeConstellation.java'
     include 'hellfirepvp/astralsorcery/common/crafting/recipe/GatedRecipe.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/perk/group/PerkPointHaloRenderGroup.java'
