@@ -14,7 +14,7 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 //import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
 import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
-//import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
+import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
 import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
@@ -52,7 +52,7 @@ public class RegistriesAS {
 
     public static IForgeRegistry<IConstellation> REGISTRY_CONSTELLATIONS;
     //public static IForgeRegistry<ConstellationEffectProvider> REGISTRY_CONSTELLATION_EFFECT;
-    //public static IForgeRegistry<MantleEffect> REGISTRY_MANTLE_EFFECT;
+    public static IForgeRegistry<MantleEffect> REGISTRY_MANTLE_EFFECT;
     public static IForgeRegistry<EngravingEffect> REGISTRY_ENGRAVING_EFFECT;
     public static IForgeRegistry<StructureType> REGISTRY_STRUCTURE_TYPES;
     public static IForgeRegistry<PerkAttributeType> REGISTRY_PERK_ATTRIBUTE_TYPES;

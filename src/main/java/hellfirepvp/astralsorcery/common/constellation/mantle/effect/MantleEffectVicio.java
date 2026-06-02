@@ -21,8 +21,8 @@ import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
 import hellfirepvp.astralsorcery.common.perk.node.key.KeyMantleFlight;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -46,20 +46,20 @@ public class MantleEffectVicio extends MantleEffect {
     }
 
     @Override
-    protected void tickServer(PlayerEntity player) {
+    protected void tickServer(Player player) {
         super.tickServer(player);
 
         PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
         if (prog.getPerkData().hasPerkEffect(p -> p instanceof KeyMantleFlight) &&
                 AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, CONFIG.chargeCost.get(), true)) {
-            boolean prev = player.abilities.allowFlying;
-            player.abilities.allowFlying = true;
+            boolean prev = player.getAbilities().mayfly;
+            player.getAbilities().mayfly = true;
             if (!prev) {
-                player.sendPlayerAbilities();
+                player.onUpdateAbilities();
             }
 
             EventHelperTemporaryFlight.allowFlight(player, 20);
-            if (player.abilities.isFlying && !player.isOnGround() && player.ticksExisted % 20 == 0) {
+            if (player.getAbilities().flying && !player.onGround() && player.tickCount % 20 == 0) {
                 if (!PlayerAffectionFlags.isPlayerAffected(player, CEffectVicio.FLAG)) {
                     AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, CONFIG.chargeCost.get(), false);
                 }
@@ -69,11 +69,11 @@ public class MantleEffectVicio extends MantleEffect {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    protected void tickClient(PlayerEntity player) {
+    protected void tickClient(Player player) {
         super.tickClient(player);
 
-        if (player.isElytraFlying() || (!(player.isCreative() || player.isSpectator()) && player.abilities.isFlying)) {
-            if (!Minecraft.getInstance().gameSettings.getPointOfView().func_243193_b()) {
+        if (player.isFallFlying() || (!(player.isCreative() || player.isSpectator()) && player.getAbilities().flying)) {
+            if (!Minecraft.getInstance().options.getCameraType().isMirrored()) {
                 this.playCapeSparkles(player, 0.1F);
             } else {
                 this.playCapeSparkles(player, 0.7F);
@@ -86,18 +86,18 @@ public class MantleEffectVicio extends MantleEffect {
     @Nonnull
     @Override
     @OnlyIn(Dist.CLIENT)
-    protected FXFacingParticle spawnFacingParticle(PlayerEntity player, Vector3 at) {
-        if (player.isElytraFlying() || (!(player.isCreative() || player.isSpectator()) && player.abilities.isFlying)) {
-            at.subtract(player.getMotion().mul(1.5, 1.5, 1.5));
+    protected FXFacingParticle spawnFacingParticle(Player player, Vector3 at) {
+        if (player.isFallFlying() || (!(player.isCreative() || player.isSpectator()) && player.getAbilities().flying)) {
+            at.subtract(player.getDeltaMovement().multiply(1.5, 1.5, 1.5));
         }
         return super.spawnFacingParticle(player, at);
     }
 
-    public static boolean isUsableElytra(ItemStack elytraStack, PlayerEntity wearingEntity) {
+    public static boolean isUsableElytra(ItemStack elytraStack, Player wearingEntity) {
         if (elytraStack.getItem() instanceof ItemMantle) {
             MantleEffect effect = ItemMantle.getEffect(wearingEntity, ConstellationsAS.vicio);
             PlayerProgress progress;
-            if (wearingEntity.getEntityWorld().isRemote()) {
+            if (wearingEntity.level().isClientSide()) {
                 progress = ResearchHelper.getClientProgress();
             } else {
                 progress = ResearchHelper.getProgress(wearingEntity, LogicalSide.SERVER);

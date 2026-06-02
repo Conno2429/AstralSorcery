@@ -8,14 +8,16 @@
 
 package hellfirepvp.astralsorcery.common.constellation;
 
-// PORT (1.20.1, reduced big-bang): getConstellationEffect()/getMantleEffect() are cut — their
-// element types (ConstellationEffectProvider, mantle.MantleEffect) and the backing RegistriesAS
-// fields pull the client-effect/render subsystem. Restore both when that subsystem lands.
+// PORT (1.20.1, reduced big-bang): getConstellationEffect() is still cut — its element type
+// (ConstellationEffectProvider) and backing RegistriesAS field pull the constellation-effect
+// subsystem. getMantleEffect() restored (#50, mantle subsystem landed).
 //import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
-//import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
-//import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+
+import javax.annotation.Nullable;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -31,10 +33,10 @@ public interface IWeakConstellation extends IConstellation {
     //    return RegistriesAS.REGISTRY_CONSTELLATION_EFFECT.getValue(this.getRegistryName());
     //}
 
-    //@Nullable
-    //default public MantleEffect getMantleEffect() {
-    //    return RegistriesAS.REGISTRY_MANTLE_EFFECT.getValue(this.getRegistryName());
-    //}
+    @Nullable
+    default public MantleEffect getMantleEffect() {
+        return RegistriesAS.REGISTRY_MANTLE_EFFECT.getValue(this.getRegistryName());
+    }
 
     default public MutableComponent getInfoRitualEffect() {
         return Component.translatable(this.getTranslationKey() + ".ritual");
