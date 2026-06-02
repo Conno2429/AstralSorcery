@@ -8,7 +8,9 @@
 
 package hellfirepvp.astralsorcery.client.event;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.systems.RenderSystem;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.resource.BlockAtlasTexture;
@@ -20,17 +22,16 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.item.base.PerkExperienceRevealer;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.Hand;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.network.chat.Component;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.LogicalSide;
-import org.lwjgl.opengl.GL11;
 
 import java.util.EnumSet;
 
@@ -57,8 +58,10 @@ public class PerkExperienceRenderer implements ITickHandler {
         bus.addListener(EventPriority.HIGH, this::onRenderOverlay);
     }
 
-    private void onRenderOverlay(RenderGameOverlayEvent.Post event) {
-        if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) {
+    private void onRenderOverlay(RenderGuiOverlayEvent.Post event) {
+        // PORT (1.20.1): RenderGameOverlayEvent.ElementType.ALL has no exact equivalent (per-overlay
+        // event now) — anchor on the HOTBAR overlay's Post so this fires once near the end.
+        if (event.getOverlay() != VanillaGuiOverlay.HOTBAR.type()) {
             return;
         }
         if (this.visibilityReveal <= 0) {
@@ -68,18 +71,17 @@ public class PerkExperienceRenderer implements ITickHandler {
             return;
         }
 
-        MatrixStack renderStack = event.getMatrixStack();
-        PlayerEntity player = Minecraft.getInstance().player;
+        PoseStack renderStack = event.getGuiGraphics().pose();
+        Player player = Minecraft.getInstance().player;
         float frameHeight  = 128F;
         float frameWidth   =  32F;
         float frameOffsetX =   0F;
         float frameOffsetY =   5F;
 
         RenderSystem.enableBlend();
-        RenderSystem.disableAlphaTest();
 
         TexturesAS.TEX_OVERLAY_EXP_FRAME.bindTexture();
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, frameOffsetX, frameOffsetY, 10, frameWidth, frameHeight)
                     .color(1F, 1F, 1F, visibilityReveal * 0.9F)
                     .draw();
@@ -93,7 +95,7 @@ public class PerkExperienceRenderer implements ITickHandler {
         float expOffsetY =  27.5F + (1F - perc) * 78F;
 
         TexturesAS.TEX_OVERLAY_EXP_BAR.bindTexture();
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, expOffsetX, expOffsetY, 10, expWidth, expHeight)
                     .color(1F, 0.9F, 0F, visibilityReveal * 0.9F)
                     .tex(0, 0, 1, 1 - perc)
@@ -101,10 +103,10 @@ public class PerkExperienceRenderer implements ITickHandler {
         });
 
         String strLevel = String.valueOf(perkData.getPerkLevel(player, LogicalSide.CLIENT));
-        StringTextComponent txtLevel = new StringTextComponent(strLevel);
-        int strLength = Minecraft.getInstance().fontRenderer.getStringPropertyWidth(txtLevel);
+        Component txtLevel = Component.literal(strLevel);
+        int strLength = Minecraft.getInstance().font.width(txtLevel);
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(15 - (strLength / 2F), 94, 20);
         renderStack.scale(1.2F, 1.2F, 1F);
         int c = 0x00DDDDDD;
@@ -112,23 +114,23 @@ public class PerkExperienceRenderer implements ITickHandler {
         if (visibilityReveal > 0.1E-4) {
             RenderingDrawUtils.renderStringAt(txtLevel, renderStack, null, c, true);
         }
-        renderStack.pop();
+        renderStack.popPose();
 
         BlockAtlasTexture.getInstance().bindTexture();
     }
 
     @Override
     public void tick(TickEvent.Type type, Object... context) {
-        PlayerEntity player = Minecraft.getInstance().player;
+        Player player = Minecraft.getInstance().player;
         if (player != null) {
-            ItemStack held = player.getHeldItem(Hand.MAIN_HAND);
+            ItemStack held = player.getItemInHand(InteractionHand.MAIN_HAND);
             if (!held.isEmpty() &&
                     held.getItem() instanceof PerkExperienceRevealer &&
                     ((PerkExperienceRevealer) held.getItem()).shouldReveal(held)) {
                 revealExperience(20);
             }
 
-            held = player.getHeldItem(Hand.OFF_HAND);
+            held = player.getItemInHand(InteractionHand.OFF_HAND);
             if (!held.isEmpty() &&
                     held.getItem() instanceof PerkExperienceRevealer &&
                     ((PerkExperienceRevealer) held.getItem()).shouldReveal(held)) {
