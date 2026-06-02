@@ -8,13 +8,13 @@
 
 package hellfirepvp.astralsorcery.client.util.obj;
 
-import com.mojang.blaze3d.vertex.IVertexBuilder;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.lib.RenderTypesAS;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.vertex.VertexBuffer;
-import net.minecraft.resources.IResource;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.opengl.GL11;
@@ -62,8 +62,9 @@ public class WavefrontObject {
         this.fileName = resource.toString();
 
         try {
-            IResource res = Minecraft.getInstance().getResourceManager().getResource(resource);
-            loadObjModel(res.getInputStream());
+            // PORT (1.20.1): ResourceManager#getResource(rl) now returns Optional<Resource>; the
+            // ResourceProvider#open(rl) shim opens the top resource's InputStream directly.
+            loadObjModel(Minecraft.getInstance().getResourceManager().open(resource));
         } catch (IOException e) {
             throw new ModelFormatException("IO Exception reading model format", e);
         }
@@ -80,6 +81,12 @@ public class WavefrontObject {
 
     public int getGLDrawingMode() {
         return gLDrawingMode;
+    }
+
+    // PORT (1.20.1): BufferBuilder#begin no longer takes a GL primitive int; map the parsed
+    // GL drawing mode to the VertexFormat.Mode the new buffer API expects.
+    private VertexFormat.Mode getDrawMode() {
+        return this.gLDrawingMode == GL11.GL_QUADS ? VertexFormat.Mode.QUADS : VertexFormat.Mode.TRIANGLES;
     }
 
     private void loadObjModel(InputStream inputStream) throws ModelFormatException {
@@ -140,45 +147,52 @@ public class WavefrontObject {
 
     @OnlyIn(Dist.CLIENT)
     public VertexBuffer batch(BufferBuilder buf) {
-        VertexBuffer vbo = new VertexBuffer(RenderTypesAS.POSITION_COLOR_TEX_NORMAL);
+        VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
         if (this.getGLDrawingMode() == 0) {
             return vbo;
         }
-        buf.begin(this.getGLDrawingMode(), RenderTypesAS.POSITION_COLOR_TEX_NORMAL);
+        buf.begin(this.getDrawMode(), RenderTypesAS.POSITION_COLOR_TEX_NORMAL);
         this.render(buf);
-        buf.finishDrawing();
-        vbo.upload(buf);
+        uploadTo(vbo, buf);
         return vbo;
     }
 
     @OnlyIn(Dist.CLIENT)
     public VertexBuffer batchOnly(BufferBuilder buf, String... groups) {
-        VertexBuffer vbo = new VertexBuffer(RenderTypesAS.POSITION_COLOR_TEX_NORMAL);
+        VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
         if (this.getGLDrawingMode() == 0) {
             return vbo;
         }
-        buf.begin(this.getGLDrawingMode(), RenderTypesAS.POSITION_COLOR_TEX_NORMAL);
+        buf.begin(this.getDrawMode(), RenderTypesAS.POSITION_COLOR_TEX_NORMAL);
         this.renderOnly(buf, groups);
-        buf.finishDrawing();
-        vbo.upload(buf);
+        uploadTo(vbo, buf);
         return vbo;
     }
 
     @OnlyIn(Dist.CLIENT)
     public VertexBuffer batchExcept(BufferBuilder buf, String... excludedGroupNames) {
-        VertexBuffer vbo = new VertexBuffer(RenderTypesAS.POSITION_COLOR_TEX_NORMAL);
+        VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
         if (this.getGLDrawingMode() == 0) {
             return vbo;
         }
-        buf.begin(this.getGLDrawingMode(), RenderTypesAS.POSITION_COLOR_TEX_NORMAL);
+        buf.begin(this.getDrawMode(), RenderTypesAS.POSITION_COLOR_TEX_NORMAL);
         this.renderExcept(buf, excludedGroupNames);
-        buf.finishDrawing();
-        vbo.upload(buf);
+        uploadTo(vbo, buf);
         return vbo;
     }
 
+    // PORT (1.20.1): BufferBuilder#finishDrawing()+VertexBuffer#upload(BufferBuilder) became
+    // end()->RenderedBuffer + bind()/upload(RenderedBuffer)/unbind().
     @OnlyIn(Dist.CLIENT)
-    public void render(IVertexBuilder vb) {
+    private static void uploadTo(VertexBuffer vbo, BufferBuilder buf) {
+        BufferBuilder.RenderedBuffer rendered = buf.end();
+        vbo.bind();
+        vbo.upload(rendered);
+        VertexBuffer.unbind();
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public void render(VertexConsumer vb) {
         for (GroupObject groupObject : groupObjects) {
             groupObject.render(vb);
         }
