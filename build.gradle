@@ -997,6 +997,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/constellation/effect/ConstellationEffectRegistry.java'
     include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectAevitas.java'
     include 'hellfirepvp/astralsorcery/common/constellation/effect/base/CEffectAbstractList.java'
+    // Phase 2: spawn-arm follow-on — ListEntries (calls now-live EntityUtils.canEntitySpawnHere)
+    include 'hellfirepvp/astralsorcery/common/constellation/effect/base/ListEntries.java'
     include 'hellfirepvp/astralsorcery/common/constellation/engraving/EngravedStarMap.java'
     include 'hellfirepvp/astralsorcery/common/constellation/engraving/EngravingEffect.java'
     include 'hellfirepvp/astralsorcery/common/crafting/custom/RecipeDyeableChangeColor.java'
