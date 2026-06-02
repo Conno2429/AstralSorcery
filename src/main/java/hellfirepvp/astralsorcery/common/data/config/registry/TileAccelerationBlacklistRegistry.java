@@ -15,7 +15,13 @@ import hellfirepvp.astralsorcery.common.tile.*;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import hellfirepvp.astralsorcery.common.tile.base.network.TileSourceBase;
 import hellfirepvp.astralsorcery.common.tile.base.network.TileTransmissionBase;
-import net.minecraft.tileentity.*;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -36,8 +42,14 @@ public class TileAccelerationBlacklistRegistry extends ConfigDataAdapter<TileAcc
 
     private TileAccelerationBlacklistRegistry() {}
 
-    public boolean canBeInfluenced(TileEntity tile) {
-        if (!(tile instanceof ITickableTileEntity)) {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public boolean canBeInfluenced(BlockEntity tile) {
+        // 1.17+ removed the ITickableTileEntity marker & the global tickable-tile list; ticking is now driven
+        // by the block's BlockEntityTicker. Only tiles whose block actually supplies a ticker can be influenced.
+        BlockState state = tile.getBlockState();
+        Level level = tile.getLevel();
+        if (level == null || !(state.getBlock() instanceof EntityBlock entityBlock) ||
+                entityBlock.getTicker(level, state, (BlockEntityType) tile.getType()) == null) {
             return false;
         }
 
@@ -59,7 +71,7 @@ public class TileAccelerationBlacklistRegistry extends ConfigDataAdapter<TileAcc
         return true;
     }
 
-    public void addErrored(TileEntity tile) {
+    public void addErrored(BlockEntity tile) {
         if (tile != null && !this.erroredTiles.contains(tile.getClass())) {
             this.erroredTiles.add(tile.getClass());
         }
@@ -68,8 +80,8 @@ public class TileAccelerationBlacklistRegistry extends ConfigDataAdapter<TileAcc
     @Override
     public List<TileAccelerationBlacklistEntry> getDefaultValues() {
         return Lists.newArrayList(
-                new TileAccelerationBlacklistEntry(PistonTileEntity.class.getName()),
-                new TileAccelerationBlacklistEntry(LockableLootTileEntity.class.getName()),
+                new TileAccelerationBlacklistEntry(PistonMovingBlockEntity.class.getName()),
+                new TileAccelerationBlacklistEntry(RandomizableContainerBlockEntity.class.getName()),
 
                 // Accelerating storage system components looks like a bad idea
                 new TileAccelerationBlacklistEntry("appeng"),
@@ -81,15 +93,15 @@ public class TileAccelerationBlacklistRegistry extends ConfigDataAdapter<TileAcc
 
                 // Bad news for potentially various reasons
                 new TileAccelerationBlacklistEntry(TileAltar.class.getName()),
-                new TileAccelerationBlacklistEntry(TileAttunementAltar.class.getName()),
+                // TODO port-restore: TileAttunementAltar not yet in build (render-gated tile arm)
                 new TileAccelerationBlacklistEntry(TileObservatory.class.getName()),
                 new TileAccelerationBlacklistEntry(TileRitualLink.class.getName()),
                 new TileAccelerationBlacklistEntry(TileRitualPedestal.class.getName()),
                 new TileAccelerationBlacklistEntry(TileSpectralRelay.class.getName()),
                 new TileAccelerationBlacklistEntry(TileTelescope.class.getName()),
                 new TileAccelerationBlacklistEntry(TileTranslucentBlock.class.getName()),
-                new TileAccelerationBlacklistEntry(TileTreeBeaconComponent.class.getName()),
-                new TileAccelerationBlacklistEntry(TileVanishing.class.getName())
+                new TileAccelerationBlacklistEntry(TileTreeBeaconComponent.class.getName())
+                // TODO port-restore: TileVanishing not yet in build (render-gated tile arm)
         );
     }
 

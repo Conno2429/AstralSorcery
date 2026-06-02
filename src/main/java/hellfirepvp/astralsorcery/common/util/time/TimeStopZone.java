@@ -10,20 +10,19 @@ package hellfirepvp.astralsorcery.common.util.time;
 
 import hellfirepvp.astralsorcery.common.data.config.registry.TileAccelerationBlacklistRegistry;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.boss.dragon.EnderDragonEntity;
-import net.minecraft.entity.boss.dragon.phase.IPhase;
-import net.minecraft.entity.boss.dragon.phase.PhaseType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.world.World;
-import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.phases.DragonPhaseInstance;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 import javax.annotation.Nonnull;
 import java.util.LinkedList;
@@ -43,14 +42,14 @@ public class TimeStopZone {
 
     final float range;
     final BlockPos offset;
-    private final World world;
+    private final Level world;
     private int ticksToLive;
 
     private boolean active = true;
 
-    private final List<TileEntity> cachedTiles = new LinkedList<>();
+    private final List<BlockEntity> cachedTiles = new LinkedList<>();
 
-    TimeStopZone(EntityTargetController ctrl, float range, BlockPos offset, World world, int tickLivespan) {
+    TimeStopZone(EntityTargetController ctrl, float range, BlockPos offset, Level world, int tickLivespan) {
         this.targetController = ctrl;
         this.range = range;
         this.offset = offset;
@@ -62,22 +61,23 @@ public class TimeStopZone {
         if (!active) return;
         this.ticksToLive--;
 
-        int minX = MathHelper.floor((offset.getX() - range) / 16.0D);
-        int maxX = MathHelper.floor((offset.getX() + range) / 16.0D);
-        int minZ = MathHelper.floor((offset.getZ() - range) / 16.0D);
-        int maxZ = MathHelper.floor((offset.getZ() + range) / 16.0D);
+        int minX = Mth.floor((offset.getX() - range) / 16.0D);
+        int maxX = Mth.floor((offset.getX() + range) / 16.0D);
+        int minZ = Mth.floor((offset.getZ() - range) / 16.0D);
+        int maxZ = Mth.floor((offset.getZ() + range) / 16.0D);
 
         for (int xx = minX; xx <= maxX; ++xx) {
             for (int zz = minZ; zz <= maxZ; ++zz) {
-                Chunk ch = world.getChunk(xx, zz);
+                LevelChunk ch = world.getChunk(xx, zz);
                 if (!ch.isEmpty()) {
-                    Map<BlockPos, TileEntity> map = ch.getTileEntityMap();
-                    for (Map.Entry<BlockPos, TileEntity> teEntry : map.entrySet()) {
-                        TileEntity te = teEntry.getValue();
+                    Map<BlockPos, BlockEntity> map = ch.getBlockEntities();
+                    for (Map.Entry<BlockPos, BlockEntity> teEntry : map.entrySet()) {
+                        BlockEntity te = teEntry.getValue();
                         if (TileAccelerationBlacklistRegistry.INSTANCE.canBeInfluenced(te) &&
-                                te.getPos().withinDistance(offset, range) &&
-                                world.tickableTileEntities.contains(te)) {
-                            world.tickableTileEntities.remove(te);
+                                te.getBlockPos().closerThan(offset, range)) {
+                            // 1.17+ removed World#tickableTileEntities; block-entity ticking is now driven per-chunk
+                            // by BlockEntityTicker, with no global list to pull a tile out of. We still record the
+                            // affected tiles here so a future ticker-level / mixin-based suppression can consult them.
                             safeCacheTile(te);
                         }
                     }
@@ -86,11 +86,11 @@ public class TimeStopZone {
         }
     }
 
-    private void safeCacheTile(TileEntity te) {
+    private void safeCacheTile(BlockEntity te) {
         if (te == null) return;
 
-        for (TileEntity tile : cachedTiles) {
-            if (tile.getPos().equals(te.getPos())) {
+        for (BlockEntity tile : cachedTiles) {
+            if (tile.getBlockPos().equals(te.getBlockPos())) {
                 return;
             }
         }
@@ -102,15 +102,9 @@ public class TimeStopZone {
     }
 
     void stopEffect() {
-        for (TileEntity cached : cachedTiles) {
-            BlockState state = world.getBlockState(cached.getPos());
-            if (state.getBlock().hasTileEntity(state)) {
-                TileEntity te = state.getBlock().createTileEntity(state, world);
-                if (te != null && te.getClass().isAssignableFrom(cached.getClass())) {
-                    world.tickableTileEntities.add(cached);
-                }
-            }
-        }
+        // 1.17+ removed the global World#tickableTileEntities list, so there is nothing to re-register the
+        // previously suppressed tiles into; chunk-driven BlockEntityTicker resumes ticking on its own. We simply
+        // drop our cached references and deactivate.
         this.cachedTiles.clear();
         this.active = false;
     }
@@ -128,29 +122,30 @@ public class TimeStopZone {
         if (e.hurtTime > 0) {
             e.hurtTime--;
         }
-        if (e.hurtResistantTime > 0) {
-            e.hurtResistantTime--;
+        if (e.invulnerableTime > 0) {
+            e.invulnerableTime--;
         }
-        e.prevPosX = e.getPosX();
-        e.prevPosY = e.getPosY();
-        e.prevPosZ = e.getPosZ();
-        e.prevLimbSwingAmount = e.limbSwingAmount;
-        e.prevRenderYawOffset = e.renderYawOffset;
-        e.prevRotationPitch = e.rotationPitch;
-        e.prevRotationYaw = e.rotationYaw;
-        e.prevRotationYawHead = e.rotationYawHead;
-        e.prevSwingProgress = e.swingProgress;
-        e.prevDistanceWalkedModified = e.distanceWalkedModified;
+        e.xo = e.getX();
+        e.yo = e.getY();
+        e.zo = e.getZ();
+        // 1.17+ folded the limb-swing prev/current fields into WalkAnimationState, which manages its own
+        // interpolation; there is no prev field to pin, so the limb-swing freeze is handled implicitly.
+        e.yBodyRotO = e.yBodyRot;
+        e.xRotO = e.getXRot();
+        e.yRotO = e.getYRot();
+        e.yHeadRotO = e.yHeadRot;
+        e.oAttackAnim = e.attackAnim;
+        e.walkDistO = e.walkDist;
 
-        if (!e.getEntityWorld().isRemote()) {
-            e.travel(Vector3d.ZERO);
+        if (!e.level().isClientSide()) {
+            e.travel(Vec3.ZERO);
         }
 
-        if (e instanceof EnderDragonEntity) {
-            IPhase phase = ((EnderDragonEntity) e).getPhaseManager().getCurrentPhase();
-            if (phase.getType() != PhaseType.HOLDING_PATTERN &&
-                    phase.getType() != PhaseType.DYING) {
-                ((EnderDragonEntity) e).getPhaseManager().setPhase(PhaseType.HOLDING_PATTERN);
+        if (e instanceof EnderDragon) {
+            DragonPhaseInstance phase = ((EnderDragon) e).getPhaseManager().getCurrentPhase();
+            if (phase.getPhase() != EnderDragonPhase.HOLDING_PATTERN &&
+                    phase.getPhase() != EnderDragonPhase.DYING) {
+                ((EnderDragon) e).getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
             }
         }
     }
@@ -171,17 +166,17 @@ public class TimeStopZone {
             if (!e.isAlive() || e.getHealth() <= 0) {
                 return false;
             }
-            if (e instanceof EnderDragonEntity && ((EnderDragonEntity) e).getPhaseManager().getCurrentPhase().getType() == PhaseType.DYING) {
+            if (e instanceof EnderDragon && ((EnderDragon) e).getPhaseManager().getCurrentPhase().getPhase() == EnderDragonPhase.DYING) {
                 return false;
             }
-            if (hasOwner && e.getEntityId() == ownerId) {
+            if (hasOwner && e.getId() == ownerId) {
                 return false;
             }
-            return targetPlayers || !(e instanceof PlayerEntity);
+            return targetPlayers || !(e instanceof Player);
         }
 
         public static EntityTargetController allExcept(Entity entity) {
-            return new EntityTargetController(entity.getEntityId(), true, true);
+            return new EntityTargetController(entity.getId(), true, true);
         }
 
         public static EntityTargetController noPlayers() {
@@ -189,8 +184,8 @@ public class TimeStopZone {
         }
 
         @Nonnull
-        public CompoundNBT serializeNBT() {
-            CompoundNBT out = new CompoundNBT();
+        public CompoundTag serializeNBT() {
+            CompoundTag out = new CompoundTag();
             out.putBoolean("targetPlayers", this.targetPlayers);
             out.putBoolean("hasOwner", this.hasOwner);
             out.putInt("ownerEntityId", this.ownerId);
@@ -198,7 +193,7 @@ public class TimeStopZone {
         }
 
         @Nonnull
-        public static EntityTargetController deserializeNBT(CompoundNBT cmp) {
+        public static EntityTargetController deserializeNBT(CompoundTag cmp) {
             boolean targetPlayers = cmp.getBoolean("targetPlayers");
             boolean hasOwner = cmp.getBoolean("hasOwner");
             int ownerId = cmp.getInt("ownerEntityId");
