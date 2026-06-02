@@ -43,7 +43,8 @@ public class RegistryEffectTemplates {
         CRYSTAL_BURST_1         = register(new RenderContextBurst(SPR_CRYSTAL_EFFECT_1));
         CRYSTAL_BURST_2         = register(new RenderContextBurst(SPR_CRYSTAL_EFFECT_2));
         CRYSTAL_BURST_3         = register(new RenderContextBurst(SPR_CRYSTAL_EFFECT_3));
-        CRYSTAL                 = register(new RenderContextCrystal(TEX_MODEL_CRYSTAL_WHITE));
+        // 1.20.1 port note: CRYSTAL reduced — RenderContextCrystal/FXCrystal still blocked (ObjModelRender/TextureQuery). Re-add when it lands.
+        //CRYSTAL                 = register(new RenderContextCrystal(TEX_MODEL_CRYSTAL_WHITE));
         COLLECTOR_BURST         = register(new RenderContextBurst(SPR_COLLECTOR_EFFECT));
         GEM_CRYSTAL_BURST       = register(new RenderContextBurst(SPR_GEM_CRYSTAL_BURST));
         GEM_CRYSTAL_BURST_SKY   = register(new RenderContextBurst(SPR_GEM_CRYSTAL_BURST_SKY));
@@ -88,7 +89,7 @@ public class RegistryEffectTemplates {
         generalGrp.add(GEM_CRYSTAL_BURST_DAY);
         generalGrp.add(GEM_CRYSTAL_BURST_NIGHT);
         generalGrp.add(COLLECTOR_BURST);
-        generalGrp.add(CRYSTAL);
+        //generalGrp.add(CRYSTAL); // reduced — see init()
         generalGrp.add(LIGHTBEAM);
         generalGrp.add(LIGHTBEAM_TRANSFER);
         generalGrp.add(FACING_SPRITE);

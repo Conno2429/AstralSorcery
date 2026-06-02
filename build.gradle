@@ -642,6 +642,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/lib/TexturesAS.java'
     include 'hellfirepvp/astralsorcery/client/lib/SpritesAS.java'
     include 'hellfirepvp/astralsorcery/client/registry/RegistrySprites.java'
+    include 'hellfirepvp/astralsorcery/client/registry/RegistryEffectTemplates.java'
     include 'hellfirepvp/astralsorcery/client/constellation/ConstellationBackgroundInfo.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/amulet/AmuletEnchantment.java'
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/builder/SimpleShapelessRecipeBuilder.java'
