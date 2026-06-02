@@ -13,7 +13,7 @@ import hellfirepvp.astralsorcery.common.item.*;
 // together with the single-type import it needs (wildcard imports stay — they never force
 // compilation of excluded classes). Uncomment each field + its import as that item ports.
 //import hellfirepvp.astralsorcery.common.fluid.ItemLiquidStarlightBucket;
-//import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
+import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
 import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCelestialCrystal;
 import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedRockCrystal;
 import hellfirepvp.astralsorcery.common.item.crystal.ItemCelestialCrystal;
@@ -114,5 +114,6 @@ public class ItemsAS {
     public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensSpectral COLORED_LENS_SPECTRAL;
     public static hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder ILLUMINATION_POWDER;
     public static hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder NOCTURNAL_POWDER;
+    public static ItemMantle MANTLE;
 
 }
