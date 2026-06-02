@@ -10,9 +10,9 @@ package hellfirepvp.astralsorcery.common.data.config.base;
 
 import hellfirepvp.astralsorcery.common.util.block.BlockPredicate;
 import hellfirepvp.astralsorcery.common.util.block.BlockStateList;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.List;
@@ -43,7 +43,7 @@ public class ConfiguredBlockStateList implements BlockPredicate, Predicate<Block
     }
 
     @Override
-    public boolean test(World world, BlockPos pos, BlockState state) {
+    public boolean test(Level world, BlockPos pos, BlockState state) {
         if (resolvedConfiguration == null) {
             resolvedConfiguration = BlockStateList.fromConfig(configList.get());
         }

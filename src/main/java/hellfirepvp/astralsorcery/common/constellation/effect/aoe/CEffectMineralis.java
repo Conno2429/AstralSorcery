@@ -29,12 +29,12 @@ import hellfirepvp.astralsorcery.common.util.block.iterator.BlockLayerPositionGe
 import hellfirepvp.astralsorcery.common.util.block.iterator.BlockPositionGenerator;
 import hellfirepvp.astralsorcery.common.util.block.iterator.BlockRandomPositionGenerator;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ForgeConfigSpec;
@@ -78,19 +78,19 @@ public class CEffectMineralis extends CEffectAbstractList<ListEntries.PosEntry> 
 
     @Nullable
     @Override
-    public ListEntries.PosEntry recreateElement(CompoundNBT tag, BlockPos pos) {
+    public ListEntries.PosEntry recreateElement(CompoundTag tag, BlockPos pos) {
         return new ListEntries.PosEntry(pos);
     }
 
     @Nullable
     @Override
-    public ListEntries.PosEntry createElement(World world, BlockPos pos) {
+    public ListEntries.PosEntry createElement(Level world, BlockPos pos) {
         return new ListEntries.PosEntry(pos);
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void playClientEffect(World world, BlockPos pos, TileRitualPedestal pedestal, float alphaMultiplier, boolean extended) {
+    public void playClientEffect(Level world, BlockPos pos, TileRitualPedestal pedestal, float alphaMultiplier, boolean extended) {
         ConstellationEffectProperties prop = this.createProperties(pedestal.getMirrorCount());
 
         if (rand.nextFloat() < 0.6F) {
@@ -109,29 +109,29 @@ public class CEffectMineralis extends CEffectAbstractList<ListEntries.PosEntry> 
     }
 
     @Override
-    public boolean playEffect(World world, BlockPos pos, ConstellationEffectProperties properties, @Nullable IMinorConstellation trait) {
+    public boolean playEffect(Level world, BlockPos pos, ConstellationEffectProperties properties, @Nullable IMinorConstellation trait) {
         return this.peekNewPosition(world, pos, properties).mapLeft(entry -> {
             BlockPos at = entry.getPos();
             BlockState atState = world.getBlockState(at);
             if (properties.isCorrupted()) {
                 boolean generateOre = rand.nextInt(25) == 0;
-                if (atState.isAir(world, at) || (generateOre && atState.getBlock() == Blocks.STONE)) {
+                if (atState.isAir() || (generateOre && atState.getBlock() == Blocks.STONE)) {
                     if (generateOre) {
                         Block ore = OreBlockRarityRegistry.MINERALIS_RITUAL.getRandomBlock(rand);
                         if (ore != null) {
-                            return world.setBlockState(at, ore.getDefaultState());
+                            return world.setBlockAndUpdate(at, ore.defaultBlockState());
                         } else {
-                            return world.setBlockState(at, Blocks.STONE.getDefaultState());
+                            return world.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
                         }
                     } else {
-                        return world.setBlockState(at, Blocks.STONE.getDefaultState());
+                        return world.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
                     }
                 }
             } else {
                 if (CONFIG.replaceableStates.test(atState)) {
                     Block ore = OreBlockRarityRegistry.MINERALIS_RITUAL.getRandomBlock(rand);
                     if (ore != null) {
-                        return world.setBlockState(at, ore.getDefaultState());
+                        return world.setBlockAndUpdate(at, ore.defaultBlockState());
                     } else {
                         sendConstellationPing(world, new Vector3(at).add(0.5, 0.5, 0.5));
                     }

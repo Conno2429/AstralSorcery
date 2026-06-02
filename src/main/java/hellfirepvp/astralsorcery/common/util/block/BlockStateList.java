@@ -11,10 +11,10 @@ package hellfirepvp.astralsorcery.common.util.block;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import hellfirepvp.astralsorcery.common.data.config.base.ConfiguredBlockStateList;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.ArrayList;
@@ -35,7 +35,7 @@ public class BlockStateList implements BlockPredicate, Predicate<BlockState> {
                 List<BlockState> applicable = new ArrayList<>();
                 stateList.configuredMatches.forEach(predicate -> {
                     predicate.validMatch.ifLeft(applicable::addAll).ifRight(block -> {
-                        applicable.addAll(block.getStateContainer().getValidStates());
+                        applicable.addAll(block.getStateDefinition().getPossibleStates());
                     });
                 });
                 return applicable;
@@ -84,7 +84,7 @@ public class BlockStateList implements BlockPredicate, Predicate<BlockState> {
     }
 
     @Override
-    public boolean test(World world, BlockPos pos, BlockState state) {
+    public boolean test(Level world, BlockPos pos, BlockState state) {
         return configuredMatches.stream().anyMatch(predicate -> predicate.test(world, pos, state));
     }
 }

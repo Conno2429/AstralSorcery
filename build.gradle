@@ -1003,6 +1003,10 @@ sourceSets.main.java {
     // Pelotrio=getProxy()-blocked, Horologium/Mineralis = separate clusters).
     include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectFornax.java'
     include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectEvorsio.java'
+    // CEffectMineralis + its blockstate-list config deps
+    include 'hellfirepvp/astralsorcery/common/util/block/BlockStateList.java'
+    include 'hellfirepvp/astralsorcery/common/data/config/base/ConfiguredBlockStateList.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectMineralis.java'
     include 'hellfirepvp/astralsorcery/common/constellation/engraving/EngravedStarMap.java'
     include 'hellfirepvp/astralsorcery/common/constellation/engraving/EngravingEffect.java'
     include 'hellfirepvp/astralsorcery/common/crafting/custom/RecipeDyeableChangeColor.java'
