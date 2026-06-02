@@ -400,6 +400,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/GuiType.java'
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktOpenGui.java'
     include 'hellfirepvp/astralsorcery/common/CommonProxy.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyLightningArc.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryPerks.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkConverters.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkCustomModifiers.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkAttributeReaders.java'

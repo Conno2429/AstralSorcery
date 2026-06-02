@@ -278,7 +278,7 @@ public class CommonProxy {
         //this.serverConfig.addConfigEntry(AmuletRandomizeHelper.CONFIG); // PORT: amulet arm out of build.
         this.serverConfig.addConfigEntry(MachineryConfig.CONFIG);
 
-        //RegistryPerks.initConfig(PerkConfig.CONFIG::newSubSection); // PORT: RegistryPerks gated (KeyLightningArc needs DamageType/getProxy).
+        RegistryPerks.initConfig(PerkConfig.CONFIG::newSubSection);
 
         this.commonConfig.addConfigEntry(CommonGeneralConfig.CONFIG);
         this.commonConfig.addConfigEntry(WorldGenConfig.CONFIG);
