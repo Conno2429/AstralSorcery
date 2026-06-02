@@ -313,6 +313,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/registry/RegistryTextures.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/FlareColor.java'
     include 'hellfirepvp/astralsorcery/client/registry/RegistryKeyBindings.java'
+    include 'hellfirepvp/astralsorcery/client/util/GatewayUI.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/crystal/CollectorCrystalType.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/ModifierType.java'
     include 'hellfirepvp/astralsorcery/common/lib/TagsAS.java'
