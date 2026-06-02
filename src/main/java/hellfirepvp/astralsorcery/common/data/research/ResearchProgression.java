@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.IExtensibleEnum;
 
 import java.util.*;
+import java.util.function.Consumer;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -32,11 +33,8 @@ public enum ResearchProgression implements IExtensibleEnum {
     ;
 
     private final List<ResearchProgression> preConditions = new LinkedList<>();
-    // PORT: List<ResearchNode> researchNodes dropped — ResearchNode is book/journal/asset-gated
-    // (AssetLoader/SpriteQuery/TextureQuery/BookLookupRegistry/JournalPage). The research-NODE
-    // structure (journal layout) is render-side; the data layer (tier/preconditions/membership)
-    // is unaffected. Re-add the field + getRegistrar/addResearchToGroup/getResearchNodes/
-    // findNode/findProgression when ResearchNode lands.
+    // PORT: restored now that ResearchNode (the journal/render layer) is back in build.
+    private final List<ResearchNode> researchNodes = new LinkedList<>();
     private final ProgressionTier requiredProgress;
     private final String unlocName;
 
@@ -78,6 +76,25 @@ public enum ResearchProgression implements IExtensibleEnum {
         return Component.translatable(this.unlocName);
     }
 
-    // PORT: findNode(String) / findProgression(ResearchNode) dropped with the ResearchNode
-    // field above. Re-add when ResearchNode lands.
+    public Consumer<ResearchNode> getRegistrar() {
+        return this::addResearchToGroup;
+    }
+
+    void addResearchToGroup(ResearchNode res) {
+        for (ResearchNode node : researchNodes) {
+            if (node.renderPosX == res.renderPosX &&
+                    node.renderPosZ == res.renderPosZ) {
+                throw new IllegalArgumentException("Tried to register 2 Research Nodes at the same position at x=" + res.renderPosX + ", z=" + res.renderPosZ + "! " +
+                        "Present: " + node.getKey() + " - Tried to set: " + res.getKey());
+            }
+        }
+        this.researchNodes.add(res);
+    }
+
+    public List<ResearchNode> getResearchNodes() {
+        return researchNodes;
+    }
+
+    // PORT: findNode(String) / findProgression(ResearchNode) still cut — they reference a
+    // ResearchNode simple-name accessor not present on the ported node. Re-add if a caller needs them.
 }

@@ -10,8 +10,10 @@ package hellfirepvp.astralsorcery.client.screen.journal;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
 import hellfirepvp.astralsorcery.client.screen.base.WidthHeightScreen;
 import hellfirepvp.astralsorcery.client.screen.journal.bookmark.BookmarkProvider;
@@ -21,14 +23,12 @@ import hellfirepvp.astralsorcery.client.util.RenderingGuiUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.util.IReorderingProcessor;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.IFormattableTextComponent;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.ITextProperties;
-import net.minecraft.util.text.LanguageMap;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 
 import java.awt.*;
 import java.util.Comparator;
@@ -51,11 +51,14 @@ public class ScreenJournal extends WidthHeightScreen {
 
     protected Map<Rectangle, BookmarkProvider> drawnBookmarks = Maps.newHashMap();
 
-    protected ScreenJournal(ITextComponent titleIn, int bookmarkIndex) {
+    // PORT (1.20.1): GuiComponent#setBlitOffset(int) removed (blit z flows through the PoseStack); no-op shim.
+    protected void setBlitOffset(int offset) {}
+
+    protected ScreenJournal(Component titleIn, int bookmarkIndex) {
         this(titleIn, 270, 420, bookmarkIndex);
     }
 
-    public ScreenJournal(ITextComponent titleIn, int guiHeight, int guiWidth, int bookmarkIndex) {
+    public ScreenJournal(Component titleIn, int guiHeight, int guiWidth, int bookmarkIndex) {
         super(titleIn, guiHeight, guiWidth);
         this.bookmarkIndex = bookmarkIndex;
     }
@@ -69,11 +72,11 @@ public class ScreenJournal extends WidthHeightScreen {
         return true;
     }
 
-    protected IReorderingProcessor localize(ITextProperties txt) {
-        return LanguageMap.getInstance().func_241870_a(txt);
+    protected FormattedCharSequence localize(FormattedText txt) {
+        return Language.getInstance().getVisualOrder(txt);
     }
 
-    protected void drawDefault(MatrixStack renderStack, AbstractRenderableTexture texture, int mouseX, int mouseY) {
+    protected void drawDefault(PoseStack renderStack, AbstractRenderableTexture texture, int mouseX, int mouseY) {
         this.setBlitOffset(100);
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
@@ -84,7 +87,7 @@ public class ScreenJournal extends WidthHeightScreen {
         this.setBlitOffset(0);
     }
 
-    private void drawBookmarks(MatrixStack renderStack, int mouseX, int mouseY) {
+    private void drawBookmarks(PoseStack renderStack, int mouseX, int mouseY) {
         drawnBookmarks.clear();
 
         int bookmarkWidth  = 67;
@@ -111,34 +114,34 @@ public class ScreenJournal extends WidthHeightScreen {
         }
     }
 
-    private Rectangle drawBookmark(MatrixStack renderStack,
+    private Rectangle drawBookmark(PoseStack renderStack,
                                    float offsetX, float offsetY, int width, int height, int mouseOverWidth,
-                                   float zLevel, IFormattableTextComponent title, int titleRGBColor, int mouseX, int mouseY,
+                                   float zLevel, MutableComponent title, int titleRGBColor, int mouseX, int mouseY,
                                    AbstractRenderableTexture texture, AbstractRenderableTexture textureStretched) {
         texture.bindTexture();
 
-        Rectangle r = new Rectangle(MathHelper.floor(offsetX), MathHelper.floor(offsetY), MathHelper.floor(width), MathHelper.floor(height));
+        Rectangle r = new Rectangle(Mth.floor(offsetX), Mth.floor(offsetY), Mth.floor(width), Mth.floor(height));
         if (r.contains(mouseX, mouseY)) {
             if (mouseOverWidth > width) {
                 textureStretched.bindTexture();
             }
             width = mouseOverWidth;
-            r = new Rectangle(MathHelper.floor(offsetX), MathHelper.floor(offsetY), MathHelper.floor(width), MathHelper.floor(height));
+            r = new Rectangle(Mth.floor(offsetX), Mth.floor(offsetY), Mth.floor(width), Mth.floor(height));
         }
 
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
         int actualWidth = width;
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, offsetX, offsetY, zLevel, actualWidth, height).draw();
         });
         RenderSystem.disableBlend();
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(offsetX + 2, offsetY + 4, zLevel + 50);
         renderStack.scale(0.7F, 0.7F, 0.7F);
         RenderingDrawUtils.renderStringAt(null, renderStack, title, titleRGBColor);
-        renderStack.pop();
+        renderStack.popPose();
         return r;
     }
 
@@ -151,7 +154,7 @@ public class ScreenJournal extends WidthHeightScreen {
             BookmarkProvider provider = drawnBookmarks.get(bookmarkRectangle);
             if (bookmarkIndex != provider.getIndex() && bookmarkRectangle.contains(mouseX, mouseY)) {
                 ScreenJournalProgression.resetJournal();
-                Minecraft.getInstance().displayGuiScreen(provider.getGuiScreen());
+                Minecraft.getInstance().setScreen(provider.getGuiScreen());
                 return true;
             }
         }

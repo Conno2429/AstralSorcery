@@ -20,6 +20,7 @@ import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.RenderTypesAS;
 import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
 import hellfirepvp.astralsorcery.client.util.draw.RenderInfo;
+import hellfirepvp.astralsorcery.common.util.MapStream;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -30,13 +31,19 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.awt.*;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -52,10 +59,10 @@ import java.util.Random;
  * ported. Font API map: FontRenderer→Font, getStringPropertyWidth→Font.width,
  * LanguageMap.getInstance().func_241870_a→Language.getInstance().getVisualOrder,
  * func_238416_a_→Font.drawInBatch(text,x,y,color,dropShadow,matrix,buffer,
- * Font.DisplayMode.NORMAL,bgColor,light). STILL DROPPED (need the item-render
- * brick): the tooltip half (drawInfoStar, renderTooltip*, renderBlueTooltip*,
- * drawGradientRect) which renders ItemStacks via the dropped
- * RenderingUtils.renderItemStackGUI.
+ * Font.DisplayMode.NORMAL,bgColor,light). The tooltip half (renderTooltip*,
+ * renderBlueTooltip*, drawGradientRect) is restored now that
+ * RenderingUtils.renderItemStackGUI + MapStream are back in build. STILL DROPPED:
+ * drawInfoStar (unused).
  */
 public class RenderingDrawUtils {
 
@@ -89,6 +96,141 @@ public class RenderingDrawUtils {
         });
 
         RenderSystem.disableBlend();
+    }
+
+    // PORT (1.20.1): restored from the dropped tooltip brick now that RenderingUtils.renderItemStackGUI
+    // and MapStream are back in build. API map: MatrixStack->PoseStack, FontRenderer->Font,
+    // ITextProperties->FormattedText, IReorderingProcessor->FormattedCharSequence (.field_242232_a->EMPTY),
+    // getStringPropertyWidth->Font.width, trimStringToWidth->Font.split, getMainWindow().getScaledWidth->
+    // getWindow().getGuiScaledWidth, item.getItem().getFontRenderer(stack)->IClientItemExtensions.of(stack)
+    // .getFont(stack, FontContext.TOOLTIP) with null-fallback. The box/gradient is drawGradientRect.
+    public static void renderBlueTooltipComponents(PoseStack renderStack, float x, float y, float zLevel,
+                                                   List<FormattedText> tooltipData, Font fontRenderer, boolean isFirstLineHeadline) {
+        List<Tuple<ItemStack, FormattedText>> stackTooltip = MapStream.ofValues(tooltipData, t -> ItemStack.EMPTY).toTupleList();
+        renderBlueTooltip(renderStack, x, y, zLevel, stackTooltip, fontRenderer, isFirstLineHeadline);
+    }
+
+    public static void renderBlueTooltip(PoseStack renderStack, float x, float y, float zLevel,
+                                         List<Tuple<ItemStack, FormattedText>> tooltipData, Font fontRenderer, boolean isFirstLineHeadline) {
+        renderTooltip(renderStack, x, y, zLevel, tooltipData, fontRenderer, isFirstLineHeadline, 0xFF000027, 0xFF000044, Color.WHITE);
+    }
+
+    private static Font itemFont(ItemStack stack, Font fallback) {
+        Font custom = IClientItemExtensions.of(stack).getFont(stack, IClientItemExtensions.FontContext.TOOLTIP);
+        return custom == null ? fallback : custom;
+    }
+
+    public static void renderTooltip(PoseStack renderStack, float x, float y, float zLevel,
+                                     List<Tuple<ItemStack, FormattedText>> tooltipData, Font fontRenderer, boolean isFirstLineHeadline,
+                                     int color, int colorFade, Color strColor) {
+        int stackBoxSize = 18;
+
+        if (!tooltipData.isEmpty()) {
+            boolean anyItemFound = false;
+
+            int maxWidth = 0;
+            for (Tuple<ItemStack, FormattedText> toolTip : tooltipData) {
+                Font customFR = itemFont(toolTip.getA(), fontRenderer);
+                int width = customFR.width(toolTip.getB());
+                if (!toolTip.getA().isEmpty()) {
+                    anyItemFound = true;
+                }
+                if (anyItemFound) {
+                    width += stackBoxSize;
+                }
+                if (width > maxWidth) {
+                    maxWidth = width;
+                }
+            }
+            if (x + 15 + maxWidth > Minecraft.getInstance().getWindow().getGuiScaledWidth()) {
+                x -= maxWidth + 24;
+            }
+
+            int formatWidth = anyItemFound ? maxWidth - stackBoxSize : maxWidth;
+            List<Tuple<ItemStack, List<FormattedCharSequence>>> lengthLimitedToolTip = new LinkedList<>();
+            for (Tuple<ItemStack, FormattedText> toolTip : tooltipData) {
+                Font customFR = itemFont(toolTip.getA(), fontRenderer);
+
+                List<FormattedCharSequence> textLines = customFR.split(toolTip.getB(), formatWidth);
+                if (textLines.isEmpty()) {
+                    textLines = Collections.singletonList(FormattedCharSequence.EMPTY);
+                }
+                lengthLimitedToolTip.add(new Tuple<>(toolTip.getA(), textLines));
+            }
+
+            float pX = x + 12;
+            float pY = y - 12;
+            int sumLineHeight = 0;
+            if (!lengthLimitedToolTip.isEmpty()) {
+                if (lengthLimitedToolTip.size() > 1 && isFirstLineHeadline) {
+                    sumLineHeight += 2;
+                }
+                Iterator<Tuple<ItemStack, List<FormattedCharSequence>>> iterator = lengthLimitedToolTip.iterator();
+                while (iterator.hasNext()) {
+                    Tuple<ItemStack, List<FormattedCharSequence>> toolTip = iterator.next();
+                    int segmentHeight = 0;
+                    if (!toolTip.getA().isEmpty()) {
+                        segmentHeight += 2;
+                        segmentHeight += stackBoxSize;
+                        segmentHeight += (Math.max(toolTip.getB().size() - 1, 0)) * 10;
+                    } else {
+                        segmentHeight += toolTip.getB().size() * 10;
+                    }
+                    if (!iterator.hasNext()) {
+                        segmentHeight -= 2;
+                    }
+                    sumLineHeight += segmentHeight;
+                }
+            }
+
+            drawGradientRect(renderStack, zLevel, pX - 3,           pY - 4,                 pX + maxWidth + 3, pY - 3,                 color, colorFade);
+            drawGradientRect(renderStack, zLevel, pX - 3,           pY + sumLineHeight + 3, pX + maxWidth + 3, pY + sumLineHeight + 4, color, colorFade);
+            drawGradientRect(renderStack, zLevel, pX - 3,           pY - 3,                 pX + maxWidth + 3, pY + sumLineHeight + 3, color, colorFade);
+            drawGradientRect(renderStack, zLevel, pX - 4,           pY - 3,                 pX - 3,           pY + sumLineHeight + 3, color, colorFade);
+            drawGradientRect(renderStack, zLevel, pX + maxWidth + 3,pY - 3,                 pX + maxWidth + 4, pY + sumLineHeight + 3, color, colorFade);
+
+            int col = (color & 0x00FFFFFF) | color & 0xFF000000;
+            drawGradientRect(renderStack, zLevel, pX - 3,           pY - 3 + 1,             pX - 3 + 1,       pY + sumLineHeight + 3 - 1, color, col);
+            drawGradientRect(renderStack, zLevel, pX + maxWidth + 2,pY - 3 + 1,             pX + maxWidth + 3, pY + sumLineHeight + 3 - 1, color, col);
+            drawGradientRect(renderStack, zLevel, pX - 3,           pY - 3,                 pX + maxWidth + 3, pY - 3 + 1,                 col,   col);
+            drawGradientRect(renderStack, zLevel, pX - 3,           pY + sumLineHeight + 2, pX + maxWidth + 3, pY + sumLineHeight + 3,     color, color);
+
+            int offset = anyItemFound ? stackBoxSize : 0;
+
+            renderStack.pushPose();
+            renderStack.translate(pX, pY, 0);
+            boolean first = true;
+            for (Tuple<ItemStack, List<FormattedCharSequence>> toolTip : lengthLimitedToolTip) {
+                int minYShift = 10;
+                if (!toolTip.getA().isEmpty()) {
+                    renderStack.pushPose();
+                    renderStack.translate(0, 0, zLevel);
+                    RenderingUtils.renderItemStackGUI(renderStack, toolTip.getA(), null);
+                    renderStack.popPose();
+
+                    minYShift = stackBoxSize;
+                    renderStack.translate(0, 2, 0);
+                }
+                for (FormattedCharSequence text : toolTip.getB()) {
+                    Font customFR = itemFont(toolTip.getA(), fontRenderer);
+                    renderStack.pushPose();
+                    renderStack.translate(offset, 0, zLevel);
+                    renderStringAt(text, renderStack, customFR, strColor.getRGB(), false);
+                    renderStack.popPose();
+
+                    renderStack.translate(0, 10, 0);
+                    minYShift -= 10;
+                }
+                if (minYShift > 0) {
+                    renderStack.translate(0, minYShift, 0);
+                }
+                if (isFirstLineHeadline && first) {
+                    renderStack.translate(0, 2, 0);
+                }
+                first = false;
+            }
+            renderStack.popPose();
+        }
     }
 
     public static void renderStringCentered(@Nullable Font fr, PoseStack renderStack, FormattedText text, int x, int y, float scale, int color) {

@@ -8,8 +8,8 @@
 
 package hellfirepvp.astralsorcery.client.screen.journal;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.screen.base.NavigationArrowScreen;
 import hellfirepvp.astralsorcery.client.screen.journal.page.RenderablePage;
@@ -21,7 +21,8 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchNode;
 import hellfirepvp.astralsorcery.common.lib.SoundsAS;
 import hellfirepvp.astralsorcery.common.util.sound.SoundHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
 
 import javax.annotation.Nullable;
 import java.awt.*;
@@ -104,8 +105,9 @@ public class ScreenJournalPages extends ScreenJournal implements NavigationArrow
     }
 
     @Override
-    public void render(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
-        super.render(renderStack, mouseX, mouseY, pTicks);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
+        super.render(guiGraphics, mouseX, mouseY, pTicks);
+        PoseStack renderStack = guiGraphics.pose();
 
         if (origin != null) {
             drawDefault(renderStack, TexturesAS.TEX_GUI_BOOK_BLANK, mouseX, mouseY);
@@ -121,14 +123,14 @@ public class ScreenJournalPages extends ScreenJournal implements NavigationArrow
 
         //Headline
         if (this.currentPageOffset == 0) {
-            int width = font.getStringPropertyWidth(this.getTitle());
+            int width = font.width(this.getTitle());
 
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(guiLeft + 117, guiTop + 22, this.getGuiZLevel());
             renderStack.scale(1.3F, 1.3F, 1F);
             renderStack.translate(-width / 2F, 0, 0);
             RenderingDrawUtils.renderStringAt(font, renderStack, this.getTitle(), 0x00DDDDDD);
-            renderStack.pop();
+            renderStack.popPose();
 
             RenderSystem.enableBlend();
             Blending.DEFAULT.apply();
@@ -168,7 +170,7 @@ public class ScreenJournalPages extends ScreenJournal implements NavigationArrow
         this.setBlitOffset(0);
     }
 
-    private void drawNavArrows(MatrixStack renderStack, float partialTicks, int mouseX, int mouseY) {
+    private void drawNavArrows(PoseStack renderStack, float partialTicks, int mouseX, int mouseY) {
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
 
@@ -200,22 +202,22 @@ public class ScreenJournalPages extends ScreenJournal implements NavigationArrow
     }
 
     @Override
-    public void closeScreen() {
+    public void onClose() {
         if (origin != null) {
             if (saveSite) {
                 openGuiInstance = this;
                 ScreenJournalProgression.getJournalInstance().preventRefresh();
-                Minecraft.getInstance().displayGuiScreen(null);
+                Minecraft.getInstance().setScreen(null);
             } else {
                 saveSite = true;
                 openGuiInstance = null;
-                Minecraft.getInstance().displayGuiScreen(origin);
+                Minecraft.getInstance().setScreen(origin);
             }
         } else {
             if (previous != null && informPreviousClose) {
-                previous.closeScreen();
+                previous.onClose();
             }
-            Minecraft.getInstance().displayGuiScreen(previous);
+            Minecraft.getInstance().setScreen(previous);
         }
     }
 
@@ -263,11 +265,11 @@ public class ScreenJournalPages extends ScreenJournal implements NavigationArrow
             if (origin != null) {
                 origin.expectReInit();
                 saveSite = false;
-                this.closeScreen();
+                this.onClose();
                 return true;
             } else {
                 informPreviousClose = false;
-                this.closeScreen();
+                this.onClose();
                 return true;
             }
         }

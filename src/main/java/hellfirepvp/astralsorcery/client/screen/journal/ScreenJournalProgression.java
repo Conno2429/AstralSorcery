@@ -9,8 +9,10 @@
 package hellfirepvp.astralsorcery.client.screen.journal;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.screen.journal.progression.ScreenJournalProgressionRenderer;
@@ -25,12 +27,11 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import hellfirepvp.astralsorcery.common.lib.SoundsAS;
 import hellfirepvp.astralsorcery.common.util.sound.SoundHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.util.IReorderingProcessor;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import org.lwjgl.opengl.GL11;
 
 import java.awt.*;
@@ -66,7 +67,7 @@ public class ScreenJournalProgression extends ScreenJournal {
     private static ScreenJournalProgressionRenderer progressionRenderer;
 
     private ScreenJournalProgression() {
-        super(new TranslationTextComponent("screen.astralsorcery.tome.progression"), 10);
+        super(Component.translatable("screen.astralsorcery.tome.progression"), 10);
 
         this.searchTextEntry.setChangeCallback(this::onSearchTextInput);
     }
@@ -139,8 +140,9 @@ public class ScreenJournalProgression extends ScreenJournal {
     }
 
     @Override
-    public void render(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
-        super.render(renderStack, mouseX, mouseY, pTicks);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
+        super.render(guiGraphics, mouseX, mouseY, pTicks);
+        PoseStack renderStack = guiGraphics.pose();
 
         this.searchPrevRct = null;
         this.searchNextRct = null;
@@ -155,7 +157,7 @@ public class ScreenJournalProgression extends ScreenJournal {
         }
     }
 
-    private void renderSearchView(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
+    private void renderSearchView(PoseStack renderStack, int mouseX, int mouseY, float pTicks) {
         this.drawDefault(renderStack, TexturesAS.TEX_GUI_BOOK_BLANK, mouseX, mouseY);
 
         this.setBlitOffset(300);
@@ -167,11 +169,11 @@ public class ScreenJournalProgression extends ScreenJournal {
         this.setBlitOffset(0);
     }
 
-    private void renderProgressView(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
-        double guiFactor = Minecraft.getInstance().getMainWindow().getGuiScaleFactor();
+    private void renderProgressView(PoseStack renderStack, int mouseX, int mouseY, float pTicks) {
+        double guiFactor = Minecraft.getInstance().getWindow().getGuiScale();
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(MathHelper.floor((guiLeft + 27) * guiFactor), MathHelper.floor((guiTop + 27) * guiFactor),
-                MathHelper.floor((guiWidth - 54) * guiFactor), MathHelper.floor((guiHeight - 54) * guiFactor));
+        GL11.glScissor(Mth.floor((guiLeft + 27) * guiFactor), Mth.floor((guiTop + 27) * guiFactor),
+                Mth.floor((guiWidth - 54) * guiFactor), Mth.floor((guiHeight - 54) * guiFactor));
         progressionRenderer.drawProgressionPart(renderStack, this.getGuiZLevel(), mouseX, mouseY);
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
@@ -187,8 +189,8 @@ public class ScreenJournalProgression extends ScreenJournal {
         this.setBlitOffset(0);
     }
 
-    private void drawSearchResults(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
-        FontRenderer fr = Minecraft.getInstance().fontRenderer;
+    private void drawSearchResults(PoseStack renderStack, int mouseX, int mouseY, float pTicks) {
+        Font fr = Minecraft.getInstance().font;
         int lineHeight = 12;
         int offsetX = this.getGuiLeft() + 35;
         int offsetY = this.getGuiTop() + 26;
@@ -202,14 +204,14 @@ public class ScreenJournalProgression extends ScreenJournal {
         for (ResearchNode node : entries) {
             int startOffsetY = offsetY;
 
-            List<IReorderingProcessor> nodeTitle = fr.trimStringToWidth(node.getName(), searchEntryDrawWidth);
+            List<FormattedCharSequence> nodeTitle = fr.split(node.getName(), searchEntryDrawWidth);
             float maxLength = 0;
 
-            for (IReorderingProcessor line : nodeTitle) {
-                renderStack.push();
+            for (FormattedCharSequence line : nodeTitle) {
+                renderStack.pushPose();
                 renderStack.translate(offsetX, offsetY, this.getGuiZLevel());
                 float length = RenderingDrawUtils.renderStringAt(line, renderStack, fr, 0x00D0D0D0, false);
-                renderStack.pop();
+                renderStack.popPose();
 
                 if (length > maxLength) {
                     maxLength = length;
@@ -220,7 +222,7 @@ public class ScreenJournalProgression extends ScreenJournal {
             if (this.searchHoverNode == null) {
                 Rectangle rctDrawn = new Rectangle(offsetX - 2, startOffsetY - 2, (int) (maxLength + 4), offsetY - startOffsetY);
                 if (rctDrawn.contains(mouseX, mouseY)) {
-                    fill(renderStack, rctDrawn.x, rctDrawn.y, rctDrawn.x + rctDrawn.width, rctDrawn.y + rctDrawn.height, boxColor.getRGB());
+                    RenderingDrawUtils.drawGradientRect(renderStack, this.getGuiZLevel(), rctDrawn.x, rctDrawn.y, rctDrawn.x + rctDrawn.width, rctDrawn.y + rctDrawn.height, boxColor.getRGB(), boxColor.getRGB());
                     this.searchHoverNode = node;
                 }
             }
@@ -232,14 +234,14 @@ public class ScreenJournalProgression extends ScreenJournal {
         for (ResearchNode node : entries) {
             int startOffsetY = offsetY;
 
-            List<IReorderingProcessor> nodeTitle = fr.trimStringToWidth(node.getName(), searchEntryDrawWidth);
+            List<FormattedCharSequence> nodeTitle = fr.split(node.getName(), searchEntryDrawWidth);
             float maxLength = 0;
 
-            for (IReorderingProcessor line : nodeTitle) {
-                renderStack.push();
+            for (FormattedCharSequence line : nodeTitle) {
+                renderStack.pushPose();
                 renderStack.translate(offsetX, offsetY, this.getGuiZLevel());
                 float length = RenderingDrawUtils.renderStringAt(line, renderStack, fr, 0x00D0D0D0, false);
-                renderStack.pop();
+                renderStack.popPose();
 
                 if (length > maxLength) {
                     maxLength = length;
@@ -250,33 +252,33 @@ public class ScreenJournalProgression extends ScreenJournal {
             if (this.searchHoverNode == null) {
                 Rectangle rctDrawn = new Rectangle(offsetX - 2, startOffsetY - 2,  (int) (maxLength + 4), offsetY - startOffsetY);
                 if (rctDrawn.contains(mouseX, mouseY)) {
-                    fill(renderStack, rctDrawn.x, rctDrawn.y, rctDrawn.x + rctDrawn.width, rctDrawn.y + rctDrawn.height, boxColor.getRGB());
+                    RenderingDrawUtils.drawGradientRect(renderStack, this.getGuiZLevel(), rctDrawn.x, rctDrawn.y, rctDrawn.x + rctDrawn.width, rctDrawn.y + rctDrawn.height, boxColor.getRGB(), boxColor.getRGB());
                     this.searchHoverNode = node;
                 }
             }
         }
     }
 
-    private void drawMouseHighlight(MatrixStack renderStack, float zLevel, int mouseX, int mouseY) {
+    private void drawMouseHighlight(PoseStack renderStack, float zLevel, int mouseX, int mouseY) {
         progressionRenderer.drawMouseHighlight(renderStack, zLevel, mouseX, mouseY);
     }
 
-    private void drawSearchBox(MatrixStack renderStack) {
+    private void drawSearchBox(PoseStack renderStack) {
         TexturesAS.TEX_GUI_TEXT_FIELD.bindTexture();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, guiLeft + 300, guiTop + 16, this.getGuiZLevel(), 88.5F, 15).draw();
         });
         RenderSystem.disableBlend();
 
         String text = this.searchTextEntry.getText();
 
-        int length = font.getStringWidth(text);
+        int length = font.width(text);
         boolean addDots = length > 75;
         while (length > 75) {
             text = text.substring(1);
-            length = font.getStringWidth("..." + text);
+            length = font.width("..." + text);
         }
         if (addDots) {
             text = "..." + text;
@@ -286,18 +288,18 @@ public class ScreenJournalProgression extends ScreenJournal {
             text += "_";
         }
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(guiLeft + 304, guiTop + 20, this.getGuiZLevel());
-        RenderingDrawUtils.renderStringAt(font, renderStack, new StringTextComponent(text), 0xCCCCCC);
-        renderStack.pop();
+        RenderingDrawUtils.renderStringAt(font, renderStack, Component.literal(text), 0xCCCCCC);
+        renderStack.popPose();
     }
 
-    private void drawSearchPageNavArrows(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
+    private void drawSearchPageNavArrows(PoseStack renderStack, int mouseX, int mouseY, float pTicks) {
         if (this.searchPageOffset > 0) {
             int width = 30;
             int height = 15;
             this.searchPrevRct = new Rectangle(guiLeft + 25, guiTop + 220, width, height);
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(this.searchPrevRct.getX() + (width / 2F), this.searchPrevRct.getY() + (height / 2F), this.getGuiZLevel());
             float uFrom, vFrom = 0.5F;
             if (this.searchPrevRct.contains(mouseX, mouseY)) {
@@ -311,13 +313,13 @@ public class ScreenJournalProgression extends ScreenJournal {
             }
             renderStack.translate(-(width / 2F), -(height / 2F), 0);
             TexturesAS.TEX_GUI_BOOK_ARROWS.bindTexture();
-            RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 RenderingGuiUtils.rect(buf, renderStack, 0, 0, 0, width, height)
                         .tex(uFrom, vFrom, 0.5F, 0.5F)
                         .color(1F, 1F, 1F, 0.8F)
                         .draw();
             });
-            renderStack.pop();
+            renderStack.popPose();
         }
 
         int nextDoublePageIndex = (this.searchPageOffset * 2) + 2;
@@ -325,7 +327,7 @@ public class ScreenJournalProgression extends ScreenJournal {
             int width = 30;
             int height = 15;
             this.searchNextRct = new Rectangle(guiLeft + 367, guiTop + 220, width, height);
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(this.searchNextRct.getX() + (width / 2F), this.searchNextRct.getY() + (height / 2F), this.getGuiZLevel());
             float uFrom, vFrom = 0F;
             if (this.searchNextRct.contains(mouseX, mouseY)) {
@@ -339,13 +341,13 @@ public class ScreenJournalProgression extends ScreenJournal {
             }
             renderStack.translate(-(width / 2F), -(height / 2F), 0);
             TexturesAS.TEX_GUI_BOOK_ARROWS.bindTexture();
-            RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 RenderingGuiUtils.rect(buf, renderStack, 0, 0, 0, width, height)
                         .tex(uFrom, vFrom, 0.5F, 0.5F)
                         .color(1F, 1F, 1F, 0.8F)
                         .draw();
             });
-            renderStack.pop();
+            renderStack.popPose();
         }
     }
 
@@ -374,7 +376,7 @@ public class ScreenJournalProgression extends ScreenJournal {
 
         this.searchResult.sort(Comparator.comparing(node -> node.getName().getString()));
 
-        FontRenderer fr = Minecraft.getInstance().fontRenderer;
+        Font fr = Minecraft.getInstance().font;
         int addedPages = 0;
         int pageIndex = 0;
         while (addedPages < this.searchResult.size()) {
@@ -382,7 +384,7 @@ public class ScreenJournalProgression extends ScreenJournal {
             int remainingLines = (pageIndex % 2 == 0 ? searchEntriesLeft : searchEntriesRight) - page.size();
 
             ResearchNode toAddNode = this.searchResult.get(addedPages);
-            int lines = fr.trimStringToWidth(toAddNode.getName(), searchEntryDrawWidth).size();
+            int lines = fr.split(toAddNode.getName(), searchEntryDrawWidth).size();
 
             if (remainingLines < lines) {
                 pageIndex++; //Add this node to the next page.
@@ -459,7 +461,7 @@ public class ScreenJournalProgression extends ScreenJournal {
             }
             if (this.searchHoverNode != null) {
                 this.searchTextEntry.setText("");
-                Minecraft.getInstance().displayGuiScreen(new ScreenJournalPages(this, this.searchHoverNode));
+                Minecraft.getInstance().setScreen(new ScreenJournalPages(this, this.searchHoverNode));
                 SoundHelper.playSoundClient(SoundsAS.GUI_JOURNAL_PAGE, 1F, 1F);
                 return true;
             }
