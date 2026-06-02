@@ -8,15 +8,17 @@
 
 package hellfirepvp.astralsorcery.common.base;
 
-// PORT (1.20.1, reduced): getTexture() is cut — it pulls the unported client texture cluster
-// (AbstractRenderableTexture/AssetLibrary/AssetLoader; AssetLoader still 1.16.5). Its only consumers
-// (client/screen ScreenConstellationPaper + ScreenJournalConstellationDetail) are OUT of build.
-// Restore the method + these imports when that asset cluster lands.
-//import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
-//import hellfirepvp.astralsorcery.client.resource.AssetLibrary;
-//import hellfirepvp.astralsorcery.client.resource.AssetLoader;
+// PORT (1.20.1): getTexture() restored — AssetLoader landed (once WavefrontObject was ported) and
+// AssetLibrary's texture-load half (loadTexture) was restored alongside it.
+import hellfirepvp.astralsorcery.client.resource.AbstractRenderableTexture;
+import hellfirepvp.astralsorcery.client.resource.AssetLibrary;
+import hellfirepvp.astralsorcery.client.resource.AssetLoader;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+import java.util.Locale;
 
 /**
 * This class is part of the Astral Sorcery Mod
@@ -34,10 +36,9 @@ public enum MoonPhase {
         return MiscUtils.getEnumEntry(MoonPhase.class, world.dimensionType().moonPhase(world.dayTime()));
     }
 
-    // PORT (1.20.1, reduced): client-only getTexture() cut — see header note.
-    //@OnlyIn(Dist.CLIENT)
-    //public AbstractRenderableTexture getTexture() {
-    //    return AssetLibrary.loadTexture(AssetLoader.TextureLocation.MISC, "moon_" + this.name().toLowerCase(Locale.ROOT));
-    //}
+    @OnlyIn(Dist.CLIENT)
+    public AbstractRenderableTexture getTexture() {
+        return AssetLibrary.loadTexture(AssetLoader.TextureLocation.MISC, "moon_" + this.name().toLowerCase(Locale.ROOT));
+    }
 
 }

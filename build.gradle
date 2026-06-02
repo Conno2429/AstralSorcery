@@ -306,6 +306,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktRotateTelescope.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktEngraveGlass.java'
     include 'hellfirepvp/astralsorcery/client/resource/AssetLoader.java'
+    include 'hellfirepvp/astralsorcery/client/resource/query/TextureQuery.java'
+    include 'hellfirepvp/astralsorcery/client/resource/query/SpriteQuery.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/crystal/CollectorCrystalType.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/ModifierType.java'
     include 'hellfirepvp/astralsorcery/common/lib/TagsAS.java'

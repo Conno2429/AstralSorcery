@@ -133,15 +133,11 @@ public class ScreenConstellationPaper extends WidthHeightScreen {
             int offsetX = (width / 2) - (phases.size() * (size + 2)) / 2;
             int offsetY = guiTop + 237;
             for (int i = 0; i < phases.size(); i++) {
-                // PORT (1.20.1, reduced): MoonPhase#getTexture() is cut — it pulls the unported
-                // AssetLibrary/AssetLoader texture cluster (still 1.16.5). The moon-phase icon
-                // bind+draw is deferred until that cluster lands; the active-phase list is still
-                // resolved above so the constellation render is unaffected.
-                //phases.get(i).getTexture().bindTexture();
-                //RenderSystem.enableBlend();
-                //Blending.DEFAULT.apply();
-                //RenderingGuiUtils.drawRect(renderStack, offsetX + (i * (size + 2)), offsetY, this.getGuiZLevel(), size, size);
-                //RenderSystem.disableBlend();
+                phases.get(i).getTexture().bindTexture();
+                RenderSystem.enableBlend();
+                Blending.DEFAULT.apply();
+                RenderingGuiUtils.drawRect(renderStack, offsetX + (i * (size + 2)), offsetY, this.getGuiZLevel(), size, size);
+                RenderSystem.disableBlend();
             }
         }
     }
