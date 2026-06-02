@@ -510,6 +510,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/entity/EntityIlluminationSpark.java'
     include 'hellfirepvp/astralsorcery/common/item/dust/ItemIlluminationPowder.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/FormGemCrystalClusterRecipe.java'
+    // Phase 2: spawn-arm — un-commented EntityUtils.performWorldSpawningAt/canEntitySpawnHere
+    // (1.20.1 NaturalSpawner/SpawnPlacements rewrite); unblocks the nocturnal dust pair.
+    include 'hellfirepvp/astralsorcery/common/entity/EntityNocturnalSpark.java'
+    include 'hellfirepvp/astralsorcery/common/item/dust/ItemNocturnalPowder.java'
     include 'hellfirepvp/astralsorcery/common/loot/CopyConstellation.java'
     // Phase 2: ingredient-type registry + world-meltable registry (clean leaves)
     include 'hellfirepvp/astralsorcery/common/registry/RegistryIngredientTypes.java'

@@ -9,18 +9,34 @@
 package hellfirepvp.astralsorcery.common.util.entity;
 
 import com.google.common.base.Predicate;
+import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
@@ -94,19 +110,104 @@ public class EntityUtils {
         }
     }
 
-    // PORT (deferred deep-rewrite): performWorldSpawningAt + canEntitySpawnHere depend on the
-    // most-changed 1.20.1 spawning subsystem (MobSpawnSettings.SpawnerData, MobCategory,
-    // SpawnPlacements, NaturalSpawner, ChunkGenerator.getMobsAt, finalizeSpawn, checkSpawnRules/
-    // checkSpawnObstruction, ServerLevel.structureManager()/tryAddFreshEntityWithPassengers) and
-    // need a source-verified pass. generateLoot depends on the loot rewrite (LootParams.Builder,
-    // LootContextParams, table.getRandomItems) + the data-driven DamageSource (getEntity/
-    // getDirectEntity). Re-enable each when its subsystem lands. See port-target memory.
-    /*
+    // PORT (1.20.1 spawning subsystem): faithful translation of the 1.16 bodies. The Forge
+    // spawn hooks were reworked (canEntitySpawn/doSpecialSpawn -> checkSpawnPosition/onFinalizeSpawn);
+    // to preserve this method's flag granularity (IGNORE_ENTITY_SPAWN_CONDITIONS / IGNORE_ENTITY_COLLISION)
+    // canEntitySpawnHere now calls Mob.checkSpawnRules/checkSpawnObstruction directly rather than the
+    // combined Forge boolean hook (drops the per-mod ALLOW override the old Event.Result branch had).
     @Nullable
-    public static LivingEntity performWorldSpawningAt(ServerWorld world, BlockPos pos, EntityClassification category, SpawnReason reason, boolean ignoreWeighting, int ignoreSpawnCheckFlags) { ... }
+    public static LivingEntity performWorldSpawningAt(ServerLevel world, BlockPos pos, MobCategory category, MobSpawnType reason, boolean ignoreWeighting, int ignoreSpawnCheckFlags) {
+        Holder<Biome> b = world.getBiome(pos);
+        StructureManager mgr = world.structureManager();
+        WeightedRandomList<MobSpawnSettings.SpawnerData> mobsAt = world.getChunkSource().getGenerator().getMobsAt(b, mgr, MobCategory.MONSTER, pos);
+        WeightedRandomList<MobSpawnSettings.SpawnerData> potential = ForgeEventFactory.getPotentialSpawns(world, category, pos, mobsAt);
+        List<MobSpawnSettings.SpawnerData> spawnList = new ArrayList<>(potential.unwrap());
+        spawnList.removeIf(s -> !s.type.canSummon());
+        MobSpawnSettings.SpawnerData entry;
+        if (ignoreWeighting) {
+            entry = MiscUtils.getRandomEntry(spawnList, rand);
+        } else {
+            entry = MiscUtils.getWeightedRandomEntry(spawnList, rand, ee -> ee.getWeight().asInt());
+        }
 
-    public static boolean canEntitySpawnHere(ServerWorld world, BlockPos at, EntityType<? extends Entity> type, SpawnReason spawnReason, int ignoreCheckFlags, @Nullable Consumer<Entity> preCheckEntity) { ... }
+        if (entry != null) {
+            float x = pos.getX() + 0.5F;
+            float y = pos.getY();
+            float z = pos.getZ() + 0.5F;
 
+            BlockState state = world.getBlockState(pos);
+            if (!state.isRedstoneConductor(world, pos) && canEntitySpawnHere(world, pos, entry.type, reason, ignoreSpawnCheckFlags, null)) {
+                Mob entity;
+                try {
+                    entity = (Mob) entry.type.create(world);
+                } catch (Exception exception) {
+                    return null;
+                }
+                if (entity == null) {
+                    return null;
+                }
+
+                entity.moveTo(x, y, z, rand.nextFloat() * 360F, 0F);
+                if (!ForgeEventFactory.checkSpawnPosition(entity, world, reason)) { //We already did the default test before.
+                    return null;
+                }
+
+                ForgeEventFactory.onFinalizeSpawn(entity, world, world.getCurrentDifficultyAt(pos), reason, null, null);
+
+                world.tryAddFreshEntityWithPassengers(entity);
+                return entity;
+            }
+        }
+        return null;
+    }
+
+    public static boolean canEntitySpawnHere(ServerLevel world, BlockPos at, EntityType<? extends Entity> type, MobSpawnType spawnReason, int ignoreCheckFlags, @Nullable Consumer<Entity> preCheckEntity) {
+        if (type.getCategory() == MobCategory.MISC || !type.canSummon() || !world.getWorldBorder().isWithinBounds(at)) {
+            return false;
+        }
+        if (!SpawnConditionFlags.isSet(ignoreCheckFlags, SpawnConditionFlags.IGNORE_PLACEMENT_RULES)) {
+            SpawnPlacements.Type placementType = SpawnPlacements.getPlacementType(type);
+            if (!NaturalSpawner.isSpawnPositionOk(placementType, world, at, type)) {
+                return false;
+            }
+            if (!SpawnPlacements.checkSpawnRules(type, world, spawnReason, at, world.getRandom())) {
+                return false;
+            }
+        }
+        if (!SpawnConditionFlags.isSet(ignoreCheckFlags, SpawnConditionFlags.IGNORE_BLOCK_COLLISION)) {
+            if (!world.noCollision(type.getAABB(at.getX() + 0.5, at.getY(), at.getZ() + 0.5))) {
+                return false;
+            }
+        }
+
+        Entity entity = type.create(world);
+        if (entity == null) {
+            return false;
+        }
+        entity.moveTo(at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, world.getRandom().nextFloat() * 360.0F, 0.0F);
+        if (preCheckEntity != null) {
+            preCheckEntity.accept(entity);
+        }
+
+        if (entity instanceof Mob) {
+            Mob mobEntity = (Mob) entity;
+            if (!SpawnConditionFlags.isSet(ignoreCheckFlags, SpawnConditionFlags.IGNORE_ENTITY_SPAWN_CONDITIONS)) {
+                if (!mobEntity.checkSpawnRules(world, spawnReason)) {
+                    return false;
+                }
+            }
+            if (!SpawnConditionFlags.isSet(ignoreCheckFlags, SpawnConditionFlags.IGNORE_ENTITY_COLLISION)) {
+                if (!mobEntity.checkSpawnObstruction(world)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // PORT: generateLoot still blocked on the loot rewrite (LootParams.Builder, LootContextParams,
+    // table.getRandomItems) + the data-driven DamageSource (getEntity/getDirectEntity).
+    /*
     @Nonnull
     public static List<ItemStack> generateLoot(LivingEntity entity, Random rand, DamageSource srcDeath, @Nullable LivingEntity lastAttacker) { ... }
     */
