@@ -300,6 +300,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/screen/ScreenConstellationPaper.java'
     include 'hellfirepvp/astralsorcery/client/screen/telescope/PlayerAngledConstellationInformation.java'
     include 'hellfirepvp/astralsorcery/client/screen/ScreenHandTelescope.java'
+    include 'hellfirepvp/astralsorcery/client/screen/base/TileConstellationDiscoveryScreen.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/crystal/CollectorCrystalType.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/ModifierType.java'
     include 'hellfirepvp/astralsorcery/common/lib/TagsAS.java'

@@ -10,8 +10,8 @@ package hellfirepvp.astralsorcery.client.screen.base;
 
 import hellfirepvp.astralsorcery.common.util.tile.NamedInventoryTile;
 import net.minecraft.client.Minecraft;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.Level;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -20,7 +20,7 @@ import net.minecraft.world.World;
  * Created by HellFirePvP
  * Date: 15.02.2020 / 08:47
  */
-public abstract class TileConstellationDiscoveryScreen<T extends TileEntity & NamedInventoryTile, D extends ConstellationDiscoveryScreen.DrawArea> extends ConstellationDiscoveryScreen<D> {
+public abstract class TileConstellationDiscoveryScreen<T extends BlockEntity & NamedInventoryTile, D extends ConstellationDiscoveryScreen.DrawArea> extends ConstellationDiscoveryScreen<D> {
 
     private final T tile;
 
@@ -38,11 +38,11 @@ public abstract class TileConstellationDiscoveryScreen<T extends TileEntity & Na
         super.tick();
 
 
-        World clWorld = Minecraft.getInstance().world;
+        Level clWorld = Minecraft.getInstance().level;
         if (tile.isRemoved() ||
                 clWorld == null ||
-                !clWorld.getDimensionKey().equals(tile.getWorld().getDimensionKey())) {
-            this.closeScreen();
+                !clWorld.dimension().equals(tile.getLevel().dimension())) {
+            this.onClose();
         }
     }
 
