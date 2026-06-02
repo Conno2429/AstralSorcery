@@ -8,7 +8,11 @@
 
 package hellfirepvp.astralsorcery.client.util;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.GameRenderer;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -57,6 +61,35 @@ public class RenderingDrawUtils {
 
     private static final Random rand = new Random();
     private static final PoseStack EMPTY = new PoseStack();
+
+    // PORT (1.20.1): restored from the dropped tooltip/item brick — this gradient quad does NOT
+    // depend on item rendering. Fixed-function GL (disableTexture/shadeModel) is gone; replaced by
+    // an explicit POSITION_COLOR shader. Smooth shading is the modern default so the old
+    // shadeModel(GL_SMOOTH)/GL_FLAT pair is dropped. buf.pos->vertex, getLast().getMatrix->last().pose.
+    public static void drawGradientRect(PoseStack renderStack, float zLevel, float left, float top, float right, float bottom, int startColor, int endColor) {
+        float startAlpha = (float) (startColor >> 24 & 255) / 255.0F;
+        float startRed   = (float) (startColor >> 16 & 255) / 255.0F;
+        float startGreen = (float) (startColor >>  8 & 255) / 255.0F;
+        float startBlue  = (float) (startColor       & 255) / 255.0F;
+        float endAlpha   = (float) (endColor   >> 24 & 255) / 255.0F;
+        float endRed     = (float) (endColor   >> 16 & 255) / 255.0F;
+        float endGreen   = (float) (endColor   >>  8 & 255) / 255.0F;
+        float endBlue    = (float) (endColor         & 255) / 255.0F;
+
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.enableBlend();
+        Blending.DEFAULT.apply();
+
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR, buf -> {
+            Matrix4f offset = renderStack.last().pose();
+            buf.vertex(offset, right,    top, zLevel).color(startRed, startGreen, startBlue, startAlpha).endVertex();
+            buf.vertex(offset,  left,    top, zLevel).color(startRed, startGreen, startBlue, startAlpha).endVertex();
+            buf.vertex(offset,  left, bottom, zLevel).color(  endRed,   endGreen,   endBlue,   endAlpha).endVertex();
+            buf.vertex(offset, right, bottom, zLevel).color(  endRed,   endGreen,   endBlue,   endAlpha).endVertex();
+        });
+
+        RenderSystem.disableBlend();
+    }
 
     public static void renderStringCentered(@Nullable Font fr, PoseStack renderStack, FormattedText text, int x, int y, float scale, int color) {
         if (fr == null) {
