@@ -310,6 +310,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/resource/query/SpriteQuery.java'
     include 'hellfirepvp/astralsorcery/client/resource/query/TextureSubQuery.java'
     include 'hellfirepvp/astralsorcery/client/screen/telescope/FullScreenDrawArea.java'
+    include 'hellfirepvp/astralsorcery/client/registry/RegistryTextures.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/crystal/CollectorCrystalType.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/ModifierType.java'
     include 'hellfirepvp/astralsorcery/common/lib/TagsAS.java'
