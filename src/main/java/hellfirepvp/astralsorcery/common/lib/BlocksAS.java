@@ -127,5 +127,7 @@ public class BlocksAS {
     public static hellfirepvp.astralsorcery.common.block.tile.BlockSpectralRelay    SPECTRAL_RELAY;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockFlareLight       FLARE_LIGHT;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockTranslucentBlock TRANSLUCENT_BLOCK;
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockLens              LENS;
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockPrism            PRISM;
 
 }
