@@ -687,6 +687,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/auxiliary/book/BookLookupInfo.java'
     include 'hellfirepvp/astralsorcery/common/auxiliary/book/BookLookupRegistry.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/page/RenderablePage.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/page/RenderPageEmpty.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/page/RenderPageText.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/ScreenJournal.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/ScreenJournalPages.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/ScreenJournalProgression.java'
