@@ -9,9 +9,9 @@
 package hellfirepvp.astralsorcery.common.world.feature;
 
 import hellfirepvp.astralsorcery.common.lib.DataAS;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.IServerWorld;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -23,8 +23,8 @@ import net.minecraft.world.IServerWorld;
 public class RockCrystalFeature extends ReplaceBlockFeature {
 
     @Override
-    protected boolean setBlockState(IServerWorld world, BlockPos pos, BlockState state) {
-        DataAS.DOMAIN_AS.getData(world.getWorld(), DataAS.KEY_ROCK_CRYSTAL_BUFFER).addOre(pos);
-        return super.setBlockState(world, pos, state);
+    protected boolean placeBlock(WorldGenLevel world, BlockPos pos, BlockState state) {
+        DataAS.DOMAIN_AS.getData(world.getLevel(), DataAS.KEY_ROCK_CRYSTAL_BUFFER).addOre(pos);
+        return super.placeBlock(world, pos, state);
     }
 }
