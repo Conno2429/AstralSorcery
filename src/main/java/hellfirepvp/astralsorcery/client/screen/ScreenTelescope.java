@@ -8,8 +8,11 @@
 
 package hellfirepvp.astralsorcery.client.screen;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.gui.GuiGraphics;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.screen.base.NavigationArrowScreen;
@@ -28,9 +31,7 @@ import hellfirepvp.astralsorcery.common.network.play.client.PktRotateTelescope;
 import hellfirepvp.astralsorcery.common.tile.TileTelescope;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.Tuple;
-import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nonnull;
 import java.awt.*;
@@ -107,9 +108,10 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
     }
 
     @Override
-    public void render(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
+        PoseStack renderStack = guiGraphics.pose();
         RenderSystem.enableDepthTest();
-        super.render(renderStack, mouseX, mouseY, pTicks);
+        super.render(guiGraphics, mouseX, mouseY, pTicks);
 
         this.drawWHRect(renderStack, TexturesAS.TEX_GUI_TELESCOPE);
 
@@ -118,7 +120,12 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
         this.drawNavArrows(renderStack, mouseX, mouseY, pTicks);
     }
 
-    private void drawNavArrows(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
+    // PORT (1.20.1): GuiComponent#setBlitOffset(int) removed (blit z flows through the PoseStack);
+    // AS layers its own buffer draws with an explicit z (getGuiZLevel). Local no-op shim keeps the
+    // call sites intact; precise layering is a render-fidelity TODO for runtime wiring.
+    private void setBlitOffset(int offset) {}
+
+    private void drawNavArrows(PoseStack renderStack, int mouseX, int mouseY, float pTicks) {
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
 
@@ -128,10 +135,10 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
         RenderSystem.disableBlend();
     }
 
-    private void drawConstellationCell(MatrixStack renderStack, float pTicks) {
+    private void drawConstellationCell(PoseStack renderStack, float pTicks) {
         boolean canSeeSky = this.canObserverSeeSky(this.getTile().getPos(), 1);
 
-        RenderSystem.disableAlphaTest();
+        // PORT (1.20.1): RenderSystem alpha-test removed in 1.17+ (core profile); dropped.
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
 
@@ -143,7 +150,6 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
 
             Blending.DEFAULT.apply();
             RenderSystem.disableBlend();
-            RenderSystem.enableAlphaTest();
             return;
         }
 
@@ -159,7 +165,7 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
             this.setBlitOffset(-9);
             float starSize = 5F;
             TexturesAS.TEX_STAR_1.bindTexture();
-            RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 for (int i = 0; i < 72 + gen.nextInt(108); i++) {
                     float innerOffsetX = starSize + gen.nextFloat() * (guiWidth  - starSize * 2) + this.getGuiLeft();
                     float innerOffsetY = starSize + gen.nextFloat() * (guiHeight - starSize * 2) + this.getGuiTop();
@@ -183,7 +189,7 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
                     Point pos = info.getRenderPosition();
                     int size = (int) info.getRenderSize();
 
-                    float rainBr = 1F - Minecraft.getInstance().world.getRainStrength(pTicks);
+                    float rainBr = 1F - Minecraft.getInstance().level.getRainLevel(pTicks);
                     Map<StarLocation, Rectangle.Float> cstRenderInfo = RenderingConstellationUtils.renderConstellationIntoGUI(
                             cst, renderStack,
                             pos.x + guiLeft,
@@ -207,10 +213,9 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
 
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
-        RenderSystem.enableAlphaTest();
     }
 
-    private void drawSkyBackground(MatrixStack renderStack, float pTicks, boolean canSeeSky) {
+    private void drawSkyBackground(PoseStack renderStack, float pTicks, boolean canSeeSky) {
         Tuple<Color, Color> rgbFromTo = SkyScreen.getSkyGradient(canSeeSky, 1F, pTicks);
         RenderingDrawUtils.drawGradientRect(renderStack, this.getGuiZLevel(),
                 this.guiLeft + 5, this.guiTop + 5,
@@ -225,12 +230,12 @@ public class ScreenTelescope extends TileConstellationDiscoveryScreen<TileTelesc
 
         Point p = new Point((int) mouseX, (int) mouseY);
         if (rectArrowCW != null && rectArrowCW.contains(p)) {
-            PktRotateTelescope pkt = new PktRotateTelescope(true, this.getTile().getWorld().getDimensionKey(), this.getTile().getPos());
+            PktRotateTelescope pkt = new PktRotateTelescope(true, this.getTile().getWorld().dimension(), this.getTile().getPos());
             PacketChannel.CHANNEL.sendToServer(pkt);
             return true;
         }
         if (rectArrowCCW != null && rectArrowCCW.contains(p)) {
-            PktRotateTelescope pkt = new PktRotateTelescope(false, this.getTile().getWorld().getDimensionKey(), this.getTile().getPos());
+            PktRotateTelescope pkt = new PktRotateTelescope(false, this.getTile().getWorld().dimension(), this.getTile().getPos());
             PacketChannel.CHANNEL.sendToServer(pkt);
             return true;
         }
