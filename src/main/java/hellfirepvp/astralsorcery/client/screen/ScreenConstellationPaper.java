@@ -8,8 +8,9 @@
 
 package hellfirepvp.astralsorcery.client.screen;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.gui.GuiGraphics;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.screen.base.WidthHeightScreen;
 import hellfirepvp.astralsorcery.client.util.Blending;
@@ -24,9 +25,9 @@ import hellfirepvp.astralsorcery.common.lib.ColorsAS;
 import hellfirepvp.astralsorcery.common.lib.SoundsAS;
 import hellfirepvp.astralsorcery.common.util.sound.SoundHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.text.IFormattableTextComponent;
-import net.minecraft.util.text.ITextProperties;
-import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraftforge.fml.LogicalSide;
 
 import java.util.ArrayList;
@@ -52,7 +53,7 @@ public class ScreenConstellationPaper extends WidthHeightScreen {
     }
 
     private void resolvePhases() {
-        WorldContext ctx = SkyHandler.getContext(Minecraft.getInstance().world, LogicalSide.CLIENT);
+        WorldContext ctx = SkyHandler.getContext(Minecraft.getInstance().level, LogicalSide.CLIENT);
         if (ctx != null) {
             phases = new ArrayList<>();
             for (MoonPhase phase : MoonPhase.values()) {
@@ -80,7 +81,8 @@ public class ScreenConstellationPaper extends WidthHeightScreen {
     }
 
     @Override
-    public void render(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
+        PoseStack renderStack = guiGraphics.pose();
         RenderSystem.enableDepthTest();
         drawWHRect(renderStack, TexturesAS.TEX_GUI_CONSTELLATION_PAPER);
         drawHeader(renderStack);
@@ -88,20 +90,20 @@ public class ScreenConstellationPaper extends WidthHeightScreen {
         drawPhaseInformation(renderStack);
     }
 
-    private void drawHeader(MatrixStack renderStack) {
-        IFormattableTextComponent name = this.constellation.getConstellationName();
-        float length = font.getStringPropertyWidth(name) * 1.8F;
+    private void drawHeader(PoseStack renderStack) {
+        MutableComponent name = this.constellation.getConstellationName();
+        float length = font.width(name) * 1.8F;
         double offsetLeft = (width >> 1) - (length / 2);
         int offsetTop = guiTop + 45;
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(offsetLeft + 2, offsetTop, this.getGuiZLevel());
         renderStack.scale(1.8F, 1.8F, 1F);
         RenderingDrawUtils.renderStringAt(name, renderStack, font, 0xAA4D4D4D, false);
-        renderStack.pop();
+        renderStack.popPose();
     }
 
-    private void drawConstellation(MatrixStack renderStack) {
+    private void drawConstellation(PoseStack renderStack) {
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
 
@@ -115,15 +117,15 @@ public class ScreenConstellationPaper extends WidthHeightScreen {
         RenderSystem.disableBlend();
     }
 
-    private void drawPhaseInformation(MatrixStack renderStack) {
+    private void drawPhaseInformation(PoseStack renderStack) {
         if (this.phases == null) {
             this.resolvePhases();
         }
 
         List<MoonPhase> phases = this.phases == null ? Collections.emptyList() : this.phases;
         if (phases.isEmpty()) {
-            ITextProperties text = new TranslationTextComponent("astralsorcery.journal.constellation.unknown");
-            RenderingDrawUtils.renderStringCentered(Minecraft.getInstance().fontRenderer, renderStack,
+            FormattedText text = Component.translatable("astralsorcery.journal.constellation.unknown");
+            RenderingDrawUtils.renderStringCentered(Minecraft.getInstance().font, renderStack,
                     text, guiLeft + guiWidth / 2 + 25, guiTop + 239,
                     1.8F, 0xAA4D4D4D);
         } else {
@@ -131,11 +133,15 @@ public class ScreenConstellationPaper extends WidthHeightScreen {
             int offsetX = (width / 2) - (phases.size() * (size + 2)) / 2;
             int offsetY = guiTop + 237;
             for (int i = 0; i < phases.size(); i++) {
-                phases.get(i).getTexture().bindTexture();
-                RenderSystem.enableBlend();
-                Blending.DEFAULT.apply();
-                RenderingGuiUtils.drawRect(renderStack, offsetX + (i * (size + 2)), offsetY, this.getGuiZLevel(), size, size);
-                RenderSystem.disableBlend();
+                // PORT (1.20.1, reduced): MoonPhase#getTexture() is cut — it pulls the unported
+                // AssetLibrary/AssetLoader texture cluster (still 1.16.5). The moon-phase icon
+                // bind+draw is deferred until that cluster lands; the active-phase list is still
+                // resolved above so the constellation render is unaffected.
+                //phases.get(i).getTexture().bindTexture();
+                //RenderSystem.enableBlend();
+                //Blending.DEFAULT.apply();
+                //RenderingGuiUtils.drawRect(renderStack, offsetX + (i * (size + 2)), offsetY, this.getGuiZLevel(), size, size);
+                //RenderSystem.disableBlend();
             }
         }
     }
