@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery;
 
+import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.registry.RegistryArgumentTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryDataSerializers;
 import hellfirepvp.astralsorcery.common.registry.RegistryEnchantments;
@@ -48,12 +49,13 @@ public class AstralSorcery {
     private static AstralSorcery instance;
     private static ModContainer modContainer;
 
-    // PORT (Phase 2, 1.20.1): proxy wiring is temporarily disabled so the static
-    // surface (MODID/key/log) compiles standalone and unblocks the ~hundreds of
-    // classes that only need AstralSorcery.key(). CommonProxy is the dependency
-    // monolith (imports nearly every subsystem); the proxy field, getProxy(), and
-    // the constructor wiring below are restored once CommonProxy/ClientProxy port.
-    // private final CommonProxy proxy;
+    // PORT (1.20.1): CommonProxy now compiles (session #49), so getProxy() is restored to unblock the
+    // large downstream that calls AstralSorcery.getProxy(). Server-side CommonProxy is instantiated
+    // directly; the ClientProxy DistExecutor split is restored once ClientProxy (render) ports. The
+    // lifecycle calls (proxy.initialize()/attachEventHandlers) stay disabled until CommonProxy's stubbed
+    // subsystem wiring is filled in — the minimal mod-bus registration bootstrap below covers what is
+    // already ported, and enabling attachLifecycle here would double-register buildRegistries.
+    private final CommonProxy proxy;
 
     public AstralSorcery() {
         instance = this;
@@ -79,7 +81,10 @@ public class AstralSorcery {
         RegistryPerkAttributeReaders.register(modEventBus);
         RegistryArgumentTypes.register(modEventBus);
 
+        // PORT (1.20.1): restore the DistExecutor ClientProxy/CommonProxy split + lifecycle wiring once
+        // ClientProxy ports and CommonProxy's stubbed subsystems land.
         // this.proxy = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
+        this.proxy = new CommonProxy();
         // this.proxy.initialize();
         // this.proxy.attachEventHandlers(MinecraftForge.EVENT_BUS);
     }
@@ -92,10 +97,9 @@ public class AstralSorcery {
         return modContainer;
     }
 
-    // PORT (Phase 2, 1.20.1): restore once CommonProxy is ported.
-    // public static CommonProxy getProxy() {
-    //     return getInstance().proxy;
-    // }
+    public static CommonProxy getProxy() {
+        return getInstance().proxy;
+    }
 
     public static ResourceLocation key(String path) {
         return new ResourceLocation(AstralSorcery.MODID, path);

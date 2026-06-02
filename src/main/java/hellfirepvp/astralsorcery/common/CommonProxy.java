@@ -16,12 +16,14 @@ import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.auxiliary.gateway.CelestialGatewayHandler;
 import hellfirepvp.astralsorcery.common.auxiliary.link.LinkHandler;
 import hellfirepvp.astralsorcery.common.base.Mods;
-import hellfirepvp.astralsorcery.common.base.patreon.PatreonDataManager;
-import hellfirepvp.astralsorcery.common.base.patreon.manager.PatreonManager;
+// PORT (1.20.1): patreon subsystem not yet in build -> references stubbed below.
+//import hellfirepvp.astralsorcery.common.base.patreon.PatreonDataManager;
+//import hellfirepvp.astralsorcery.common.base.patreon.manager.PatreonManager;
 import hellfirepvp.astralsorcery.common.cmd.CommandAstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.SkyHandler;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectRegistry;
-import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffectRegistry;
+// PORT (1.20.1): MantleEffectRegistry gated on the 12 MantleEffect* (out of build) -> stubbed below.
+//import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffectRegistry;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeTypeHandler;
 import hellfirepvp.astralsorcery.common.data.config.CommonConfig;
 import hellfirepvp.astralsorcery.common.data.config.ServerConfig;
@@ -32,8 +34,9 @@ import hellfirepvp.astralsorcery.common.data.config.entry.common.CommonGeneralCo
 import hellfirepvp.astralsorcery.common.data.config.registry.*;
 import hellfirepvp.astralsorcery.common.data.research.ResearchIOThread;
 import hellfirepvp.astralsorcery.common.data.sync.SyncDataHolder;
-import hellfirepvp.astralsorcery.common.enchantment.amulet.AmuletRandomizeHelper;
-import hellfirepvp.astralsorcery.common.enchantment.amulet.PlayerAmuletHandler;
+// PORT (1.20.1): amulet enchantment arm not yet in build -> references stubbed below.
+//import hellfirepvp.astralsorcery.common.enchantment.amulet.AmuletRandomizeHelper;
+//import hellfirepvp.astralsorcery.common.enchantment.amulet.PlayerAmuletHandler;
 import hellfirepvp.astralsorcery.common.event.PlayerAffectionFlags;
 import hellfirepvp.astralsorcery.common.event.handler.*;
 import hellfirepvp.astralsorcery.common.event.helper.*;
@@ -51,55 +54,54 @@ import hellfirepvp.astralsorcery.common.perk.data.PerkTypeHandler;
 import hellfirepvp.astralsorcery.common.perk.source.ModifierManager;
 import hellfirepvp.astralsorcery.common.perk.tick.PerkTickHelper;
 import hellfirepvp.astralsorcery.common.registry.*;
-import hellfirepvp.astralsorcery.common.registry.internal.InternalRegistryPrimer;
-import hellfirepvp.astralsorcery.common.registry.internal.PrimerEventHandler;
+// PORT (1.20.1): InternalRegistryPrimer/PrimerEventHandler "prime-then-flush" mechanism is OBSOLETE
+// (registration migrated to per-registry DeferredRegister/RegisterEvent on the mod bus) -> dropped.
+//import hellfirepvp.astralsorcery.common.registry.internal.InternalRegistryPrimer;
+//import hellfirepvp.astralsorcery.common.registry.internal.PrimerEventHandler;
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightNetworkRegistry;
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightTransmissionHandler;
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightUpdateHandler;
 import hellfirepvp.astralsorcery.common.starlight.network.TransmissionChunkTracker;
 import hellfirepvp.astralsorcery.common.tile.TileTreeBeacon;
 import hellfirepvp.astralsorcery.common.util.BlockDropCaptureAssist;
-import hellfirepvp.astralsorcery.common.util.DamageSourceUtil;
 import hellfirepvp.astralsorcery.common.util.ServerLifecycleListener;
-import hellfirepvp.astralsorcery.common.util.collision.CollisionManager;
+// PORT (1.20.1): CollisionManager not yet in build -> reference stubbed below.
+//import hellfirepvp.astralsorcery.common.util.collision.CollisionManager;
 import hellfirepvp.astralsorcery.common.util.time.TimeStopController;
 import hellfirepvp.observerlib.common.event.BlockChangeNotifier;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import hellfirepvp.observerlib.common.util.tick.TickManager;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.item.IArmorMaterial;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Rarity;
-import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraft.world.server.ServerWorld;
-import net.minecraft.world.storage.FolderName;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
-import net.minecraftforge.fml.event.server.FMLServerStartedEvent;
-import net.minecraftforge.fml.event.server.FMLServerStartingEvent;
-import net.minecraftforge.fml.event.server.FMLServerStoppedEvent;
-import net.minecraftforge.fml.event.server.FMLServerStoppingEvent;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.io.File;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
-
-import static hellfirepvp.astralsorcery.common.lib.ItemsAS.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -107,44 +109,40 @@ import static hellfirepvp.astralsorcery.common.lib.ItemsAS.*;
  * Class: CommonProxy
  * Created by HellFirePvP
  * Date: 19.04.2019 / 18:38
+ *
+ * PORT (1.20.1): the proxy monolith — terminal keystone. Migrated off 5 removed/rewritten Forge APIs
+ * (registration model, ItemGroup->CreativeModeTab, DamageSource->DamageType registry, server-lifecycle
+ * events, FolderName->LevelResource). Several subsystems it wires are not yet in build (patreon, mantle
+ * effects, amulet enchantment arm, RegistryEntities/WorldGeneration/Perks, a few event handlers, the
+ * obsolete RegistryPrimer); those calls are stubbed/commented with PORT notes and restored as each
+ * subsystem lands. NOTE: AstralSorcery#getProxy() now wires `new CommonProxy()` (server) directly; the
+ * lifecycle calls (initialize/attachEventHandlers) stay disabled there until the stubs are filled in.
  */
 public class CommonProxy {
 
     public static final UUID FAKEPLAYER_UUID = UUID.fromString("b0c3097f-8391-4b4b-a89a-553ef730b13a");
 
-    public static DamageSource DAMAGE_SOURCE_BLEED   = DamageSourceUtil.newType("astralsorcery.bleed")
-            .setDamageBypassesArmor();
-    public static DamageSource DAMAGE_SOURCE_STELLAR = DamageSourceUtil.newType("astralsorcery.stellar")
-            .setDamageBypassesArmor().setMagicDamage();
-    public static DamageSource DAMAGE_SOURCE_REFLECT = DamageSourceUtil.newType("thorns")
-            .setDamageBypassesArmor().setDamageIsAbsolute();
+    // PORT (1.20.1): the custom DamageType subsystem (DamageSourceUtil.newType + the 1.16 mutating
+    // setters) is gone — DamageSource now needs a registered Holder<DamageType> + Level access, so these
+    // cannot be built statically. Declared null until the DamageType registration arm lands.
+    public static DamageSource DAMAGE_SOURCE_BLEED;
+    public static DamageSource DAMAGE_SOURCE_STELLAR;
+    public static DamageSource DAMAGE_SOURCE_REFLECT;
 
-    public static final ItemGroup ITEM_GROUP_AS = new ItemGroup(AstralSorcery.MODID) {
-        @Override
-        public ItemStack createIcon() {
-            return new ItemStack(TOME);
-        }
-    };
-    public static final ItemGroup ITEM_GROUP_AS_PAPERS = new ItemGroup(AstralSorcery.MODID + ".papers") {
-        @Override
-        public ItemStack createIcon() {
-            return new ItemStack(CONSTELLATION_PAPER);
-        }
-    };
-    public static final ItemGroup ITEM_GROUP_AS_CRYSTALS = new ItemGroup(AstralSorcery.MODID + ".crystals") {
-        @Override
-        public ItemStack createIcon() {
-            return new ItemStack(ROCK_CRYSTAL);
-        }
-    };
-    public static final Rarity RARITY_CELESTIAL = Rarity.create("AS_CELESTIAL", TextFormatting.BLUE);
-    public static final Rarity RARITY_ARTIFACT = Rarity.create("AS_ARTIFACT", TextFormatting.GOLD);
-    public static final Rarity RARITY_VESTIGE = Rarity.create("AS_VESTIGE", TextFormatting.RED);
+    // PORT (1.20.1): creative tabs are no longer `new ItemGroup(name){createIcon()}` — they are built via
+    // a DeferredRegister<CreativeModeTab> (Registries.CREATIVE_MODE_TAB) and populated through
+    // BuildCreativeModeTabContentsEvent. In-build items already dropped their .group(..) calls. Declared
+    // null until the creative-tab registry lands (the item-seam session).
+    public static CreativeModeTab ITEM_GROUP_AS;
+    public static CreativeModeTab ITEM_GROUP_AS_PAPERS;
+    public static CreativeModeTab ITEM_GROUP_AS_CRYSTALS;
 
-    public static final IArmorMaterial ARMOR_MATERIAL_IMBUED_LEATHER = new ArmorMaterialImbuedLeather();
+    public static final Rarity RARITY_CELESTIAL = Rarity.create("AS_CELESTIAL", ChatFormatting.BLUE);
+    public static final Rarity RARITY_ARTIFACT = Rarity.create("AS_ARTIFACT", ChatFormatting.GOLD);
+    public static final Rarity RARITY_VESTIGE = Rarity.create("AS_VESTIGE", ChatFormatting.RED);
 
-    private InternalRegistryPrimer registryPrimer;
-    private PrimerEventHandler registryEventHandler;
+    public static final ArmorMaterial ARMOR_MATERIAL_IMBUED_LEATHER = new ArmorMaterialImbuedLeather();
+
     private CommonScheduler commonScheduler;
     private TickManager tickManager;
     private final List<ServerLifecycleListener> serverLifecycleListeners = Lists.newArrayList();
@@ -153,15 +151,13 @@ public class CommonProxy {
     private ServerConfig serverConfig;
 
     public void initialize() {
-        this.registryPrimer = new InternalRegistryPrimer();
-        this.registryEventHandler = new PrimerEventHandler(this.registryPrimer);
         this.commonScheduler = new CommonScheduler();
 
         this.commonConfig = new CommonConfig();
         this.serverConfig = new ServerConfig();
 
         RegistryData.init();
-        RegistryMaterials.init();
+        //RegistryMaterials.init(); // PORT (1.20.1): obsolete — net.minecraft Material class removed; consumers are Properties-only.
         RegistryGameRules.init();
         RegistryStructureTypes.init();
         PacketChannel.registerPackets();
@@ -171,7 +167,7 @@ public class CommonProxy {
         PerkTypeHandler.init();
         ModifierManager.init();
         RegistryConstellations.init();
-        RegistryArgumentTypes.init();
+        //RegistryArgumentTypes.init(); // PORT (1.20.1): migrated to RegistryArgumentTypes.register(modEventBus).
 
         this.initializeConfigurations();
         ConfigRegistries.getRegistries().buildDataRegistries(this.serverConfig);
@@ -180,7 +176,7 @@ public class CommonProxy {
         this.attachTickListeners(tickManager::register);
 
         this.serverLifecycleListeners.add(ResearchIOThread.getInstance());
-        this.serverLifecycleListeners.add(ServerLifecycleListener.wrap(EventHandlerCache::onServerStart, EventHandlerCache::onServerStop));
+        //this.serverLifecycleListeners.add(ServerLifecycleListener.wrap(EventHandlerCache::onServerStart, EventHandlerCache::onServerStop)); // PORT: EventHandlerCache out of build.
         this.serverLifecycleListeners.add(ServerLifecycleListener.wrap(CelestialGatewayHandler.INSTANCE::onServerStart, CelestialGatewayHandler.INSTANCE::onServerStop));
         this.serverLifecycleListeners.add(ServerLifecycleListener.start(PerkTree.PERK_TREE::setupServerPerkTree));
         this.serverLifecycleListeners.add(ServerLifecycleListener.start(PerkLevelManager::loadPerkLevels));
@@ -199,8 +195,7 @@ public class CommonProxy {
         modEventBus.addListener(BaseConfiguration::refreshConfiguration);
 
         modEventBus.addListener(RegistryRegistries::buildRegistries);
-        modEventBus.addListener(RegistryEntities::initAttributes);
-        registryEventHandler.attachEventHandlers(modEventBus);
+        //modEventBus.addListener(RegistryEntities::initAttributes); // PORT: RegistryEntities out of build.
     }
 
     public void attachEventHandlers(IEventBus eventBus) {
@@ -212,18 +207,18 @@ public class CommonProxy {
         eventBus.addListener(this::onRegisterReloadListeners);
 
         EventHandlerInteract.attachListeners(eventBus);
-        EventHandlerCache.attachListeners(eventBus);
+        //EventHandlerCache.attachListeners(eventBus); // PORT: out of build.
         EventHandlerBlockStorage.attachListeners(eventBus);
-        EventHandlerMisc.attachListeners(eventBus);
+        //EventHandlerMisc.attachListeners(eventBus); // PORT: out of build.
         EventHelperSpawnDeny.attachListeners(eventBus);
         EventHelperInvulnerability.attachListeners(eventBus);
         EventHelperEntityFreeze.attachListeners(eventBus);
-        EventHelperDamageCancelling.attachListeners(eventBus);
+        //EventHelperDamageCancelling.attachListeners(eventBus); // PORT: out of build.
         PerkAttributeLimiter.attachListeners(eventBus);
 
-        eventBus.addListener(RegistryWorldGeneration::loadBiomeFeatures);
+        //eventBus.addListener(RegistryWorldGeneration::loadBiomeFeatures); // PORT: RegistryWorldGeneration out of build.
 
-        eventBus.addListener(PlayerAmuletHandler::onEnchantmentAdd);
+        //eventBus.addListener(PlayerAmuletHandler::onEnchantmentAdd); // PORT: amulet arm out of build.
         eventBus.addListener(BlockDropCaptureAssist.INSTANCE::onDrop);
         eventBus.addListener(CelestialGatewayHandler.INSTANCE::onWorldInit);
         eventBus.addListener(EventPriority.LOW, TileTreeBeacon.TreeWatcher::onGrow);
@@ -231,7 +226,7 @@ public class CommonProxy {
         tickManager.attachListeners(eventBus);
         TransmissionChunkTracker.INSTANCE.attachListeners(eventBus);
 
-        BlockChangeNotifier.addListener(new EventHandlerAutoLink());
+        //BlockChangeNotifier.addListener(new EventHandlerAutoLink()); // PORT: EventHandlerAutoLink out of build.
 
         Mods.CRAFTTWEAKER.executeIfPresent(() -> () -> IntegrationCraftTweaker.attachListeners(eventBus));
     }
@@ -243,9 +238,9 @@ public class CommonProxy {
         registrar.accept(SyncDataHolder.getTickInstance());
         registrar.accept(LinkHandler.getInstance());
         registrar.accept(SkyHandler.getInstance());
-        registrar.accept(PlayerAmuletHandler.INSTANCE);
+        //registrar.accept(PlayerAmuletHandler.INSTANCE); // PORT: amulet arm out of build.
         registrar.accept(PerkTickHelper.INSTANCE);
-        registrar.accept(PatreonManager.INSTANCE);
+        //registrar.accept(PatreonManager.INSTANCE); // PORT: patreon arm out of build.
         registrar.accept(TimeStopController.INSTANCE);
         registrar.accept(AlignmentChargeHandler.INSTANCE);
         registrar.accept(ModifierManager.INSTANCE);
@@ -280,22 +275,18 @@ public class CommonProxy {
         this.serverConfig.addConfigEntry(LightNetworkConfig.CONFIG);
         this.serverConfig.addConfigEntry(LogConfig.CONFIG);
         this.serverConfig.addConfigEntry(PerkConfig.CONFIG);
-        this.serverConfig.addConfigEntry(AmuletRandomizeHelper.CONFIG);
+        //this.serverConfig.addConfigEntry(AmuletRandomizeHelper.CONFIG); // PORT: amulet arm out of build.
         this.serverConfig.addConfigEntry(MachineryConfig.CONFIG);
 
-        RegistryPerks.initConfig(PerkConfig.CONFIG::newSubSection);
+        //RegistryPerks.initConfig(PerkConfig.CONFIG::newSubSection); // PORT: RegistryPerks gated (KeyLightningArc needs DamageType/getProxy).
 
         this.commonConfig.addConfigEntry(CommonGeneralConfig.CONFIG);
         this.commonConfig.addConfigEntry(WorldGenConfig.CONFIG);
 
-        RegistryWorldGeneration.addConfigEntries(WorldGenConfig.CONFIG::newSubSection);
+        //RegistryWorldGeneration.addConfigEntries(WorldGenConfig.CONFIG::newSubSection); // PORT: out of build.
 
         ConstellationEffectRegistry.addConfigEntries(this.serverConfig);
-        MantleEffectRegistry.addConfigEntries(this.serverConfig);
-    }
-
-    public InternalRegistryPrimer getRegistryPrimer() {
-        return registryPrimer;
+        //MantleEffectRegistry.addConfigEntries(this.serverConfig); // PORT: gated on 12 MantleEffect* (out of build).
     }
 
     public TickManager getTickManager() {
@@ -304,17 +295,17 @@ public class CommonProxy {
 
     // Utils
 
-    public FakePlayer getASFakePlayerServer(ServerWorld world) {
+    public FakePlayer getASFakePlayerServer(ServerLevel world) {
         return FakePlayerFactory.get(world, new GameProfile(FAKEPLAYER_UUID, "AS-FakePlayer"));
     }
 
     public File getASServerDataDirectory() {
-        MinecraftServer server = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) {
             return null;
         }
 
-        File asDataDir = server.func_240776_a_(new FolderName(AstralSorcery.MODID)).toFile();
+        File asDataDir = server.getWorldPath(new LevelResource(AstralSorcery.MODID)).toFile();
         if (!asDataDir.exists()) {
             asDataDir.mkdirs();
         }
@@ -337,12 +328,12 @@ public class CommonProxy {
 
     // GUI stuff
 
-    public void openGuiClient(GuiType type, CompoundNBT data) {
+    public void openGuiClient(GuiType type, CompoundTag data) {
         //No-Op
     }
 
-    public void openGui(PlayerEntity player, GuiType type, Object... data) {
-        if (player instanceof ServerPlayerEntity && !(player instanceof FakePlayer)) {
+    public void openGui(Player player, GuiType type, Object... data) {
+        if (player instanceof ServerPlayer && !(player instanceof FakePlayer)) {
             PktOpenGui pkt = new PktOpenGui(type, type.serializeArguments(data));
             PacketChannel.CHANNEL.sendToPlayer(player, pkt);
         }
@@ -355,11 +346,11 @@ public class CommonProxy {
 
         RegistryCapabilities.init(MinecraftForge.EVENT_BUS);
         StarlightNetworkRegistry.setupRegistry();
-        CollisionManager.init();
+        //CollisionManager.init(); // PORT: out of build.
 
-        PatreonDataManager.loadPatreonEffects();
+        //PatreonDataManager.loadPatreonEffects(); // PORT: patreon arm out of build.
 
-        event.enqueueWork(RegistryWorldGeneration::registerStructureGeneration);
+        //event.enqueueWork(RegistryWorldGeneration::registerStructureGeneration); // PORT: out of build.
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {
@@ -376,18 +367,18 @@ public class CommonProxy {
         event.addListener(PerkTreeLoader.INSTANCE);
     }
 
-    private void onServerStarted(FMLServerStartedEvent event) {
+    private void onServerStarted(ServerStartedEvent event) {
         this.serverLifecycleListeners.forEach(ServerLifecycleListener::onServerStart);
     }
 
-    private void onServerStarting(FMLServerStartingEvent event) {
+    private void onServerStarting(ServerStartingEvent event) {
 
     }
 
-    private void onServerStopping(FMLServerStoppingEvent event) {
+    private void onServerStopping(ServerStoppingEvent event) {
         this.serverLifecycleListeners.forEach(ServerLifecycleListener::onServerStop);
     }
 
-    private void onServerStop(FMLServerStoppedEvent event) {
+    private void onServerStop(ServerStoppedEvent event) {
     }
 }
