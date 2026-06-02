@@ -689,6 +689,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/screen/journal/page/RenderablePage.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/page/RenderPageEmpty.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/page/RenderPageText.java'
+    include 'hellfirepvp/astralsorcery/client/screen/journal/page/RenderPageRecipeTemplate.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/ScreenJournal.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/ScreenJournalPages.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/ScreenJournalProgression.java'

@@ -18,6 +18,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.RenderTypesAS;
+import hellfirepvp.astralsorcery.client.render.IDrawRenderTypeBuffer;
 import hellfirepvp.astralsorcery.client.resource.SpriteSheetResource;
 import hellfirepvp.astralsorcery.client.util.draw.RenderInfo;
 import hellfirepvp.astralsorcery.common.util.MapStream;
@@ -61,8 +62,8 @@ import java.util.Random;
  * func_238416_a_→Font.drawInBatch(text,x,y,color,dropShadow,matrix,buffer,
  * Font.DisplayMode.NORMAL,bgColor,light). The tooltip half (renderTooltip*,
  * renderBlueTooltip*, drawGradientRect) is restored now that
- * RenderingUtils.renderItemStackGUI + MapStream are back in build. STILL DROPPED:
- * drawInfoStar (unused).
+ * RenderingUtils.renderItemStackGUI + MapStream are back in build. drawInfoStar
+ * is restored (journal RenderPage* callers).
  */
 public class RenderingDrawUtils {
 
@@ -96,6 +97,39 @@ public class RenderingDrawUtils {
         });
 
         RenderSystem.disableBlend();
+    }
+
+    // PORT (1.20.1): restored now that a caller (journal RenderPage* family) surfaced. IVertexBuilder->
+    // VertexConsumer, vb.pos->vertex, .tex->.uv, getLast().getMatrix->last().pose (org.joml.Matrix4f),
+    // MathHelper->Mth. RenderTypesAS.GUI_MISC_INFO_STAR + IDrawRenderTypeBuffer.draw(RenderType) in build.
+    public static Rectangle drawInfoStar(PoseStack renderStack, IDrawRenderTypeBuffer buffer, float widthHeightBase, float pTicks) {
+        VertexConsumer vb = buffer.getBuffer(RenderTypesAS.GUI_MISC_INFO_STAR);
+
+        float tick = ClientScheduler.getClientTick() + pTicks;
+        float deg = (tick * 2) % 360F;
+        float wh = widthHeightBase - (widthHeightBase / 6F) * (Mth.sin((float) Math.toRadians(((tick) * 4) % 360F)) + 1F);
+        drawInfoStarSingle(renderStack, vb, wh, Math.toRadians(deg));
+
+        deg = ((tick + 22.5F) * 2) % 360F;
+        wh = widthHeightBase - (widthHeightBase / 6F) * (Mth.sin((float) Math.toRadians(((tick + 45F) * 4) % 360F)) + 1F);
+        drawInfoStarSingle(renderStack, vb, wh, Math.toRadians(deg));
+
+        buffer.draw(RenderTypesAS.GUI_MISC_INFO_STAR);
+        return new Rectangle(Mth.floor(-widthHeightBase / 2F), Mth.floor(-widthHeightBase / 2F),
+                Mth.floor(widthHeightBase), Mth.floor(widthHeightBase));
+    }
+
+    private static void drawInfoStarSingle(PoseStack renderStack, VertexConsumer vb, float widthHeight, double deg) {
+        Vector3 offset = new Vector3(-widthHeight / 2D, -widthHeight / 2D, 0).rotate(deg, Vector3.RotAxis.Z_AXIS);
+        Vector3 uv01   = new Vector3(-widthHeight / 2D,  widthHeight / 2D, 0).rotate(deg, Vector3.RotAxis.Z_AXIS);
+        Vector3 uv11   = new Vector3( widthHeight / 2D,  widthHeight / 2D, 0).rotate(deg, Vector3.RotAxis.Z_AXIS);
+        Vector3 uv10   = new Vector3( widthHeight / 2D, -widthHeight / 2D, 0).rotate(deg, Vector3.RotAxis.Z_AXIS);
+
+        Matrix4f matr = renderStack.last().pose();
+        vb.vertex(matr, (float) uv01.getX(),   (float) uv01.getY(),   0).uv(0, 1).endVertex();
+        vb.vertex(matr, (float) uv11.getX(),   (float) uv11.getY(),   0).uv(1, 1).endVertex();
+        vb.vertex(matr, (float) uv10.getX(),   (float) uv10.getY(),   0).uv(1, 0).endVertex();
+        vb.vertex(matr, (float) offset.getX(), (float) offset.getY(), 0).uv(0, 0).endVertex();
     }
 
     // PORT (1.20.1): restored from the dropped tooltip brick now that RenderingUtils.renderItemStackGUI
