@@ -9,8 +9,11 @@
 package hellfirepvp.astralsorcery.client.screen.journal.page;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Axis;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.render.IDrawRenderTypeBuffer;
 import hellfirepvp.astralsorcery.client.resource.BlockAtlasTexture;
@@ -26,17 +29,13 @@ import hellfirepvp.astralsorcery.common.util.sound.SoundHelper;
 import hellfirepvp.observerlib.api.block.MatchableState;
 import hellfirepvp.observerlib.api.client.StructureRenderer;
 import hellfirepvp.observerlib.api.structure.Structure;
-import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.Tuple;
-import net.minecraft.util.math.vector.Vector3f;
-import net.minecraft.util.text.ITextProperties;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -57,15 +56,15 @@ public class RenderPageStructure extends RenderablePage {
     private final StructureRenderer structureRenderer;
     private final Structure structure;
     private final Vector3 shift;
-    private final List<Tuple<ItemStack, ITextProperties>> contentStacks;
-    private final ITextProperties name;
+    private final List<Tuple<ItemStack, FormattedText>> contentStacks;
+    private final FormattedText name;
 
     private Optional<Integer> drawSlice = Optional.empty();
     private Rectangle.Float switchView = null, sliceUp = null, sliceDown = null, switchRequiredAir = null;
     private long totalRenderFrame = 0;
     private boolean showAirBlocks = false;
 
-    public RenderPageStructure(@Nullable ResearchNode node, int nodePage, Structure structure, @Nullable ITextProperties name, @Nonnull Vector3 shift) {
+    public RenderPageStructure(@Nullable ResearchNode node, int nodePage, Structure structure, @Nullable FormattedText name, @Nonnull Vector3 shift) {
         super(node, nodePage);
         this.structure = structure;
         this.structureRenderer = new StructureRenderer(this.structure).setIsolateIndividualBlock(true);
@@ -74,13 +73,13 @@ public class RenderPageStructure extends RenderablePage {
         this.contentStacks = new ArrayList<>();
         structure.getAsStacks(this.structureRenderer.getRenderWorld(), Minecraft.getInstance().player).forEach(stack -> {
             ItemStack display = ItemUtils.copyStackWithSize(stack, 1);
-            ITextProperties description = new StringTextComponent(stack.getCount() + "x ").append(stack.getDisplayName());
+            FormattedText description = Component.literal(stack.getCount() + "x ").append(stack.getDisplayName());
             this.contentStacks.add(new Tuple<>(display, description));
         });
     }
 
     @Override
-    public void render(MatrixStack renderStack, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
+    public void render(PoseStack renderStack, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
         this.totalRenderFrame++;
 
         this.renderStructure(renderStack, x, y, pTicks);
@@ -93,7 +92,7 @@ public class RenderPageStructure extends RenderablePage {
         this.renderSliceButtons(renderStack, x, y + 10, z, mouseX, mouseY);
     }
 
-    private void renderSliceButtons(MatrixStack renderStack, float offsetX, float offsetY, float zLevel, float mouseX, float mouseY) {
+    private void renderSliceButtons(PoseStack renderStack, float offsetX, float offsetY, float zLevel, float mouseX, float mouseY) {
         TexturesAS.TEX_GUI_BOOK_STRUCTURE_ICONS.bindTexture();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
@@ -125,7 +124,7 @@ public class RenderPageStructure extends RenderablePage {
 
             if (minSlice <= yLevel - 1) {
                 sliceDown = new Rectangle.Float(offsetX + 160, offsetY + 28, 11, 16);
-                renderStack.push();
+                renderStack.pushPose();
                 renderStack.translate(sliceDown.x + (sliceDown.width / 2), sliceDown.y + (sliceDown.height / 2), zLevel);
                 float v = 2F / 4F;
                 if (sliceDown.contains(mouseX, mouseY)) {
@@ -135,12 +134,12 @@ public class RenderPageStructure extends RenderablePage {
                 renderStack.translate(-sliceDown.width / 2, -sliceDown.height / 2, 0);
                 RenderingGuiUtils.drawTexturedRect(renderStack, sliceDown.width, sliceDown.height,
                         12F / 32F, v, 11F / 32F, 1F / 4F);
-                renderStack.pop();
+                renderStack.popPose();
             }
 
             if (maxSlice >= yLevel + 1) {
                 sliceUp = new Rectangle.Float(offsetX + 148, offsetY + 28, 11, 16);
-                renderStack.push();
+                renderStack.pushPose();
                 renderStack.translate(sliceUp.x + (sliceUp.width / 2), sliceUp.y + (sliceUp.height / 2), zLevel);
                 float v = 2F / 4F;
                 if (sliceUp.contains(mouseX, mouseY)) {
@@ -150,7 +149,7 @@ public class RenderPageStructure extends RenderablePage {
                 renderStack.translate(-sliceUp.width / 2, -sliceUp.height / 2, 0);
                 RenderingGuiUtils.drawTexturedRect(renderStack, sliceUp.width, sliceUp.height,
                         0F / 32F, v, 11F / 32F, 1F / 4F);
-                renderStack.pop();
+                renderStack.popPose();
             }
         }
 
@@ -161,15 +160,15 @@ public class RenderPageStructure extends RenderablePage {
             BlockAtlasTexture.getInstance().bindTexture();
             RenderSystem.depthMask(false);
 
-            RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.BLOCK, buf -> {
-                renderStack.push();
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK, buf -> {
+                renderStack.pushPose();
                 renderStack.translate(switchRequiredAir.x + 13, switchRequiredAir.y + 11, zLevel + 60);
                 renderStack.scale(7, -7, 7);
-                renderStack.rotate(Vector3f.XP.rotationDegrees(30));
-                renderStack.rotate(Vector3f.YP.rotationDegrees(225));
+                renderStack.mulPose(Axis.XP.rotationDegrees(30));
+                renderStack.mulPose(Axis.YP.rotationDegrees(225));
 
-                RenderingUtils.renderSimpleBlockModel(Blocks.BLACK_STAINED_GLASS.getDefaultState(), renderStack, buf);
-                renderStack.pop();
+                RenderingUtils.renderSimpleBlockModel(Blocks.BLACK_STAINED_GLASS.defaultBlockState(), renderStack, buf);
+                renderStack.popPose();
             });
 
             RenderSystem.depthMask(true);
@@ -206,53 +205,53 @@ public class RenderPageStructure extends RenderablePage {
         return maxSlice;
     }
 
-    private void renderHeadline(MatrixStack renderStack, float offsetX, float offsetY, float zLevel, ITextProperties title) {
+    private void renderHeadline(PoseStack renderStack, float offsetX, float offsetY, float zLevel, FormattedText title) {
         float scale = 1.3F;
         RenderSystem.disableDepthTest();
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(offsetX, offsetY, zLevel);
         renderStack.scale(scale, scale, scale);
         RenderingDrawUtils.renderStringAt(title, renderStack, null, 0x00DDDDDD, true);
-        renderStack.pop();
+        renderStack.popPose();
 
         RenderSystem.enableDepthTest();
     }
 
-    private float renderSizeDescription(MatrixStack renderStack, float offsetX, float offsetY, float zLevel) {
+    private float renderSizeDescription(PoseStack renderStack, float offsetX, float offsetY, float zLevel) {
         Vector3 size = new Vector3(this.structure.getMaximumOffset()).subtract(this.structure.getMinimumOffset()).add(1, 1, 1);
-        FontRenderer fr = RenderablePage.getFontRenderer();
+        Font fr = RenderablePage.getFontRenderer();
         float scale = 1.3F;
-        ITextProperties description = new StringTextComponent(String.format("%s - %s - %s", size.getBlockX(), size.getBlockY(), size.getBlockZ()));
-        float length = fr.getStringPropertyWidth(description) * scale;
+        FormattedText description = Component.literal(String.format("%s - %s - %s", size.getBlockX(), size.getBlockY(), size.getBlockZ()));
+        float length = fr.width(description) * scale;
 
         RenderSystem.disableDepthTest();
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(offsetX, offsetY, zLevel);
         renderStack.scale(scale, scale, scale);
         RenderingDrawUtils.renderStringAt(description, renderStack, fr, 0x00DDDDDD, true);
-        renderStack.pop();
+        renderStack.popPose();
 
         this.drawSlice.ifPresent(yLevel -> {
             int min = this.getCurrentMinSlice();
             int max = this.getCurrentMaxSlice();
             int height = max - min;
             int level = yLevel - min;
-            ITextProperties slice = new StringTextComponent(String.format("%s / %s", level + 1, height + 1));
+            FormattedText slice = Component.literal(String.format("%s / %s", level + 1, height + 1));
 
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(offsetX, offsetY + 14, zLevel);
             renderStack.scale(scale, scale, scale);
             RenderingDrawUtils.renderStringAt(slice, renderStack, fr, 0x00DDDDDD, true);
-            renderStack.pop();
+            renderStack.popPose();
         });
 
         RenderSystem.enableDepthTest();
         return length + 8F;
     }
 
-    private void renderStructure(MatrixStack renderStack, float offsetX, float offsetY, float pTicks) {
+    private void renderStructure(PoseStack renderStack, float offsetX, float offsetY, float pTicks) {
         Point.Double renderOffset = renderOffset(offsetX + 8, offsetY);
         this.structureRenderer.setRenderWithRequiredAir(this.showAirBlocks);
         this.structureRenderer.render3DSliceGUI(renderStack, renderOffset.x + shift.getX(), renderOffset.y + shift.getY(), pTicks, drawSlice);
@@ -264,24 +263,24 @@ public class RenderPageStructure extends RenderablePage {
     }
 
     @Override
-    public void postRender(MatrixStack renderStack, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
-        renderStack.push();
+    public void postRender(PoseStack renderStack, float x, float y, float z, float pTicks, float mouseX, float mouseY) {
+        renderStack.pushPose();
         renderStack.translate(x + 160, y + 10, z);
         Rectangle rect = RenderingDrawUtils.drawInfoStar(renderStack, IDrawRenderTypeBuffer.defaultBuffer(), 15, pTicks);
         rect.translate((int) (x + 160), (int) (y + 10));
-        renderStack.pop();
+        renderStack.popPose();
 
         if (rect.contains(mouseX, mouseY)) {
             RenderingDrawUtils.renderBlueTooltip(renderStack, x + 160, y + 10, z + 650, this.contentStacks, RenderablePage.getFontRenderer(), false);
         }
 
         if (this.switchView != null && this.switchView.contains(mouseX, mouseY)) {
-            ITextProperties switchInfo = new TranslationTextComponent("astralsorcery.journal.structure.switch_view");
+            FormattedText switchInfo = Component.translatable("astralsorcery.journal.structure.switch_view");
             RenderingDrawUtils.renderBlueTooltipComponents(renderStack, this.switchView.x + this.switchView.width / 2, this.switchView.y + this.switchView.height / 2, z + 500,
                     Lists.newArrayList(switchInfo), RenderablePage.getFontRenderer(), false);
         }
         if (this.switchRequiredAir != null && this.switchRequiredAir.contains(mouseX, mouseY)) {
-            ITextProperties switchInfo = new TranslationTextComponent("astralsorcery.journal.structure.required_air");
+            FormattedText switchInfo = Component.translatable("astralsorcery.journal.structure.required_air");
             RenderingDrawUtils.renderBlueTooltipComponents(renderStack, this.switchRequiredAir.x + this.switchRequiredAir.width / 2, this.switchRequiredAir.y + this.switchRequiredAir.height / 2, z + 500,
                     Lists.newArrayList(switchInfo), RenderablePage.getFontRenderer(), false);
         }
