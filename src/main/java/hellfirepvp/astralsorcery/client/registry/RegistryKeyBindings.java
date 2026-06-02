@@ -12,12 +12,12 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.client.input.KeyBindingWrapper;
 import hellfirepvp.astralsorcery.client.input.KeyDisablePerkAbilities;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.client.settings.KeyBinding;
-import net.minecraft.client.util.InputMappings;
+import net.minecraft.client.KeyMapping;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.client.registry.ClientRegistry;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.HashSet;
@@ -48,20 +48,27 @@ public class RegistryKeyBindings {
         return register(name, glfwKey, keyBinding -> new KeyBindingWrapper(keyBinding) {});
     }
 
-    private static KeyBindingWrapper register(String name, int glfwKey, Function<KeyBinding, KeyBindingWrapper> wrapperCreator) {
-        KeyBinding keyBinding = new KeyBinding(String.format("key.%s.%s", AstralSorcery.MODID, name),
-                KeyConflictContext.IN_GAME, InputMappings.Type.KEYSYM, glfwKey, AstralSorcery.NAME);
-        ClientRegistry.registerKeyBinding(keyBinding);
+    private static KeyBindingWrapper register(String name, int glfwKey, Function<KeyMapping, KeyBindingWrapper> wrapperCreator) {
+        KeyMapping keyBinding = new KeyMapping(String.format("key.%s.%s", AstralSorcery.MODID, name),
+                KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, glfwKey, AstralSorcery.NAME);
+        // PORT (1.20.1): ClientRegistry.registerKeyBinding GONE — KeyMappings now register via the
+        // mod-bus RegisterKeyMappingsEvent (see onRegisterKeyMappings, wired after init() runs).
         KeyBindingWrapper wrapper = wrapperCreator.apply(keyBinding);
         watchedKeyBindings.add(wrapper);
         return wrapper;
     }
 
-    private static void onKeyInput(InputEvent.KeyInputEvent event) {
-        InputMappings.Input input = InputMappings.getInputByCode(event.getKey(), event.getScanCode());
+    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        for (KeyBindingWrapper wrapper : watchedKeyBindings) {
+            event.register(wrapper.getKeyBinding());
+        }
+    }
+
+    private static void onKeyInput(InputEvent.Key event) {
+        InputConstants.Key input = InputConstants.getKey(event.getKey(), event.getScanCode());
         KeyBindingWrapper eventKey = MiscUtils.iterativeSearch(watchedKeyBindings, keyBinding -> keyBinding.getKeyBinding().getKey().equals(input));
         if (eventKey != null) {
-            boolean isPressed = eventKey.getKeyBinding().isKeyDown();
+            boolean isPressed = eventKey.getKeyBinding().isDown();
             boolean wasPressed = bindingsPressed.contains(eventKey);
             if (isPressed != wasPressed) {
                 if (isPressed) {
