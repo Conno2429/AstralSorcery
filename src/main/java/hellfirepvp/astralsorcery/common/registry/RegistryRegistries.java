@@ -10,8 +10,8 @@ package hellfirepvp.astralsorcery.common.registry;
 
 // PORT (reduced-foundation): element-type imports + their registry creations are
 // re-added one-by-one as each subsystem lands. Only PropertyUsage is ported so far.
-//import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
-//import hellfirepvp.astralsorcery.common.constellation.IConstellation;
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
+import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 //import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
 //import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
 //import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
@@ -24,6 +24,7 @@ import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
 //import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeTypeHelper;
 //import hellfirepvp.astralsorcery.common.structure.types.StructureType;
+import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.NewRegistryEvent;
 import net.minecraftforge.registries.RegistryBuilder;
 
@@ -51,13 +52,15 @@ public class RegistryRegistries {
     //   onAdd(IForgeRegistryInternal, RegistryManager, int, ResourceKey<V>, V oldObj, V newObj);
     //   re-wire the constellation add-callback when ConstellationRegistry is ported.
     public static void buildRegistries(NewRegistryEvent event) {
-        //event.create(new RegistryBuilder<IConstellation>()
-        //        .setName(REGISTRY_NAME_CONSTELLATIONS)
-        //        .add((IForgeRegistry.AddCallback<IConstellation>) (owner, stage, id, key, obj, oldObj) ->
-        //                ConstellationRegistry.addConstellation(obj))
-        //        .disableSaving()
-        //        .disableOverrides(),
-        //    reg -> REGISTRY_CONSTELLATIONS = reg);
+        // PORT (1.20.1): AddCallback#onAdd reordered to (owner, stage, id, key, oldObj, newObj) —
+        // the newly-added object is now the LAST param (was 5th pre-1.19). Bind newObj.
+        event.create(new RegistryBuilder<IConstellation>()
+                .setName(REGISTRY_NAME_CONSTELLATIONS)
+                .add((IForgeRegistry.AddCallback<IConstellation>) (owner, stage, id, key, oldObj, newObj) ->
+                        ConstellationRegistry.addConstellation(newObj))
+                .disableSaving()
+                .disableOverrides(),
+            reg -> REGISTRY_CONSTELLATIONS = reg);
 
         //event.create(new RegistryBuilder<ConstellationEffectProvider>()
         //        .setName(REGISTRY_NAME_CONSTELLATION_EFFECTS)
