@@ -8,8 +8,10 @@
 
 package hellfirepvp.astralsorcery.client.screen;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.SpritesAS;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
@@ -28,17 +30,17 @@ import hellfirepvp.astralsorcery.common.network.play.client.PktEngraveGlass;
 import hellfirepvp.astralsorcery.common.tile.TileRefractionTable;
 import hellfirepvp.astralsorcery.common.util.world.WorldSeedCache;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.vector.Matrix4f;
-import net.minecraft.util.text.ITextProperties;
-import net.minecraft.world.World;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.fml.LogicalSide;
-import org.lwjgl.opengl.GL11;
+import org.joml.Matrix4f;
 
 import java.awt.*;
 import java.util.List;
@@ -68,10 +70,16 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
         super(tile, 188, 256);
     }
 
+    // PORT (1.20.1): GuiComponent#setBlitOffset(int) removed (blit z flows through the PoseStack);
+    // AS layers its own buffer draws with an explicit z (getGuiZLevel). Local no-op shim keeps the
+    // call sites intact; precise layering is a render-fidelity TODO for runtime wiring.
+    private void setBlitOffset(int offset) {}
+
     @Override
-    public void render(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
+        PoseStack renderStack = guiGraphics.pose();
         RenderSystem.enableDepthTest();
-        super.render(renderStack, mouseX, mouseY, pTicks);
+        super.render(guiGraphics, mouseX, mouseY, pTicks);
         this.mapRenderedConstellations.clear();
 
         if (this.getTile().hasParchment()) {
@@ -85,8 +93,8 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
             this.dragging = null;
         }
 
-        List<ITextProperties> tooltip = new ArrayList<>();
-        FontRenderer tooltipRenderer = Minecraft.getInstance().fontRenderer;
+        List<FormattedText> tooltip = new ArrayList<>();
+        Font tooltipRenderer = Minecraft.getInstance().font;
 
         tooltipRenderer = this.renderTileItems(renderStack, mouseX, mouseY, tooltip, tooltipRenderer);
         this.renderConstellationOptions(renderStack, mouseX, mouseY, tooltip);
@@ -103,7 +111,7 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
         }
     }
 
-    private void renderDragging(MatrixStack renderStack, int mouseX, int mouseY) {
+    private void renderDragging(PoseStack renderStack, int mouseX, int mouseY) {
         if (this.dragging == null) {
             return;
         }
@@ -126,7 +134,7 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
         this.renderBox(renderStack, r.x, r.y, r.width, r.height, dragging.getTierRenderColor());
     }
 
-    private void renderDraggedConstellations(MatrixStack renderStack) {
+    private void renderDraggedConstellations(PoseStack renderStack) {
         int whDrawn = DrawnConstellation.CONSTELLATION_DRAW_SIZE;
         for (DrawnConstellation dragged : this.currentlyDrawnConstellations) {
             Point offset = new Point(dragged.getPoint());
@@ -144,7 +152,7 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
         }
     }
 
-    private void renderInputItem(MatrixStack renderStack) {
+    private void renderInputItem(PoseStack renderStack) {
         if (this.getTile().getInputStack().isEmpty() || this.getTile().hasParchment()) {
             return;
         }
@@ -153,19 +161,19 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
         ItemStack input = this.getTile().getInputStack();
         RenderSystem.disableDepthTest();
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(guiLeft + 63 + 16.25, guiTop + 42 + 16.25, getGuiZLevel());
         renderStack.scale(6F, 6F, 1F);
 
         RenderingUtils.renderItemStackGUI(renderStack, input, null);
 
-        renderStack.pop();
+        renderStack.popPose();
 
         RenderSystem.enableDepthTest();
         this.setBlitOffset(0);
     }
 
-    private void renderRunningHalo(MatrixStack renderStack) {
+    private void renderRunningHalo(PoseStack renderStack) {
         if (!(this.getTile().getRunProgress() > 0)) {
             return;
         }
@@ -177,13 +185,12 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
 
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
-        RenderSystem.disableAlphaTest();
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(guiWidth / 2F, guiHeight / 2F, 0);
         renderStack.scale(-scale / 2, -scale / 2, 1);
 
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, this)
                     .dim(scale, scale)
                     .color(1F, 1F, 1F, this.getTile().getRunProgress())
@@ -191,19 +198,18 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
                     .draw();
         });
 
-        renderStack.pop();
+        renderStack.popPose();
 
-        RenderSystem.enableAlphaTest();
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
     }
 
-    private void renderDrawnConstellations(MatrixStack renderStack, int mouseX, int mouseY, List<ITextProperties> tooltip) {
+    private void renderDrawnConstellations(PoseStack renderStack, int mouseX, int mouseY, List<FormattedText> tooltip) {
         ItemStack glass = this.getTile().getGlassStack();
         if (glass.isEmpty()) {
             return;
         }
-        World world = this.getTile().getWorld();
+        Level world = this.getTile().getWorld();
         float nightPerc = DayTimeHelper.getCurrentDaytimeDistribution(world);
         WorldContext ctx = SkyHandler.getContext(world, LogicalSide.CLIENT);
         if (ctx == null || !this.getTile().doesSeeSky() || nightPerc <= 0.05F) {
@@ -230,12 +236,12 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
         }
     }
 
-    private void renderConstellationOptions(MatrixStack renderStack, int mouseX, int mouseY, List<ITextProperties> tooltip) {
+    private void renderConstellationOptions(PoseStack renderStack, int mouseX, int mouseY, List<FormattedText> tooltip) {
         ItemStack glass = this.getTile().getGlassStack();
         if (glass.isEmpty()) {
             return;
         }
-        World world = this.getTile().getWorld();
+        Level world = this.getTile().getWorld();
         float nightPerc = DayTimeHelper.getCurrentDaytimeDistribution(world);
         WorldContext ctx = SkyHandler.getContext(world, LogicalSide.CLIENT);
         if (ctx == null || !this.getTile().doesSeeSky() || nightPerc <= 0.05F) {
@@ -246,7 +252,7 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
                 .filter(c -> ResearchHelper.getClientProgress().hasConstellationDiscovered(c))
                 .collect(Collectors.toList());
 
-        Random rand = new Random(WorldSeedCache.getSeedIfPresent(world.getDimensionKey()).orElse(0x515F1EB654AB915EL));
+        Random rand = new Random(WorldSeedCache.getSeedIfPresent(world.dimension()).orElse(0x515F1EB654AB915EL));
         for (int i = 0; i < ctx.getConstellationHandler().getLastTrackedDay(); i++) {
             rand.nextLong();
         }
@@ -274,80 +280,77 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
         }
     }
 
-    private FontRenderer renderTileItems(MatrixStack renderStack, int mouseX, int mouseY, List<ITextProperties> tooltip, FontRenderer tooltipRenderer) {
+    private Font renderTileItems(PoseStack renderStack, int mouseX, int mouseY, List<FormattedText> tooltip, Font tooltipRenderer) {
         this.setBlitOffset(100);
 
         ItemStack input = this.getTile().getInputStack();
         if (!input.isEmpty()) {
             Rectangle itemRct = new Rectangle(guiLeft + 111, guiTop + 8, 16, 16);
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(itemRct.x, itemRct.y, getGuiZLevel());
             RenderingUtils.renderItemStackGUI(renderStack, input, null);
-            renderStack.pop();
+            renderStack.popPose();
 
             if (itemRct.contains(mouseX, mouseY)) {
-                FontRenderer custom = input.getItem().getFontRenderer(input);
+                Font custom = IClientItemExtensions.of(input).getFont(input, IClientItemExtensions.FontContext.TOOLTIP);
                 if (custom != null) {
                     tooltipRenderer = custom;
                 }
-                tooltip.addAll(input.getTooltip(getMinecraft().player, Minecraft.getInstance().gameSettings.advancedItemTooltips ?
-                        ITooltipFlag.TooltipFlags.ADVANCED : ITooltipFlag.TooltipFlags.NORMAL));
+                tooltip.addAll(input.getTooltipLines(Minecraft.getInstance().player, Minecraft.getInstance().options.advancedItemTooltips ?
+                        TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL));
             }
         }
         ItemStack glass = this.getTile().getGlassStack();
         if (!glass.isEmpty()) {
             Rectangle itemRct = new Rectangle(guiLeft + 129, guiTop + 8, 16, 16);
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(itemRct.x, itemRct.y, getGuiZLevel());
             RenderingUtils.renderItemStackGUI(renderStack, glass, null);
-            renderStack.pop();
+            renderStack.popPose();
 
             if (itemRct.contains(mouseX, mouseY)) {
-                FontRenderer custom = glass.getItem().getFontRenderer(glass);
+                Font custom = IClientItemExtensions.of(glass).getFont(glass, IClientItemExtensions.FontContext.TOOLTIP);
                 if (custom != null) {
                     tooltipRenderer = custom;
                 }
-                tooltip.addAll(glass.getTooltip(getMinecraft().player, Minecraft.getInstance().gameSettings.advancedItemTooltips ?
-                        ITooltipFlag.TooltipFlags.ADVANCED : ITooltipFlag.TooltipFlags.NORMAL));
+                tooltip.addAll(glass.getTooltipLines(Minecraft.getInstance().player, Minecraft.getInstance().options.advancedItemTooltips ?
+                        TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL));
             }
         }
 
         this.setBlitOffset(0);
         return tooltipRenderer;
     }
-    
-    private void renderBox(MatrixStack renderStack, float offsetX, float offsetY, float width, float height, Color c) {
+
+    private void renderBox(PoseStack renderStack, float offsetX, float offsetY, float width, float height, Color c) {
         Random rand = new Random(0x12);
         float r = c.getRed() / 255F;
         float g = c.getGreen() / 255F;
         float b = c.getBlue() / 255F;
-        Supplier<Float> alpha = () -> 0.1F + 0.4F * ((MathHelper.sin(rand.nextInt(200) + ClientScheduler.getClientTick() / 20F) + 1F) / 2F);
+        Supplier<Float> alpha = () -> 0.1F + 0.4F * ((Mth.sin(rand.nextInt(200) + ClientScheduler.getClientTick() / 20F) + 1F) / 2F);
 
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
-        RenderSystem.disableAlphaTest();
         RenderSystem.lineWidth(2F);
-        RenderSystem.disableTexture();
+        // PORT (1.20.1): RenderSystem.disableTexture/enableTexture dropped (shader-driven now).
         RenderSystem.disableDepthTest();
 
-        RenderingUtils.draw(GL11.GL_LINES, DefaultVertexFormats.POSITION_COLOR, buf -> {
-            Matrix4f offset = renderStack.getLast().getMatrix();
-            buf.pos(offset, offsetX, offsetY, 0).color(r, g, b, alpha.get()).endVertex();
-            buf.pos(offset, offsetX +width, offsetY, 0).color(r, g, b, alpha.get()).endVertex();
+        RenderingUtils.draw(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR, buf -> {
+            Matrix4f offset = renderStack.last().pose();
+            buf.vertex(offset, offsetX, offsetY, 0).color(r, g, b, alpha.get()).endVertex();
+            buf.vertex(offset, offsetX +width, offsetY, 0).color(r, g, b, alpha.get()).endVertex();
 
-            buf.pos(offset, offsetX + width, offsetY, 0).color(r, g, b, alpha.get()).endVertex();
-            buf.pos(offset, offsetX + width, offsetY + height, 0).color(r, g, b, alpha.get()).endVertex();
+            buf.vertex(offset, offsetX + width, offsetY, 0).color(r, g, b, alpha.get()).endVertex();
+            buf.vertex(offset, offsetX + width, offsetY + height, 0).color(r, g, b, alpha.get()).endVertex();
 
-            buf.pos(offset, offsetX + width, offsetY + height, 0).color(r, g, b, alpha.get()).endVertex();
-            buf.pos(offset, offsetX, offsetY + height, 0).color(r, g, b, alpha.get()).endVertex();
+            buf.vertex(offset, offsetX + width, offsetY + height, 0).color(r, g, b, alpha.get()).endVertex();
+            buf.vertex(offset, offsetX, offsetY + height, 0).color(r, g, b, alpha.get()).endVertex();
 
-            buf.pos(offset, offsetX, offsetY + height, 0).color(r, g, b, alpha.get()).endVertex();
-            buf.pos(offset, offsetX, offsetY, 0).color(r, g, b, alpha.get()).endVertex();
+            buf.vertex(offset, offsetX, offsetY + height, 0).color(r, g, b, alpha.get()).endVertex();
+            buf.vertex(offset, offsetX, offsetY, 0).color(r, g, b, alpha.get()).endVertex();
         });
 
         RenderSystem.enableDepthTest();
-        RenderSystem.enableTexture();
-        RenderSystem.enableAlphaTest();
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
     }
@@ -360,7 +363,7 @@ public class ScreenRefractionTable extends TileEntityScreen<TileRefractionTable>
             List<DrawnConstellation> copyList = new ArrayList<>(this.currentlyDrawnConstellations);
 
             PktEngraveGlass engraveGlass = new PktEngraveGlass(
-                    this.getTile().getWorld().getDimensionKey(),
+                    this.getTile().getWorld().dimension(),
                     this.getTile().getPos(), copyList);
             PacketChannel.CHANNEL.sendToServer(engraveGlass);
             this.currentlyDrawnConstellations.clear();
