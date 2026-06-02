@@ -16,10 +16,15 @@ import hellfirepvp.astralsorcery.common.crystal.property.*;
 import hellfirepvp.astralsorcery.common.crystal.source.Crystal;
 import hellfirepvp.astralsorcery.common.crystal.source.Ritual;
 import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.starlight.transmission.base.crystal.IndependentCrystalSource;
 import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.tile.network.StarlightReceiverRitualPedestal;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.*;
 import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Properties.*;
@@ -35,6 +40,29 @@ import static hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS.Sources.*
 public class RegistryCrystalProperties {
 
     private RegistryCrystalProperties() {}
+
+    // PORT (1.20.1): RegistryPrimer flow removed; the custom registry
+    // (RegistriesAS.REGISTRY_CRYSTAL_PROPERTIES, built in RegistryRegistries#buildRegistries) is
+    // populated through RegisterEvent on the mod bus. init() (property construction) routes through
+    // the active RegisterHelper; initDefaultAttributes() stays a separate post-registration step.
+    private static RegisterEvent.RegisterHelper<CrystalProperty> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryCrystalProperties::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        ResourceKey<Registry<CrystalProperty>> key =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_CRYSTAL_PROPERTIES);
+        event.register(key, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
 
     public static void init() {
         PROPERTY_SIZE = registerProperty(new PropertySize());
@@ -125,7 +153,7 @@ public class RegistryCrystalProperties {
     }
 
     private static <T extends CrystalProperty> T registerProperty(T property) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(property);
+        activeHelper.register(property.getRegistryName(), property);
         return property;
     }
 }

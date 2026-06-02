@@ -16,7 +16,7 @@ import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 //import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
 //import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 //import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
-//import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
+import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
 import hellfirepvp.astralsorcery.common.perk.PerkConverter;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
@@ -112,11 +112,11 @@ public class RegistryRegistries {
                 .disableOverrides(),
             reg -> REGISTRY_PERK_ATTRIBUTE_READERS = reg);
 
-        //event.create(new RegistryBuilder<CrystalProperty>()
-        //        .setName(REGISTRY_NAME_CRYSTAL_PROPERTIES)
-        //        .disableSaving()
-        //        .disableOverrides(),
-        //    reg -> REGISTRY_CRYSTAL_PROPERTIES = reg);
+        event.create(new RegistryBuilder<CrystalProperty>()
+                .setName(REGISTRY_NAME_CRYSTAL_PROPERTIES)
+                .disableSaving()
+                .disableOverrides(),
+            reg -> REGISTRY_CRYSTAL_PROPERTIES = reg);
 
         event.create(new RegistryBuilder<PropertyUsage>()
                 .setName(REGISTRY_NAME_CRYSTAL_USAGES)

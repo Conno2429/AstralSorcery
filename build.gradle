@@ -393,6 +393,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/registry/RegistryConstellations.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryCrystalPropertyUsages.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryEffects.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryCrystalProperties.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkConverters.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkCustomModifiers.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkAttributeReaders.java'
