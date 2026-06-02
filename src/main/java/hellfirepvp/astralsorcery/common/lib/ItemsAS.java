@@ -112,5 +112,6 @@ public class ItemsAS {
     public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensGrowth COLORED_LENS_GROWTH;
     public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensPush COLORED_LENS_PUSH;
     public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensSpectral COLORED_LENS_SPECTRAL;
+    public static hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder ILLUMINATION_POWDER;
 
 }

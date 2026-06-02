@@ -11,14 +11,14 @@ package hellfirepvp.astralsorcery.common.item.dust;
 import hellfirepvp.astralsorcery.common.entity.EntityIlluminationSpark;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.util.block.BlockUtils;
-import net.minecraft.block.DispenserBlock;
-import net.minecraft.dispenser.IBlockSource;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUseContext;
-import net.minecraft.util.Direction;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockSource;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.ForgeEventFactory;
 
@@ -32,38 +32,38 @@ import net.minecraftforge.event.ForgeEventFactory;
 public class ItemIlluminationPowder extends ItemUsableDust {
 
     @Override
-    boolean dispense(IBlockSource dispenser) {
-        BlockPos at = dispenser.getBlockPos();
-        Direction face = dispenser.getBlockState().get(DispenserBlock.FACING);
-        EntityIlluminationSpark nocSpark = new EntityIlluminationSpark(at.getX(), at.getY(), at.getZ(), dispenser.getWorld());
-        nocSpark.shoot(face.getXOffset(), face.getYOffset() + 0.1F, face.getZOffset(), 0.7F, 0.9F);
-        return dispenser.getWorld().addEntity(nocSpark);
+    boolean dispense(BlockSource dispenser) {
+        BlockPos at = dispenser.getPos();
+        Direction face = dispenser.getBlockState().getValue(DispenserBlock.FACING);
+        EntityIlluminationSpark nocSpark = new EntityIlluminationSpark(at.getX(), at.getY(), at.getZ(), dispenser.getLevel());
+        nocSpark.shoot(face.getStepX(), face.getStepY() + 0.1F, face.getStepZ(), 0.7F, 0.9F);
+        return dispenser.getLevel().addFreshEntity(nocSpark);
     }
 
     @Override
-    boolean rightClickAir(World world, PlayerEntity player, ItemStack dust) {
-        return world.addEntity(new EntityIlluminationSpark(player, world));
+    boolean rightClickAir(Level world, Player player, ItemStack dust) {
+        return world.addFreshEntity(new EntityIlluminationSpark(player, world));
     }
 
     @Override
-    boolean rightClickBlock(ItemUseContext ctx) {
-        World world = ctx.getWorld();
-        BlockPos pos = ctx.getPos();
-        PlayerEntity player = ctx.getPlayer();
+    boolean rightClickBlock(UseOnContext ctx) {
+        Level world = ctx.getLevel();
+        BlockPos pos = ctx.getClickedPos();
+        Player player = ctx.getPlayer();
         if (player == null) {
             return false;
         }
 
         if (!BlockUtils.isReplaceable(world, pos)) {
-            pos = pos.offset(ctx.getFace());
+            pos = pos.relative(ctx.getClickedFace());
         }
 
         if (!BlockUtils.isReplaceable(world, pos)) {
             return false;
         }
 
-        if (player.canPlayerEdit(pos, ctx.getFace(), ctx.getItem()) && !ForgeEventFactory.onBlockPlace(player, BlockSnapshot.create(world.getDimensionKey(), world, pos), ctx.getFace())) {
-            return world.setBlockState(pos, BlocksAS.FLARE_LIGHT.getDefaultState());
+        if (player.mayUseItemAt(pos, ctx.getClickedFace(), ctx.getItemInHand()) && !ForgeEventFactory.onBlockPlace(player, BlockSnapshot.create(world.dimension(), world, pos), ctx.getClickedFace())) {
+            return world.setBlockAndUpdate(pos, BlocksAS.FLARE_LIGHT.defaultBlockState());
         }
         return false;
     }

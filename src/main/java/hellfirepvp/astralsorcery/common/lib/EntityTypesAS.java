@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.common.entity.item.EntityCrystal;
 import hellfirepvp.astralsorcery.common.entity.EntityFlare;
+import hellfirepvp.astralsorcery.common.entity.EntityIlluminationSpark;
 import hellfirepvp.astralsorcery.common.entity.EntityShootingStar;
 import hellfirepvp.astralsorcery.common.entity.technical.EntityObservatoryHelper;
 import hellfirepvp.astralsorcery.common.entity.item.EntityItemExplosionResistant;
@@ -30,7 +31,7 @@ public class EntityTypesAS {
     //PORT: reduced foundation - only ported entities are exposed here; re-enable each
     //field as its entity lands (and wire it up in RegistryEntities once that is ported).
     //public static EntityType<EntityNocturnalSpark> NOCTURNAL_SPARK;
-    //public static EntityType<EntityIlluminationSpark> ILLUMINATION_SPARK;
+    public static EntityType<EntityIlluminationSpark> ILLUMINATION_SPARK;
     public static EntityType<EntityFlare> FLARE;
     //public static EntityType<EntitySpectralTool> SPECTRAL_TOOL;
     public static EntityType<EntityShootingStar> SHOOTING_STAR;

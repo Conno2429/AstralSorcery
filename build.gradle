@@ -505,6 +505,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/InfusedWoodRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/GrowCrystalSizeRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/MergeCrystalsRecipe.java'
+    // Phase 2: FormGem starlight-recipe leaf trio (illumination dust + spark entity + recipe).
+    // FormCelestial sibling stays OUT (render-gated 64-knot via client/screen).
+    include 'hellfirepvp/astralsorcery/common/entity/EntityIlluminationSpark.java'
+    include 'hellfirepvp/astralsorcery/common/item/dust/ItemIlluminationPowder.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/nojson/starlight/FormGemCrystalClusterRecipe.java'
     include 'hellfirepvp/astralsorcery/common/loot/CopyConstellation.java'
     // Phase 2: ingredient-type registry + world-meltable registry (clean leaves)
     include 'hellfirepvp/astralsorcery/common/registry/RegistryIngredientTypes.java'
