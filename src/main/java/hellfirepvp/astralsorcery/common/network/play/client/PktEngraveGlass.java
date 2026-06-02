@@ -8,19 +8,19 @@
 
 package hellfirepvp.astralsorcery.common.network.play.client;
 
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.DrawnConstellation;
 import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.tile.TileRefractionTable;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
 import java.awt.*;
@@ -36,13 +36,13 @@ import java.util.List;
  */
 public class PktEngraveGlass extends ASPacket<PktEngraveGlass> {
 
-    private RegistryKey<World> dim;
+    private ResourceKey<Level> dim;
     private BlockPos pos;
     private List<DrawnConstellation> constellations = new LinkedList<>();
 
     public PktEngraveGlass() {}
 
-    public PktEngraveGlass(RegistryKey<World> dim, BlockPos pos, List<DrawnConstellation> constellations) {
+    public PktEngraveGlass(ResourceKey<Level> dim, BlockPos pos, List<DrawnConstellation> constellations) {
         this.dim = dim;
         this.pos = pos;
         this.constellations = constellations;
@@ -51,12 +51,14 @@ public class PktEngraveGlass extends ASPacket<PktEngraveGlass> {
     @Override
     public Encoder<PktEngraveGlass> encoder() {
         return (packet, buffer) -> {
-            ByteBufUtils.writeVanillaRegistryEntry(buffer, packet.dim);
+            // PORT (1.20.1): write/readVanillaRegistryEntry + write/readRegistryEntry dropped —
+            // sync the dimension + constellation by ResourceLocation (per PktDiscoverConstellation).
+            ByteBufUtils.writeResourceLocation(buffer, packet.dim.location());
             ByteBufUtils.writePos(buffer, packet.pos);
             ByteBufUtils.writeCollection(buffer, packet.constellations, (buf, cst) -> {
                 buf.writeInt(cst.getPoint().x);
                 buf.writeInt(cst.getPoint().y);
-                ByteBufUtils.writeRegistryEntry(buf, cst.getConstellation());
+                ByteBufUtils.writeResourceLocation(buf, cst.getConstellation().getRegistryName());
             });
         };
     }
@@ -67,12 +69,12 @@ public class PktEngraveGlass extends ASPacket<PktEngraveGlass> {
         return buffer -> {
             PktEngraveGlass pkt = new PktEngraveGlass();
 
-            pkt.dim = ByteBufUtils.readVanillaRegistryEntry(buffer);
+            pkt.dim = ResourceKey.create(Registries.DIMENSION, ByteBufUtils.readResourceLocation(buffer));
             pkt.pos = ByteBufUtils.readPos(buffer);
             pkt.constellations = ByteBufUtils.readList(buffer, buf ->
                     new DrawnConstellation(
                             new Point(buf.readInt(), buf.readInt()),
-                            ByteBufUtils.readRegistryEntry(buf)));
+                            ConstellationRegistry.getConstellation(ByteBufUtils.readResourceLocation(buf))));
 
             return pkt;
         };
@@ -84,8 +86,9 @@ public class PktEngraveGlass extends ASPacket<PktEngraveGlass> {
         return (packet, context, side) -> {
             context.enqueueWork(() -> {
                 //TODO 1.16.2 re-check once worlds are not all constantly loaded
-                MinecraftServer srv = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
-                World world = srv.getWorld(packet.dim);
+                // PORT (1.20.1): LogicalSidedProvider.INSTANCE removed; use ServerLifecycleHooks.
+                MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
+                ServerLevel world = srv == null ? null : srv.getLevel(packet.dim);
                 TileRefractionTable tmt = MiscUtils.getTileAt(world, packet.pos, TileRefractionTable.class, false);
                 if (tmt != null && !packet.constellations.isEmpty()) {
                     List<DrawnConstellation> cstList = packet.constellations.subList(0, Math.min(3, packet.constellations.size()));
