@@ -659,6 +659,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/crafting/helper/CustomMatcherRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/helper/CustomRecipeSerializer.java'
     include 'hellfirepvp/astralsorcery/common/crafting/helper/CustomRecipeBuilder.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/builder/BlockTransmutationBuilder.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingVectorUtils.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingConstellationUtils.java'
     include 'hellfirepvp/astralsorcery/client/util/RenderingGuiUtils.java'
