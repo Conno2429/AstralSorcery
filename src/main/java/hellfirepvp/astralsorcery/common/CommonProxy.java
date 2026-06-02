@@ -176,7 +176,7 @@ public class CommonProxy {
         this.attachTickListeners(tickManager::register);
 
         this.serverLifecycleListeners.add(ResearchIOThread.getInstance());
-        //this.serverLifecycleListeners.add(ServerLifecycleListener.wrap(EventHandlerCache::onServerStart, EventHandlerCache::onServerStop)); // PORT: EventHandlerCache out of build.
+        this.serverLifecycleListeners.add(ServerLifecycleListener.wrap(EventHandlerCache::onServerStart, EventHandlerCache::onServerStop));
         this.serverLifecycleListeners.add(ServerLifecycleListener.wrap(CelestialGatewayHandler.INSTANCE::onServerStart, CelestialGatewayHandler.INSTANCE::onServerStop));
         this.serverLifecycleListeners.add(ServerLifecycleListener.start(PerkTree.PERK_TREE::setupServerPerkTree));
         this.serverLifecycleListeners.add(ServerLifecycleListener.start(PerkLevelManager::loadPerkLevels));
@@ -207,13 +207,13 @@ public class CommonProxy {
         eventBus.addListener(this::onRegisterReloadListeners);
 
         EventHandlerInteract.attachListeners(eventBus);
-        //EventHandlerCache.attachListeners(eventBus); // PORT: out of build.
+        EventHandlerCache.attachListeners(eventBus);
         EventHandlerBlockStorage.attachListeners(eventBus);
         //EventHandlerMisc.attachListeners(eventBus); // PORT: out of build.
         EventHelperSpawnDeny.attachListeners(eventBus);
         EventHelperInvulnerability.attachListeners(eventBus);
         EventHelperEntityFreeze.attachListeners(eventBus);
-        //EventHelperDamageCancelling.attachListeners(eventBus); // PORT: out of build.
+        EventHelperDamageCancelling.attachListeners(eventBus);
         PerkAttributeLimiter.attachListeners(eventBus);
 
         //eventBus.addListener(RegistryWorldGeneration::loadBiomeFeatures); // PORT: RegistryWorldGeneration out of build.

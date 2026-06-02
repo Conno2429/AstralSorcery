@@ -32,15 +32,15 @@ import hellfirepvp.astralsorcery.common.starlight.network.StarlightTransmissionH
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightUpdateHandler;
 import hellfirepvp.astralsorcery.common.util.time.TimeStopController;
 import hellfirepvp.astralsorcery.common.util.world.WorldSeedCache;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.IWorld;
-import net.minecraft.world.World;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.world.WorldEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
@@ -62,7 +62,7 @@ public class EventHandlerCache {
 
     @OnlyIn(Dist.CLIENT)
     @SubscribeEvent
-    public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggedOutEvent event) {
+    public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         AreaOfInfluencePreview.INSTANCE.clearClient();
         EffectHandler.cleanUp();
         ScreenJournalProgression.resetJournal();
@@ -103,10 +103,10 @@ public class EventHandlerCache {
     }
 
     @SubscribeEvent
-    public static void onUnload(WorldEvent.Unload event) {
-        IWorld w = event.getWorld();
-        if (w instanceof World) {
-            World world = (World) w;
+    public static void onUnload(LevelEvent.Unload event) {
+        LevelAccessor w = event.getLevel();
+        if (w instanceof Level) {
+            Level world = (Level) w;
 
             SyncDataHolder.clearWorld(world);
             StarlightTransmissionHandler.getInstance().informWorldUnload(world);
@@ -117,14 +117,16 @@ public class EventHandlerCache {
 
     @SubscribeEvent
     public static void onPlayerConnect(PlayerEvent.PlayerLoggedInEvent event) {
-        ServerPlayerEntity player = (ServerPlayerEntity) event.getPlayer();
+        ServerPlayer player = (ServerPlayer) event.getEntity();
 
         PlayerProgress progress = ResearchHelper.getProgress(player, LogicalSide.SERVER);
-        if (GeneralConfig.CONFIG.giveJournalOnJoin.get() && !progress.didReceiveTome()) {
-            if (player.inventory.addItemStackToInventory(new ItemStack(ItemsAS.TOME))) {
-                ResearchManager.setTomeReceived(player);
-            }
-        }
+        // PORT (1.20.1): ItemsAS.TOME is a gated holder (the item-holder block is /*-commented until
+        // the item classes port). Restore the give-journal-on-join logic when ItemsAS.TOME lands.
+        //if (GeneralConfig.CONFIG.giveJournalOnJoin.get() && !progress.didReceiveTome()) {
+        //    if (player.getInventory().add(new ItemStack(ItemsAS.TOME))) {
+        //        ResearchManager.setTomeReceived(player);
+        //    }
+        //}
 
         ResearchSyncHelper.pushProgressToClientUnsafe(progress, player);
         PerkEffectHelper.onPlayerConnectEvent(player);
@@ -132,7 +134,7 @@ public class EventHandlerCache {
 
     @SubscribeEvent
     public static void onPlayerDisconnect(PlayerEvent.PlayerLoggedOutEvent event) {
-        ServerPlayerEntity player = (ServerPlayerEntity) event.getPlayer();
+        ServerPlayer player = (ServerPlayer) event.getEntity();
 
         EventHelperTemporaryFlight.onDisconnect(player);
         PerkEffectHelper.onPlayerDisconnectEvent(player);
@@ -141,6 +143,6 @@ public class EventHandlerCache {
 
     @SubscribeEvent
     public static void onPlayerClone(PlayerEvent.Clone event) {
-        PerkEffectHelper.onPlayerCloneEvent((ServerPlayerEntity) event.getOriginal(), (ServerPlayerEntity) event.getPlayer());
+        PerkEffectHelper.onPlayerCloneEvent((ServerPlayer) event.getOriginal(), (ServerPlayer) event.getEntity());
     }
 }
