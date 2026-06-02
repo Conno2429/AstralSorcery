@@ -16,11 +16,12 @@ import hellfirepvp.astralsorcery.common.crafting.recipe.SimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.data.research.ResearchNode;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
 import hellfirepvp.astralsorcery.common.util.RecipeHelper;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.IRecipe;
-import net.minecraft.item.crafting.IRecipeType;
-import net.minecraft.item.crafting.RecipeManager;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -37,12 +38,15 @@ import java.util.function.Supplier;
  */
 public class JournalPageRecipe implements JournalPage {
 
-    private final Supplier<IRecipe<?>> recipeProvider;
+    private final Supplier<Recipe<?>> recipeProvider;
 
-    private JournalPageRecipe(Supplier<IRecipe<?>> recipeProvider) {
+    private JournalPageRecipe(Supplier<Recipe<?>> recipeProvider) {
         this.recipeProvider = recipeProvider;
     }
 
+    // PORT (1.20.1): RecipeManager.getRecipes(RecipeType) Map lookup removed — byKey(id) does the global
+    // id lookup (ids are unique across types) and getAllRecipesFor(type) replaces getRecipes(type).values().
+    // getRecipeOutput()->getResultItem(RegistryAccess) via the client level's registries.
     public static JournalPageRecipe fromName(ResourceLocation recipeId) {
         return new JournalPageRecipe(() -> {
             RecipeManager mgr = RecipeHelper.getRecipeManager();
@@ -50,16 +54,7 @@ public class JournalPageRecipe implements JournalPage {
                 throw new IllegalStateException("Not connected to a server, but calling GUI code?");
             }
 
-            IRecipe<?> recipe = mgr.getRecipes(RecipeTypesAS.TYPE_ALTAR.getType()).get(recipeId);
-            if (recipe != null) {
-                return recipe;
-            }
-
-            recipe = mgr.getRecipes(IRecipeType.CRAFTING).get(recipeId);
-            if (recipe != null) {
-                return recipe;
-            }
-            return null;
+            return mgr.byKey(recipeId).orElse(null);
         });
     }
 
@@ -70,9 +65,8 @@ public class JournalPageRecipe implements JournalPage {
                 throw new IllegalStateException("Not connected to a server, but calling GUI code?");
             }
 
-            IRecipe<?> recipe = mgr.getRecipes(RecipeTypesAS.TYPE_ALTAR.getType()).values()
+            Recipe<?> recipe = mgr.getAllRecipesFor(RecipeTypesAS.TYPE_ALTAR.getType())
                     .stream()
-                    .map(r -> (SimpleAltarRecipe) r)
                     .filter(r -> outputTest.test(r.getOutputForRender(Collections.emptyList())))
                     .findFirst()
                     .orElse(null);
@@ -80,9 +74,9 @@ public class JournalPageRecipe implements JournalPage {
                 return recipe;
             }
 
-            recipe = mgr.getRecipes(IRecipeType.CRAFTING).values()
+            recipe = mgr.getAllRecipesFor(RecipeType.CRAFTING)
                     .stream()
-                    .filter(r -> outputTest.test(r.getRecipeOutput()))
+                    .filter(r -> outputTest.test(r.getResultItem(Minecraft.getInstance().level.registryAccess())))
                     .findFirst()
                     .orElse(null);
             if (recipe != null) {
@@ -99,18 +93,17 @@ public class JournalPageRecipe implements JournalPage {
                 throw new IllegalStateException("Not connected to a server, but calling GUI code?");
             }
 
-            IRecipe<?> recipe = mgr.getRecipes(IRecipeType.CRAFTING).values()
+            Recipe<?> recipe = mgr.getAllRecipesFor(RecipeType.CRAFTING)
                     .stream()
-                    .filter(r -> outputTest.test(r.getRecipeOutput()))
+                    .filter(r -> outputTest.test(r.getResultItem(Minecraft.getInstance().level.registryAccess())))
                     .findFirst()
                     .orElse(null);
             if (recipe != null) {
                 return recipe;
             }
 
-            recipe = mgr.getRecipes(RecipeTypesAS.TYPE_ALTAR.getType()).values()
+            recipe = mgr.getAllRecipesFor(RecipeTypesAS.TYPE_ALTAR.getType())
                     .stream()
-                    .map(r -> (SimpleAltarRecipe) r)
                     .filter(r -> outputTest.test(r.getOutputForRender(Collections.emptyList())))
                     .findFirst()
                     .orElse(null);
@@ -124,7 +117,7 @@ public class JournalPageRecipe implements JournalPage {
     @Override
     @OnlyIn(Dist.CLIENT)
     public RenderablePage buildRenderPage(ResearchNode node, int nodePage) {
-        IRecipe<?> recipe = this.recipeProvider.get();
+        Recipe<?> recipe = this.recipeProvider.get();
         if (recipe instanceof SimpleAltarRecipe) {
             return new RenderPageAltarRecipe(node, nodePage, (SimpleAltarRecipe) recipe);
         } else if (recipe != null) {
