@@ -8,7 +8,6 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
-import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.base.MoonPhase;
 import hellfirepvp.astralsorcery.common.constellation.Constellation;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
@@ -17,12 +16,17 @@ import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffect
 import hellfirepvp.astralsorcery.common.constellation.star.StarLocation;
 import hellfirepvp.astralsorcery.common.constellation.world.WorldContext;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.lib.TagsAS;
-import net.minecraft.block.Blocks;
-import net.minecraft.item.Items;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.World;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 import static hellfirepvp.astralsorcery.common.lib.ColorsAS.*;
 import static hellfirepvp.astralsorcery.common.lib.ConstellationsAS.*;
@@ -35,6 +39,32 @@ import static hellfirepvp.astralsorcery.common.lib.ConstellationsAS.*;
  * Date: 01.06.2019 / 15:58
  */
 public class RegistryConstellations {
+
+    private RegistryConstellations() {}
+
+    // PORT (1.20.1): the RegistryPrimer flow is removed; the custom forge registry
+    // (RegistriesAS.REGISTRY_CONSTELLATIONS, created in RegistryRegistries#buildRegistries) is now
+    // populated through RegisterEvent on the mod bus. The imperative init() body (constellation
+    // construction + signature-item wiring) is kept intact; register(..) routes each constellation
+    // through the active RegisterHelper instead of the primer.
+    private static RegisterEvent.RegisterHelper<IConstellation> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryConstellations::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        ResourceKey<Registry<IConstellation>> key =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_CONSTELLATIONS);
+        event.register(key, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
 
     public static void init() {
         buildConstellations();
@@ -261,7 +291,7 @@ public class RegistryConstellations {
         // HOR/Horologium
         horologium = new Constellation.WeakSpecial("horologium", CONSTELLATION_HOROLOGIUM) {
             @Override
-            public boolean doesShowUp(World world, long day) {
+            public boolean doesShowUp(Level world, long day) {
                 WorldContext ctx = SkyHandler.getContext(world);
                 if (ctx != null) {
                     return ctx.getCelestialEventHandler().getSolarEclipse().isActiveDay();
@@ -270,7 +300,7 @@ public class RegistryConstellations {
             }
 
             @Override
-            public float getDistribution(World world, long day, boolean showsUp) {
+            public float getDistribution(Level world, long day, boolean showsUp) {
                 return showsUp ? 1F : 0.25F;
             }
         };
@@ -343,13 +373,13 @@ public class RegistryConstellations {
         // LEP/Lepus
         pelotrio = new Constellation.WeakSpecial("pelotrio", CONSTELLATION_PELOTRIO) {
             @Override
-            public boolean doesShowUp(World world, long day) {
+            public boolean doesShowUp(Level world, long day) {
                 MoonPhase phase = MoonPhase.fromWorld(world);
                 return phase == MoonPhase.NEW || phase == MoonPhase.FULL;
             }
 
             @Override
-            public float getDistribution(World world, long day, boolean showingUp) {
+            public float getDistribution(Level world, long day, boolean showingUp) {
                 if (showingUp) return 1F;
                 MoonPhase current = MoonPhase.fromWorld(world);
                 if (current == MoonPhase.WANING_1_2 || current == MoonPhase.WAXING_1_2) {
@@ -472,7 +502,7 @@ public class RegistryConstellations {
     }
 
     private static void register(IConstellation cst) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(cst);
+        activeHelper.register(cst.getRegistryName(), cst);
     }
 }
 
