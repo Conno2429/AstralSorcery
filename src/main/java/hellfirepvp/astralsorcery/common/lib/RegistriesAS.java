@@ -22,7 +22,7 @@ import hellfirepvp.astralsorcery.common.perk.PerkConverter;
 import hellfirepvp.astralsorcery.common.perk.modifier.PerkAttributeModifier;
 import hellfirepvp.astralsorcery.common.perk.reader.PerkAttributeReader;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
-//import hellfirepvp.astralsorcery.common.structure.types.StructureType;
+import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.IForgeRegistry;
 
@@ -54,7 +54,7 @@ public class RegistriesAS {
     //public static IForgeRegistry<ConstellationEffectProvider> REGISTRY_CONSTELLATION_EFFECT;
     //public static IForgeRegistry<MantleEffect> REGISTRY_MANTLE_EFFECT;
     public static IForgeRegistry<EngravingEffect> REGISTRY_ENGRAVING_EFFECT;
-    //public static IForgeRegistry<StructureType> REGISTRY_STRUCTURE_TYPES;
+    public static IForgeRegistry<StructureType> REGISTRY_STRUCTURE_TYPES;
     public static IForgeRegistry<PerkAttributeType> REGISTRY_PERK_ATTRIBUTE_TYPES;
     public static IForgeRegistry<PerkConverter> REGISTRY_PERK_ATTRIBUTE_CONVERTERS;
     public static IForgeRegistry<PerkAttributeModifier> REGISTRY_PERK_CUSTOM_MODIFIERS;

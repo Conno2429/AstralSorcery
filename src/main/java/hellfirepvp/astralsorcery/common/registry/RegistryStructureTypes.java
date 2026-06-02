@@ -9,10 +9,15 @@
 package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.lib.StructuresAS;
 import hellfirepvp.astralsorcery.common.structure.types.StructureType;
 import hellfirepvp.observerlib.api.util.BlockArray;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 import java.util.function.Supplier;
 
@@ -28,6 +33,29 @@ import static hellfirepvp.astralsorcery.common.lib.StructureTypesAS.*;
 public class RegistryStructureTypes {
 
     private RegistryStructureTypes() {}
+
+    // PORT (1.20.1): the RegistryPrimer flow is removed; the custom forge registry
+    // (RegistriesAS.REGISTRY_STRUCTURE_TYPES, created in RegistryRegistries#buildRegistries) is now
+    // populated through RegisterEvent on the mod bus. The imperative init() body is kept intact;
+    // register(..) routes each StructureType through the active RegisterHelper instead of the primer.
+    private static RegisterEvent.RegisterHelper<StructureType> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryStructureTypes::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        ResourceKey<Registry<StructureType>> key =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_STRUCTURE_TYPES);
+        event.register(key, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
 
     public static void init() {
         EMPTY = registerAS("empty", () -> StructuresAS.EMPTY);
@@ -51,7 +79,7 @@ public class RegistryStructureTypes {
 
     private static StructureType register(ResourceLocation name, Supplier<BlockArray> structureSupplier) {
         StructureType type = new StructureType(name, structureSupplier);
-        AstralSorcery.getProxy().getRegistryPrimer().register(type);
+        activeHelper.register(type.getRegistryName(), type);
         return type;
     }
 

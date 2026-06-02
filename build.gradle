@@ -396,6 +396,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/registry/RegistryCrystalProperties.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryEngravingEffects.java'
     include 'hellfirepvp/astralsorcery/common/lib/EngravingEffectsAS.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryStructureTypes.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkConverters.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkCustomModifiers.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryPerkAttributeReaders.java'
