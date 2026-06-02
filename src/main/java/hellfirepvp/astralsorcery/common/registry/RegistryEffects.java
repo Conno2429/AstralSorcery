@@ -11,7 +11,14 @@ package hellfirepvp.astralsorcery.common.registry;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.effect.*;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static hellfirepvp.astralsorcery.common.lib.EffectsAS.*;
 
@@ -26,16 +33,28 @@ public class RegistryEffects {
 
     private RegistryEffects() {}
 
-    public static void init() {
-        EFFECT_BLEED = register(new EffectBleed());
-        EFFECT_CHEAT_DEATH = register(new EffectCheatDeath());
-        EFFECT_DROP_MODIFIER = register(new EffectDropModifier());
+    // PORT (1.20.1): RegistryPrimer + setRegistryName flow removed; MobEffects (formerly Effect)
+    // register through a DeferredRegister on the mod bus. The name NameUtil derived from the class
+    // (cut "Effect" prefix -> snake_case) is now supplied up front; the effect instance is built
+    // lazily during registry population, where attachEventListeners + the EffectsAS holder
+    // assignment also run.
+    private static final DeferredRegister<MobEffect> EFFECTS =
+            DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, AstralSorcery.MODID);
+
+    public static void register(IEventBus modEventBus) {
+        register(EffectBleed::new, EffectBleed.class, v -> EFFECT_BLEED = v);
+        register(EffectCheatDeath::new, EffectCheatDeath.class, v -> EFFECT_CHEAT_DEATH = v);
+        register(EffectDropModifier::new, EffectDropModifier.class, v -> EFFECT_DROP_MODIFIER = v);
+
+        EFFECTS.register(modEventBus);
     }
 
-    private static <T extends EffectCustomTexture> T register(T effect) {
-        effect.setRegistryName(NameUtil.fromClass(effect, "Effect"));
-        effect.attachEventListeners(MinecraftForge.EVENT_BUS);
-        AstralSorcery.getProxy().getRegistryPrimer().register(effect);
-        return effect;
+    private static <T extends EffectCustomTexture> void register(Supplier<T> factory, Class<T> type, Consumer<T> holder) {
+        EFFECTS.register(NameUtil.fromClass(type, "Effect").getPath(), () -> {
+            T effect = factory.get();
+            effect.attachEventListeners(MinecraftForge.EVENT_BUS);
+            holder.accept(effect);
+            return effect;
+        });
     }
 }
