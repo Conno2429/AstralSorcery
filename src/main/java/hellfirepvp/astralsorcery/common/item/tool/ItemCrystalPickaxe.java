@@ -8,16 +8,12 @@
 
 package hellfirepvp.astralsorcery.common.item.tool;
 
-import com.google.common.collect.Sets;
 import hellfirepvp.astralsorcery.common.item.base.TypeEnchantableItem;
-import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
-import net.minecraft.block.material.Material;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentType;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.NonNullList;
-import net.minecraftforge.common.ToolType;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
+import net.minecraftforge.common.ToolActions;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -29,27 +25,18 @@ import net.minecraftforge.common.ToolType;
 public class ItemCrystalPickaxe extends ItemCrystalTierItem implements TypeEnchantableItem {
 
     public ItemCrystalPickaxe() {
-        super(ToolType.PICKAXE, new Properties(), Sets.newHashSet(Material.ROCK, Material.IRON, Material.ANVIL));
+        super(BlockTags.MINEABLE_WITH_PICKAXE, ToolActions.DEFAULT_PICKAXE_ACTIONS, new Properties());
     }
 
     @Override
-    public void fillItemGroup(ItemGroup group, NonNullList<ItemStack> stacks) {
-        if (this.isInGroup(group)) {
-            ItemStack stack = new ItemStack(this);
-            CrystalPropertiesAS.CREATIVE_CRYSTAL_TOOL_ATTRIBUTES.store(stack);
-            stacks.add(stack);
-        }
-    }
-
-    @Override
-    public boolean canEnchantItem(ItemStack stack, EnchantmentType type) {
-        return type == EnchantmentType.BREAKABLE || type == EnchantmentType.DIGGER;
+    public boolean canEnchantItem(ItemStack stack, EnchantmentCategory type) {
+        return type == EnchantmentCategory.BREAKABLE || type == EnchantmentCategory.DIGGER;
     }
 
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        EnchantmentType type = enchantment.type;
-        return type == EnchantmentType.DIGGER || type == EnchantmentType.BREAKABLE;
+        EnchantmentCategory type = enchantment.category;
+        return type == EnchantmentCategory.DIGGER || type == EnchantmentCategory.BREAKABLE;
     }
 
     @Override

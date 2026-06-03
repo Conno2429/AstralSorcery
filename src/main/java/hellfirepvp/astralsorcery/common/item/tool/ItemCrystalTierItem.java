@@ -10,28 +10,29 @@ package hellfirepvp.astralsorcery.common.item.tool;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
-import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.crystal.CalculationContext;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributeItem;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.material.Material;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.attributes.Attribute;
-import net.minecraft.entity.ai.attributes.AttributeModifier;
-import net.minecraft.entity.ai.attributes.Attributes;
-import net.minecraft.inventory.EquipmentSlotType;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ToolType;
+import net.minecraftforge.common.TierSortingRegistry;
+import net.minecraftforge.common.ToolAction;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -46,23 +47,15 @@ import java.util.Set;
  */
 public abstract class ItemCrystalTierItem extends Item implements CrystalAttributeItem {
 
-    private final Set<Material> effectiveMaterials;
-    private final ToolType toolType;
+    private final TagKey<Block> mineableTag;
+    private final Set<ToolAction> toolActions;
 
-    protected ItemCrystalTierItem(@Nullable ToolType toolType, Properties prop, Set<Material> effectiveMaterials) {
-        super(withTool(toolType, prop
-                .maxDamage(CrystalToolTier.getInstance().getMaxUses())
-                .setNoRepair()
-                .group(CommonProxy.ITEM_GROUP_AS)));
-        this.effectiveMaterials = effectiveMaterials;
-        this.toolType = toolType;
-    }
-
-    private static Item.Properties withTool(@Nullable ToolType tool, Item.Properties prop) {
-        if (tool != null) {
-            prop.addToolType(tool, CrystalToolTier.getInstance().getHarvestLevel());
-        }
-        return prop;
+    protected ItemCrystalTierItem(@Nullable TagKey<Block> mineableTag, Set<ToolAction> toolActions, Properties prop) {
+        super(prop
+                .durability(CrystalToolTier.getInstance().getUses())
+                .setNoRepair());
+        this.mineableTag = mineableTag;
+        this.toolActions = toolActions;
     }
 
     abstract double getAttackDamage();
@@ -71,7 +64,7 @@ public abstract class ItemCrystalTierItem extends Item implements CrystalAttribu
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void addInformation(ItemStack stack, @Nullable World world, List<ITextComponent> tooltip, ITooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @Nullable Level world, List<Component> tooltip, TooltipFlag flag) {
         CrystalAttributes attr = getAttributes(stack);
         if (attr != null) {
             attr.addTooltip(tooltip, CalculationContext.Builder.newBuilder()
@@ -79,7 +72,7 @@ public abstract class ItemCrystalTierItem extends Item implements CrystalAttribu
                     .addUsage(CrystalPropertiesAS.Usages.USE_TOOL_EFFECTIVENESS)
                     .build());
         }
-        super.addInformation(stack, world, tooltip, flag);
+        super.appendHoverText(stack, world, tooltip, flag);
     }
 
     @Override
@@ -92,23 +85,18 @@ public abstract class ItemCrystalTierItem extends Item implements CrystalAttribu
     }
 
     @Override
-    public boolean canHarvestBlock(ItemStack stack, BlockState state) {
-        int i = CrystalToolTier.getInstance().getHarvestLevel();
-        if (this.toolType != null && state.getHarvestTool() == this.toolType) {
-            return i >= state.getHarvestLevel();
-        }
-        return this.effectiveMaterials.contains(state.getMaterial());
+    public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+        return this.mineableTag != null && state.is(this.mineableTag) &&
+                TierSortingRegistry.isCorrectTierForDrops(CrystalToolTier.getInstance(), state);
     }
 
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         float str = super.getDestroySpeed(stack, state);
-        if (getToolTypes(stack).stream().noneMatch(state::isToolEffective) &&
-                !isToolEfficientAgainst(state) &&
-                !this.effectiveMaterials.contains(state.getMaterial())) {
+        if ((this.mineableTag == null || !state.is(this.mineableTag)) && !isToolEfficientAgainst(state)) {
             return str;
         }
-        str *= CrystalToolTier.getInstance().getEfficiency();
+        str *= CrystalToolTier.getInstance().getSpeed();
         CrystalAttributes attr = getAttributes(stack);
         if (attr != null) {
             return CrystalCalculations.getToolEfficiency(str, stack);
@@ -121,15 +109,20 @@ public abstract class ItemCrystalTierItem extends Item implements CrystalAttribu
     }
 
     @Override
-    public boolean hitEntity(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.damageItem(1, attacker, (entity) -> entity.sendBreakAnimation(EquipmentSlotType.MAINHAND));
+    public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
+        return this.toolActions.contains(toolAction);
+    }
+
+    @Override
+    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        stack.hurtAndBreak(1, attacker, (entity) -> entity.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         return true;
     }
 
     @Override
-    public boolean onBlockDestroyed(ItemStack stack, World worldIn, BlockState state, BlockPos pos, LivingEntity entityLiving) {
-        if (!worldIn.isRemote && state.getBlockHardness(worldIn, pos) != 0.0F) {
-            stack.damageItem(1, entityLiving, (p_220038_0_) -> p_220038_0_.sendBreakAnimation(EquipmentSlotType.MAINHAND));
+    public boolean mineBlock(ItemStack stack, Level worldIn, BlockState state, BlockPos pos, LivingEntity entityLiving) {
+        if (!worldIn.isClientSide && state.getDestroySpeed(worldIn, pos) != 0.0F) {
+            stack.hurtAndBreak(1, entityLiving, (p_220038_0_) -> p_220038_0_.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
         return true;
     }
@@ -155,21 +148,21 @@ public abstract class ItemCrystalTierItem extends Item implements CrystalAttribu
     }
 
     @Override
-    public boolean getIsRepairable(ItemStack p_82789_1_, ItemStack p_82789_2_) {
+    public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
         return false;
     }
 
     @Override
-    public int getItemEnchantability(ItemStack stack) {
-        return CrystalToolTier.getInstance().getEnchantability();
+    public int getEnchantmentValue(ItemStack stack) {
+        return CrystalToolTier.getInstance().getEnchantmentValue();
     }
 
     @Override
-    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlotType slot, ItemStack stack) {
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack) {
         Multimap<Attribute, AttributeModifier> multimap = HashMultimap.create();
-        if (slot == EquipmentSlotType.MAINHAND) {
-            multimap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Tool modifier", this.getAttackDamage(), AttributeModifier.Operation.ADDITION));
-            multimap.put(Attributes.ATTACK_SPEED, new AttributeModifier(ATTACK_SPEED_MODIFIER, "Tool modifier", this.getAttackSpeed(), AttributeModifier.Operation.ADDITION));
+        if (slot == EquipmentSlot.MAINHAND) {
+            multimap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Tool modifier", this.getAttackDamage(), AttributeModifier.Operation.ADDITION));
+            multimap.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Tool modifier", this.getAttackSpeed(), AttributeModifier.Operation.ADDITION));
         }
         return multimap;
     }

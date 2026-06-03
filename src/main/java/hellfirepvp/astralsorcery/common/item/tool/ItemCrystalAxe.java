@@ -8,24 +8,20 @@
 
 package hellfirepvp.astralsorcery.common.item.tool;
 
-import com.google.common.collect.Sets;
 import hellfirepvp.astralsorcery.common.item.base.TypeEnchantableItem;
-import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.material.Material;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUseContext;
-import net.minecraft.util.ActionResultType;
-import net.minecraft.util.NonNullList;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraftforge.common.ToolType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.ToolActions;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -37,27 +33,18 @@ import net.minecraftforge.common.ToolType;
 public class ItemCrystalAxe extends ItemCrystalTierItem implements TypeEnchantableItem {
 
     public ItemCrystalAxe() {
-        super(ToolType.AXE, new Properties(), Sets.newHashSet(Material.WOOD, Material.PLANTS, Material.TALL_PLANTS, Material.BAMBOO, Material.LEAVES));
+        super(BlockTags.MINEABLE_WITH_AXE, ToolActions.DEFAULT_AXE_ACTIONS, new Properties());
     }
 
     @Override
-    public void fillItemGroup(ItemGroup group, NonNullList<ItemStack> stacks) {
-        if (this.isInGroup(group)) {
-            ItemStack stack = new ItemStack(this);
-            CrystalPropertiesAS.CREATIVE_CRYSTAL_TOOL_ATTRIBUTES.store(stack);
-            stacks.add(stack);
-        }
-    }
-
-    @Override
-    public boolean canEnchantItem(ItemStack stack, EnchantmentType type) {
-        return type == EnchantmentType.BREAKABLE || type == EnchantmentType.DIGGER;
+    public boolean canEnchantItem(ItemStack stack, EnchantmentCategory type) {
+        return type == EnchantmentCategory.BREAKABLE || type == EnchantmentCategory.DIGGER;
     }
 
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
-        EnchantmentType type = enchantment.type;
-        return type == EnchantmentType.DIGGER || type == EnchantmentType.BREAKABLE;
+        EnchantmentCategory type = enchantment.category;
+        return type == EnchantmentCategory.DIGGER || type == EnchantmentCategory.BREAKABLE;
     }
 
     @Override
@@ -72,29 +59,29 @@ public class ItemCrystalAxe extends ItemCrystalTierItem implements TypeEnchantab
 
     @Override
     protected boolean isToolEfficientAgainst(BlockState state) {
-        return state.getMaterial() == Material.LEAVES;
+        return state.is(BlockTags.LEAVES);
     }
 
     @Override
-    public ActionResultType onItemUse(ItemUseContext context) {
-        World world = context.getWorld();
-        BlockPos blockpos = context.getPos();
+    public InteractionResult useOn(UseOnContext context) {
+        Level world = context.getLevel();
+        BlockPos blockpos = context.getClickedPos();
         BlockState blockstate = world.getBlockState(blockpos);
-        BlockState block = blockstate.getToolModifiedState(world, blockpos, context.getPlayer(), context.getItem(), ToolType.AXE);
+        BlockState block = blockstate.getToolModifiedState(context, ToolActions.AXE_STRIP, false);
         if (block != null) {
-            PlayerEntity playerentity = context.getPlayer();
-            world.playSound(playerentity, blockpos, SoundEvents.ITEM_AXE_STRIP, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            if (!world.isRemote()) {
-                world.setBlockState(blockpos, block, 11);
+            Player playerentity = context.getPlayer();
+            world.playSound(playerentity, blockpos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
+            if (!world.isClientSide()) {
+                world.setBlock(blockpos, block, 11);
                 if (playerentity != null) {
-                    context.getItem().damageItem(1, playerentity, (stack) ->
-                            stack.sendBreakAnimation(context.getHand()));
+                    context.getItemInHand().hurtAndBreak(1, playerentity, (stack) ->
+                            stack.broadcastBreakEvent(context.getHand()));
                 }
             }
 
-            return ActionResultType.func_233537_a_(world.isRemote());
+            return InteractionResult.sidedSuccess(world.isClientSide());
         } else {
-            return ActionResultType.PASS;
+            return InteractionResult.PASS;
         }
     }
 }
