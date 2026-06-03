@@ -11,15 +11,15 @@ package hellfirepvp.astralsorcery.common.item.wand;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.resource.BlockAtlasTexture;
 import hellfirepvp.astralsorcery.client.util.Blending;
 import hellfirepvp.astralsorcery.client.util.RenderingOverlayUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
-import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.data.config.entry.WandsConfig;
 import hellfirepvp.astralsorcery.common.item.base.AlignmentChargeConsumer;
@@ -37,27 +37,32 @@ import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
 import hellfirepvp.observerlib.client.util.BufferDecoratorBuilder;
-import net.minecraft.block.BlockState;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUseContext;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.BlockRayTraceResult;
-import net.minecraft.util.math.RayTraceContext;
-import net.minecraft.util.text.*;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.ToolType;
+import net.minecraftforge.common.ToolAction;
+import net.minecraftforge.common.ToolActions;
 import net.minecraftforge.fml.LogicalSide;
-import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -77,14 +82,13 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
 
     public ItemExchangeWand() {
         super(new Properties()
-                .maxStackSize(1)
-                .group(CommonProxy.ITEM_GROUP_AS));
+                .stacksTo(1));
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void addInformation(ItemStack stack, @Nullable World worldIn, List<ITextComponent> tooltip, ITooltipFlag flagIn) {
-        tooltip.add(getSizeMode(stack).getDisplay().mergeStyle(TextFormatting.GOLD));
+    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+        tooltip.add(getSizeMode(stack).getDisplay().withStyle(ChatFormatting.GOLD));
     }
 
     @Override
@@ -93,49 +97,35 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
     }
 
     @Override
-    public int getHarvestLevel(ItemStack stack, ToolType tool, @Nullable PlayerEntity player, @Nullable BlockState blockState) {
-        return 3;
+    public boolean canPerformAction(ItemStack stack, ToolAction toolAction) {
+        return ToolActions.DEFAULT_PICKAXE_ACTIONS.contains(toolAction)
+                || ToolActions.DEFAULT_AXE_ACTIONS.contains(toolAction)
+                || ToolActions.DEFAULT_SHOVEL_ACTIONS.contains(toolAction);
     }
 
     @Override
-    public Set<ToolType> getToolTypes(ItemStack stack) {
-        return Sets.newHashSet(ToolType.PICKAXE, ToolType.AXE, ToolType.SHOVEL);
-    }
-
-    @Override
-    public boolean canHarvestBlock(BlockState blockIn) {
-        return true;
-    }
-
-    @Override
-    public boolean canHarvestBlock(ItemStack stack, BlockState state) {
-        return true;
-    }
-
-    @Override
-    public float getAlignmentChargeCost(PlayerEntity player, ItemStack stack) {
-        BlockRayTraceResult hitResult = MiscUtils.rayTraceLookBlock(player, RayTraceContext.BlockMode.OUTLINE, RayTraceContext.FluidMode.NONE);
+    public float getAlignmentChargeCost(Player player, ItemStack stack) {
+        BlockHitResult hitResult = MiscUtils.rayTraceLookBlock(player, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE);
         if (hitResult == null) {
             return 0F;
         }
-        return getPlaceStates(player, player.getEntityWorld(), hitResult.getPos(), stack).size() * COST_PER_EXCHANGE;
+        return getPlaceStates(player, player.level(), hitResult.getBlockPos(), stack).size() * COST_PER_EXCHANGE;
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public boolean renderInHand(ItemStack stack, MatrixStack renderStack, float pTicks) {
-        BlockRayTraceResult hitResult = MiscUtils.rayTraceLookBlock(Minecraft.getInstance().player, RayTraceContext.BlockMode.OUTLINE, RayTraceContext.FluidMode.NONE);
+    public boolean renderInHand(ItemStack stack, PoseStack renderStack, float pTicks) {
+        BlockHitResult hitResult = MiscUtils.rayTraceLookBlock(Minecraft.getInstance().player, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE);
         if (hitResult == null) {
             return true;
         }
-        World world = Minecraft.getInstance().world;
-        BlockPos at = hitResult.getPos();
+        Level world = Minecraft.getInstance().level;
+        BlockPos at = hitResult.getBlockPos();
         Map<BlockPos, BlockState> placeStates = getPlaceStates(Minecraft.getInstance().player, world, at, stack);
         if (placeStates.isEmpty()) {
             return true;
         }
 
-        RenderSystem.enableTexture();
         BlockAtlasTexture.getInstance().bindTexture();
 
         int[] fullBright = new int[] { 15, 15 };
@@ -145,19 +135,17 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
         RenderSystem.enableBlend();
         Blending.ADDITIVEDARK.apply();
         RenderSystem.disableDepthTest();
-        RenderSystem.disableAlphaTest();
 
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.BLOCK, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK, buf -> {
             placeStates.forEach((pos, state) -> {
-                renderStack.push();
+                renderStack.pushPose();
                 renderStack.translate(pos.getX() - offset.getX() + 0.1F, pos.getY() - offset.getY() + 0.1F, pos.getZ() - offset.getZ() + 0.1F);
                 renderStack.scale(0.8F, 0.8F, 0.8F);
                 RenderingUtils.renderSimpleBlockModel(state, renderStack, decorator.decorate(buf), pos, null, false);
-                renderStack.pop();
+                renderStack.popPose();
             });
         });
 
-        RenderSystem.enableAlphaTest();
         RenderSystem.enableDepthTest();
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
@@ -166,24 +154,24 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public boolean renderOverlay(MatrixStack renderStack, ItemStack stack, float pTicks) {
+    public boolean renderOverlay(PoseStack renderStack, ItemStack stack, float pTicks) {
         List<Tuple<ItemStack, Integer>> foundStacks = ItemBlockStorage.getInventoryMatchingItemStacks(Minecraft.getInstance().player, stack);
         RenderingOverlayUtils.renderDefaultItemDisplay(renderStack, foundStacks);
         return true;
     }
 
     @Override
-    public ActionResultType onItemUse(ItemUseContext context) {
-        World world = context.getWorld();
-        ItemStack stack = context.getItem();
-        PlayerEntity player = context.getPlayer();
-        BlockPos pos = context.getPos();
-        if (world.isRemote() || !(player instanceof ServerPlayerEntity) || stack.isEmpty()) {
-            return ActionResultType.SUCCESS;
+    public InteractionResult useOn(UseOnContext context) {
+        Level world = context.getLevel();
+        ItemStack stack = context.getItemInHand();
+        Player player = context.getPlayer();
+        BlockPos pos = context.getClickedPos();
+        if (world.isClientSide() || !(player instanceof ServerPlayer) || stack.isEmpty()) {
+            return InteractionResult.SUCCESS;
         }
-        if (player.isSneaking()) {
+        if (player.isShiftKeyDown()) {
             ItemBlockStorage.storeBlockState(stack, world, pos);
-            return ActionResultType.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         // availableStacks should already contain enough to fill whatever placeStates has precalculated
@@ -213,10 +201,10 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
             BlockState prevState = world.getBlockState(placePos);
             if ((player.isCreative() || ItemUtils.consumeFromPlayerInventory(player, stack, extractable, true)) &&
                     AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, COST_PER_EXCHANGE, false) &&
-                    ((ServerPlayerEntity) player).interactionManager.tryHarvestBlock(placePos) &&
+                    ((ServerPlayer) player).gameMode.destroyBlock(placePos) &&
                     MiscUtils.canPlayerPlaceBlockPos(player, stateToPlace, placePos, Direction.UP) &&
                     (player.isCreative() || ItemUtils.consumeFromPlayerInventory(player, stack, extractable, false)) &&
-                    world.setBlockState(placePos, stateToPlace)) {
+                    world.setBlockAndUpdate(placePos, stateToPlace)) {
                 PktPlayEffect ev = new PktPlayEffect(PktPlayEffect.Type.BLOCK_EFFECT)
                         .addData(buf -> {
                             ByteBufUtils.writePos(buf, placePos);
@@ -226,22 +214,22 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
             }
         }
 
-        return ActionResultType.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World worldIn, PlayerEntity playerIn, Hand handIn) {
-        ItemStack held = playerIn.getHeldItem(handIn);
-        if (playerIn.isSneaking()) {
+    public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn) {
+        ItemStack held = playerIn.getItemInHand(handIn);
+        if (playerIn.isShiftKeyDown()) {
             SizeMode nextMode = getSizeMode(held).next();
             setSizeMode(held, nextMode);
-            playerIn.sendStatusMessage(nextMode.getDisplay(), true);
+            playerIn.displayClientMessage(nextMode.getDisplay(), true);
         }
-        return ActionResult.resultSuccess(held);
+        return InteractionResultHolder.success(held);
     }
 
     @Nonnull
-    private Map<BlockPos, BlockState> getPlaceStates(PlayerEntity placer, World world, BlockPos origin, ItemStack refStack) {
+    private Map<BlockPos, BlockState> getPlaceStates(Player placer, Level world, BlockPos origin, ItemStack refStack) {
         Map<BlockState, Tuple<ItemStack, Integer>> tplStates = ItemBlockStorage.getInventoryMatching(placer, refStack);
         BlockState atState = world.getBlockState(origin);
         SizeMode mode = getSizeMode(refStack);
@@ -251,7 +239,7 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
         if (match != null && tplStates.size() <= 1) {
             return placeables; //If trying to replace a block with its identical block.
         }
-        float hardness = atState.getBlockHardness(world, origin);
+        float hardness = atState.getDestroySpeed(world, origin);
         int cfgHardness = WandsConfig.CONFIG.exchangeWandMaxHardness.get();
         if (hardness == -1 || (cfgHardness != -1 && hardness > cfgHardness)) {
             return placeables; //Don't break/exchange too hard or unbreakable blocks.
@@ -305,7 +293,7 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
         if (stack.isEmpty() || !(stack.getItem() instanceof ItemExchangeWand)) {
             return;
         }
-        CompoundNBT nbt = NBTHelper.getPersistentData(stack);
+        CompoundTag nbt = NBTHelper.getPersistentData(stack);
         nbt.putInt("sizeMode", mode.ordinal());
     }
 
@@ -314,7 +302,7 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
         if (stack.isEmpty() || !(stack.getItem() instanceof ItemExchangeWand)) {
             return SizeMode.RANGE_2;
         }
-        CompoundNBT nbt = NBTHelper.getPersistentData(stack);
+        CompoundTag nbt = NBTHelper.getPersistentData(stack);
         return MiscUtils.getEnumEntry(SizeMode.class, nbt.getInt("sizeMode"));
     }
 
@@ -335,12 +323,12 @@ public class ItemExchangeWand extends Item implements ItemBlockStorage, ItemOver
             return searchRadius;
         }
 
-        public IFormattableTextComponent getName() {
-            return new TranslationTextComponent("astralsorcery.misc.exchange.size." + this.searchRadius);
+        public MutableComponent getName() {
+            return Component.translatable("astralsorcery.misc.exchange.size." + this.searchRadius);
         }
 
-        public IFormattableTextComponent getDisplay() {
-            return new TranslationTextComponent("astralsorcery.misc.exchange.size", this.getName());
+        public MutableComponent getDisplay() {
+            return Component.translatable("astralsorcery.misc.exchange.size", this.getName());
         }
 
         @Nonnull
