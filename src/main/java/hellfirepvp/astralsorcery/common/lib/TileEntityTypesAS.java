@@ -22,6 +22,7 @@ import hellfirepvp.astralsorcery.common.tile.TileRefractionTable;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
 import hellfirepvp.astralsorcery.common.tile.TileTreeBeacon;
 import hellfirepvp.astralsorcery.common.tile.TileTreeBeaconComponent;
+import hellfirepvp.astralsorcery.common.tile.TileVanishing;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import hellfirepvp.astralsorcery.common.block.tile.BlockSpectralRelay;
 import hellfirepvp.astralsorcery.common.tile.TileSpectralRelay;
@@ -61,7 +62,7 @@ public class TileEntityTypesAS {
     public static BlockEntityType<TileTranslucentBlock> TRANSLUCENT_BLOCK;
     public static BlockEntityType<TileTreeBeacon> TREE_BEACON;
     public static BlockEntityType<TileTreeBeaconComponent> TREE_BEACON_COMPONENT;
-    //public static BlockEntityType<TileVanishing> VANISHING;
+    public static BlockEntityType<TileVanishing> VANISHING;
     //public static BlockEntityType<TileWell> WELL;
 
 }
