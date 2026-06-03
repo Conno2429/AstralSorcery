@@ -318,6 +318,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/screen/ScreenRefractionTable.java'
     include 'hellfirepvp/astralsorcery/client/screen/telescope/TelescopeRotationDrawArea.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktRotateTelescope.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/client/PktRequestTeleport.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/client/PktRevokeGatewayAccess.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktEngraveGlass.java'
     include 'hellfirepvp/astralsorcery/client/resource/AssetLoader.java'
     include 'hellfirepvp/astralsorcery/client/resource/query/TextureQuery.java'
