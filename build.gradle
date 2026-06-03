@@ -713,6 +713,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/tile/BlockObservatory.java'
     include 'hellfirepvp/astralsorcery/common/container/ContainerObservatory.java'
     include 'hellfirepvp/astralsorcery/common/container/factory/ContainerObservatoryProvider.java'
+    include 'hellfirepvp/astralsorcery/common/entity/technical/EntityGrapplingHook.java'
     include 'hellfirepvp/astralsorcery/common/entity/technical/EntityObservatoryHelper.java'
 
     // crystal/crafting/enchantment small leaves
