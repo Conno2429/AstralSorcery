@@ -278,7 +278,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/research/PerkAllocationType.java'
     include 'hellfirepvp/astralsorcery/common/crafting/recipe/altar/AltarUpgradeRecipe.java'
     include 'hellfirepvp/astralsorcery/common/crafting/nojson/CustomRecipe.java'
+    include 'hellfirepvp/astralsorcery/common/item/gem/GemAttributeHelper.java'
     include 'hellfirepvp/astralsorcery/common/item/gem/GemType.java'
+    include 'hellfirepvp/astralsorcery/common/item/gem/ItemPerkGem.java'
+    include 'hellfirepvp/astralsorcery/common/item/gem/ItemPerkGemDay.java'
+    include 'hellfirepvp/astralsorcery/common/item/gem/ItemPerkGemNight.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/vanilla/VanillaPerkAttributeType.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/EnchantmentPlayerTick.java'
 
