@@ -37,11 +37,20 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
@@ -205,12 +214,37 @@ public class EntityUtils {
         return true;
     }
 
-    // PORT: generateLoot still blocked on the loot rewrite (LootParams.Builder, LootContextParams,
-    // table.getRandomItems) + the data-driven DamageSource (getEntity/getDirectEntity).
-    /*
+    // PORT (1.20.1): loot rewrite — LootContext.Builder->LootParams.Builder (no withRandom; the
+    // table supplies its own RandomSource), LootParameters->LootContextParams (field_237457_g_->ORIGIN),
+    // LootParameterSets->LootContextParamSets, withNullableParameter->withOptionalParameter,
+    // builder.build(set)->create(set), table.generate(ctx)->getRandomItems(params); getLootTableManager()
+    // .getLootTableFromLocation->getLootData().getLootTable; getLootTableResourceLocation->getLootTable;
+    // getPositionVec->position; srcDeath getTrueSource/getImmediateSource->getEntity/getDirectEntity;
+    // DO_MOB_LOOT->RULE_DOMOBLOOT; LogicalSidedProvider->ServerLifecycleHooks.getCurrentServer().
     @Nonnull
-    public static List<ItemStack> generateLoot(LivingEntity entity, Random rand, DamageSource srcDeath, @Nullable LivingEntity lastAttacker) { ... }
-    */
+    public static List<ItemStack> generateLoot(LivingEntity entity, Random rand, DamageSource srcDeath, @Nullable LivingEntity lastAttacker) {
+        MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
+        ServerLevel sw = (ServerLevel) entity.level();
+
+        if (srv == null || !sw.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            return Collections.emptyList();
+        }
+
+        ResourceLocation lootTableKey = entity.getLootTable();
+        LootTable table = srv.getLootData().getLootTable(lootTableKey);
+        LootParams.Builder builder = new LootParams.Builder(sw)
+                .withParameter(LootContextParams.THIS_ENTITY, entity)
+                .withParameter(LootContextParams.ORIGIN, entity.position())
+                .withParameter(LootContextParams.DAMAGE_SOURCE, srcDeath)
+                .withOptionalParameter(LootContextParams.KILLER_ENTITY, srcDeath.getEntity())
+                .withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, srcDeath.getDirectEntity());
+        if (lastAttacker instanceof Player) {
+            builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, (Player) lastAttacker)
+                    .withLuck(((Player) lastAttacker).getLuck());
+        }
+
+        return table.getRandomItems(builder.create(LootContextParamSets.ENTITY));
+    }
 
     @Nullable
     public static <T extends Entity> T getClosestEntity(LevelAccessor world, Class<T> type, AABB box, Vector3 closestTo) {

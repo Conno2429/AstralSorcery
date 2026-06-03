@@ -383,6 +383,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/tile/fountain/BlockFountainPrimeLiquid.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/fountain/BlockFountainPrimeOre.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/fountain/BlockFountainPrimeVortex.java'
+    include 'hellfirepvp/astralsorcery/common/auxiliary/AnimalHelper.java'
     include 'hellfirepvp/astralsorcery/common/auxiliary/ChaliceHelper.java'
     include 'hellfirepvp/astralsorcery/common/crafting/recipe/LiquidInteraction.java'
     include 'hellfirepvp/astralsorcery/common/crafting/recipe/LiquidInteractionContext.java'
