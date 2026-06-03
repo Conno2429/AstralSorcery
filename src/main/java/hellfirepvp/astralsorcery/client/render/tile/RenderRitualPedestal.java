@@ -8,7 +8,7 @@
 
 package hellfirepvp.astralsorcery.client.render.tile;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 import hellfirepvp.astralsorcery.client.util.Blending;
 import hellfirepvp.astralsorcery.client.util.RenderingDrawUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
@@ -17,9 +17,9 @@ import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCelestialCrystal
 import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedRockCrystal;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.tile.TileRitualPedestal;
-import net.minecraft.client.renderer.IRenderTypeBuffer;
-import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.world.item.ItemStack;
 
 import java.awt.*;
 
@@ -32,12 +32,12 @@ import java.awt.*;
  */
 public class RenderRitualPedestal extends CustomTileEntityRenderer<TileRitualPedestal> {
 
-    public RenderRitualPedestal(TileEntityRendererDispatcher tileRenderer) {
+    public RenderRitualPedestal(BlockEntityRendererProvider.Context tileRenderer) {
         super(tileRenderer);
     }
 
     @Override
-    public void render(TileRitualPedestal tile, float pTicks, MatrixStack renderStack, IRenderTypeBuffer renderTypeBuffer, int combinedLight, int combinedOverlay) {
+    public void render(TileRitualPedestal tile, float pTicks, PoseStack renderStack, MultiBufferSource renderTypeBuffer, int combinedLight, int combinedOverlay) {
         ItemStack stack = tile.getCurrentCrystal();
         if (stack.isEmpty()) {
             return;
@@ -51,11 +51,11 @@ public class RenderRitualPedestal extends CustomTileEntityRenderer<TileRitualPed
             display = new ItemStack(BlocksAS.CELESTIAL_COLLECTOR_CRYSTAL);
         }
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(0.5F, 0.9F, 0.5F);
         renderStack.scale(2F, 2F, 2F);
         RenderingUtils.renderTranslucentItemStackModelGround(display, renderStack, Color.WHITE, Blending.DEFAULT, 255);
-        renderStack.pop();
+        renderStack.popPose();
 
         IWeakConstellation ritualConstellation = tile.getRitualConstellation();
         if (ritualConstellation != null) {
@@ -63,12 +63,12 @@ public class RenderRitualPedestal extends CustomTileEntityRenderer<TileRitualPed
             int scales = tile.isWorking() ? 24 : 12;
             int count = tile.isWorking() ? 16 : 12;
 
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(0.5F, 1.2F, 0.5F);
 
             RenderingDrawUtils.renderLightRayFan(renderStack, renderTypeBuffer, ritualConstellation.getConstellationColor(), seed, scales, scales, count);
 
-            renderStack.pop();
+            renderStack.popPose();
         }
     }
 }

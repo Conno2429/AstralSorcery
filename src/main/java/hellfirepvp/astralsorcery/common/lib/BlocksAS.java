@@ -28,8 +28,8 @@ import hellfirepvp.astralsorcery.common.block.tile.BlockRitualLink;
 //import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarConstellation;
 //import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarDiscovery;
 //import hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarRadiance;
-//import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockCelestialCollectorCrystal;
-//import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockRockCollectorCrystal;
+import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockCelestialCollectorCrystal;
+import hellfirepvp.astralsorcery.common.block.tile.crystal.BlockRockCollectorCrystal;
 //import hellfirepvp.astralsorcery.common.block.tile.fountain.BlockFountainPrime;
 //import hellfirepvp.astralsorcery.common.fluid.BlockLiquidStarlight;
 
@@ -88,6 +88,11 @@ public class BlocksAS {
     // live so EntityObservatoryHelper#getPickResult resolves; runtime registration still pending.
     public static BlockObservatory       OBSERVATORY;
 
+    // PORT (1.20.1): hoisted out of the gated block — block classes are in-build; holders stay null
+    // until the registration monolith wires them, but render/journal code references them at compile time.
+    public static BlockRockCollectorCrystal      ROCK_COLLECTOR_CRYSTAL;
+    public static BlockCelestialCollectorCrystal CELESTIAL_COLLECTOR_CRYSTAL;
+
     // PORT (1.20.1): tile-entity-backed block holders — gated on the BlockEntity subsystem.
     // Re-enable together with the imports above once that subsystem lands.
     /*
@@ -97,8 +102,6 @@ public class BlocksAS {
     public static BlockAltarRadiance             ALTAR_RADIANCE;
     public static BlockAttunementAltar           ATTUNEMENT_ALTAR;
     public static BlockCelestialCrystalCluster   CELESTIAL_CRYSTAL_CLUSTER;
-    public static BlockRockCollectorCrystal      ROCK_COLLECTOR_CRYSTAL;
-    public static BlockCelestialCollectorCrystal CELESTIAL_COLLECTOR_CRYSTAL;
     public static BlockLens                      LENS;
     public static BlockPrism                     PRISM;
     public static BlockRitualLink                RITUAL_LINK;
