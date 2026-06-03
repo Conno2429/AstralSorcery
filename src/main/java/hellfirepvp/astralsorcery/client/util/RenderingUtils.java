@@ -53,6 +53,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -109,9 +110,10 @@ import java.util.function.Function;
  * disableLighting/disableTexture calls are dropped (shader-driven now).
  * getParticleTexture(FluidStack) is restored (1.20.1: fluid still-texture via
  * IClientFluidTypeExtensions.of(fluid).getStillTexture(stack) -> block-atlas sprite).
+ * renderItemAsEntity is restored (1.20.1: ItemEntity#age is PUBLIC — no AT needed;
+ * EntityRenderDispatcher#render applies the (x,y,z) offset).
  * Still dropped (separate subsystems): getParticleTexture(ItemStack/BlockState)
- * (model atlas), playBlockBreakParticles (particle engine), renderItemAsEntity
- * (needs ItemEntity age/bobOffs ATs).
+ * (model atlas), playBlockBreakParticles (particle engine).
  */
 public class RenderingUtils {
 
@@ -246,6 +248,15 @@ public class RenderingUtils {
 
         renderStack.popPose();
         return drawnLength;
+    }
+
+    public static void renderItemAsEntity(ItemStack stack, PoseStack renderStack, MultiBufferSource buffers, double x, double y, double z, int combinedLight, float pTicks, int age) {
+        //1.20.1: ItemEntity#age is public (no AT needed); hoverStart->final bobOffs (left default);
+        //ReflectionHelper.setSkipItemPhysicsRender dropped. EntityRenderDispatcher#render translates the
+        //PoseStack by (x,y,z) internally, so the offset is applied there (matching the 1.16 renderEntityStatic).
+        ItemEntity ei = new ItemEntity(Minecraft.getInstance().level, x, y, z, stack);
+        ei.age = age;
+        Minecraft.getInstance().getEntityRenderDispatcher().render(ei, x, y, z, 0F, pTicks, renderStack, buffers, combinedLight);
     }
 
     public static void renderItemStackGUI(PoseStack renderStack, ItemStack stack, @Nullable String alternativeText) {
