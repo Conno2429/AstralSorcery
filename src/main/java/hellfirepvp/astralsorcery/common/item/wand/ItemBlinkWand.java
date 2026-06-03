@@ -15,7 +15,6 @@ import hellfirepvp.astralsorcery.client.effect.function.VFXColorFunction;
 import hellfirepvp.astralsorcery.client.effect.handler.EffectHelper;
 import hellfirepvp.astralsorcery.client.effect.vfx.FXFacingParticle;
 import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
-import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.event.helper.EventHelperDamageCancelling;
 import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
@@ -29,21 +28,23 @@ import hellfirepvp.astralsorcery.common.util.RaytraceAssist;
 import hellfirepvp.astralsorcery.common.util.block.BlockUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.UseAction;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.DamageSource;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.*;
-import net.minecraft.world.World;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
@@ -67,27 +68,26 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
 
     public ItemBlinkWand() {
         super(new Properties()
-                .maxStackSize(1)
-                .group(CommonProxy.ITEM_GROUP_AS));
+                .stacksTo(1));
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void addInformation(ItemStack stack, @Nullable World worldIn, List<ITextComponent> tooltip, ITooltipFlag flagIn) {
-        tooltip.add(getBlinkMode(stack).getDisplay().mergeStyle(TextFormatting.GOLD));
+    public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn) {
+        tooltip.add(getBlinkMode(stack).getDisplay().withStyle(ChatFormatting.GOLD));
     }
 
     @Override
-    public float getAlignmentChargeCost(PlayerEntity player, ItemStack stack) {
-        if (player.getCooldownTracker().hasCooldown(this)) {
+    public float getAlignmentChargeCost(Player player, ItemStack stack) {
+        if (player.getCooldowns().isOnCooldown(this)) {
             return 0F;
         }
         if (getBlinkMode(stack) == BlinkMode.TELEPORT) {
             return COST_PER_BLINK;
-        } else if (player.isHandActive()) {
-            ItemStack held = player.getActiveItemStack();
+        } else if (player.isUsingItem()) {
+            ItemStack held = player.getUseItem();
             if (!held.isEmpty() && held.getItem() instanceof ItemBlinkWand) {
-                int timeLeft = player.getItemInUseCount();
+                int timeLeft = player.getUseItemRemainingTicks();
                 float strength = 0.2F + Math.min(1F, Math.min(50, stack.getUseDuration() - timeLeft) / 50F) * 0.8F;
                 return COST_PER_DASH * strength;
             }
@@ -96,21 +96,21 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
     }
 
     @Override
-    public ActionResult<ItemStack> onItemRightClick(World world, PlayerEntity player, Hand hand) {
-        ItemStack held = player.getHeldItem(hand);
-        if (player.isSneaking()) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (player.isShiftKeyDown()) {
             BlinkMode nextMode = getBlinkMode(held).next();
             setBlinkMode(held, nextMode);
-            player.sendStatusMessage(nextMode.getDisplay(), true);
-        } else if (!player.getCooldownTracker().hasCooldown(this)) {
-            player.setActiveHand(hand);
+            player.displayClientMessage(nextMode.getDisplay(), true);
+        } else if (!player.getCooldowns().isOnCooldown(this)) {
+            player.startUsingItem(hand);
         }
-        return ActionResult.resultConsume(held);
+        return InteractionResultHolder.consume(held);
     }
 
     @Override
-    public UseAction getUseAction(ItemStack stack) {
-        return UseAction.BOW;
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.BOW;
     }
 
     @Override
@@ -119,21 +119,21 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
     }
 
     @Override
-    public void onPlayerStoppedUsing(ItemStack stack, World worldIn, LivingEntity entityLiving, int timeLeft) {
-        if (worldIn.isRemote() || !(entityLiving instanceof ServerPlayerEntity)) {
+    public void releaseUsing(ItemStack stack, Level worldIn, LivingEntity entityLiving, int timeLeft) {
+        if (worldIn.isClientSide() || !(entityLiving instanceof ServerPlayer)) {
             return;
         }
-        ServerPlayerEntity player = (ServerPlayerEntity) entityLiving;
+        ServerPlayer player = (ServerPlayer) entityLiving;
 
         BlinkMode mode = getBlinkMode(stack);
         if (mode == BlinkMode.TELEPORT) {
             Vector3 origin = Vector3.atEntityCorner(player).addY(0.5F);
-            Vector3 look = new Vector3(player.getLook(1F)).normalize().multiply(40F).add(origin);
+            Vector3 look = new Vector3(player.getViewVector(1F)).normalize().multiply(40F).add(origin);
             List<BlockPos> blockLine = new ArrayList<>();
             RaytraceAssist rta = new RaytraceAssist(origin, look);
             rta.forEachBlockPos(pos -> {
-                return MiscUtils.executeWithChunk(player.getEntityWorld(), pos, () -> {
-                    if (BlockUtils.isReplaceable(player.getEntityWorld(), pos) && BlockUtils.isReplaceable(player.getEntityWorld(), pos.up())) {
+                return MiscUtils.executeWithChunk(player.level(), pos, () -> {
+                    if (BlockUtils.isReplaceable(player.level(), pos) && BlockUtils.isReplaceable(player.level(), pos.above())) {
                         blockLine.add(pos);
                         return true;
                     }
@@ -145,40 +145,40 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
                 BlockPos at = Iterables.getLast(blockLine);
                 if (origin.distance(at) > 5) {
                     if (AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, COST_PER_BLINK, false)) {
-                        player.setPositionAndUpdate(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+                        player.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
                         if (!player.isCreative()) {
-                            player.getCooldownTracker().setCooldown(stack.getItem(), 40);
+                            player.getCooldowns().addCooldown(stack.getItem(), 40);
                         }
                     }
                 }
             }
         } else if (mode == BlinkMode.LAUNCH) {
             float multiplier = 0.8F;
-            if (!entityLiving.isElytraFlying()) {
+            if (!entityLiving.isFallFlying()) {
                 multiplier = 2.4F;
             }
             float strength = 0.2F + Math.min(1F, Math.min(50, stack.getUseDuration() - timeLeft) / 50F) * multiplier;
             if (strength > 0.3F) {
                 float chargeCost = COST_PER_DASH * 0.8F;
                 if (AlignmentChargeHandler.INSTANCE.drainCharge(player, LogicalSide.SERVER, chargeCost, false)) {
-                    Vector3 motion = new Vector3(player.getLook(1F)).normalize().multiply(strength * 3F);
+                    Vector3 motion = new Vector3(player.getViewVector(1F)).normalize().multiply(strength * 3F);
                     if (motion.getY() > 0) {
-                        motion.setY(MathHelper.clamp(motion.getY() + (0.2F * strength), 0.2F * strength, Float.MAX_VALUE));
+                        motion.setY(Mth.clamp(motion.getY() + (0.2F * strength), 0.2F * strength, Float.MAX_VALUE));
                     }
 
-                    player.setMotion(motion.toVector3d());
+                    player.setDeltaMovement(motion.toVec3());
                     player.fallDistance = 0F;
 
                     if (ItemMantle.getEffect(player, ConstellationsAS.vicio) != null) {
                         AstralSorcery.getProxy().scheduleClientside(player::startFallFlying, 2);
                     }
 
-                    PktShootEntity pkt = new PktShootEntity(player.getEntityId(), motion);
+                    PktShootEntity pkt = new PktShootEntity(player.getId(), motion);
                     pkt.setEffectLength(strength);
-                    PacketChannel.CHANNEL.sendToAllAround(pkt, PacketChannel.pointFromPos(worldIn, player.getPosition(), 64));
+                    PacketChannel.CHANNEL.sendToAllAround(pkt, PacketChannel.pointFromPos(worldIn, player.blockPosition(), 64));
 
-                    if (!player.isElytraFlying()) {
-                        EventHelperDamageCancelling.markInvulnerableToNextDamage(player, DamageSource.FALL);
+                    if (!player.isFallFlying()) {
+                        EventHelperDamageCancelling.markInvulnerableToNextDamage(player, player.damageSources().fall());
                     }
                 }
             }
@@ -186,8 +186,8 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
     }
 
     @Override
-    public void onUsingTick(ItemStack stack, LivingEntity entity, int count) {
-        if (entity.getEntityWorld().isRemote()) {
+    public void onUseTick(Level worldIn, LivingEntity entity, ItemStack stack, int count) {
+        if (entity.level().isClientSide()) {
             float perc = 0.2F + Math.min(1F, Math.min(50, stack.getUseDuration() - count) / 50F) * 0.8F;
             playUseParticles(stack, entity, count, perc);
         }
@@ -195,15 +195,16 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
 
     @OnlyIn(Dist.CLIENT)
     private void playUseParticles(ItemStack stack, LivingEntity entity, int useTicks, float usagePercent) {
-        if (!(entity instanceof PlayerEntity)) {
+        if (!(entity instanceof Player)) {
             return;
         }
-        PlayerEntity player = (PlayerEntity) entity;
-        if (player.getCooldownTracker().hasCooldown(this)) {
+        Player player = (Player) entity;
+        if (player.getCooldowns().isOnCooldown(this)) {
             return;
         }
+        RandomSource random = entity.getRandom();
         if (getBlinkMode(stack) == BlinkMode.LAUNCH) {
-            Vector3 look = new Vector3(entity.getLook(1F)).normalize().multiply(20);
+            Vector3 look = new Vector3(entity.getViewVector(1F)).normalize().multiply(20);
             Vector3 pos = Vector3.atEntityCorner(entity).addY(entity.getEyeHeight());
             Vector3 motion = look.clone().normalize().multiply(-0.8F + random.nextFloat() * -0.5F);
             Vector3 perp = look.clone().perpendicular().normalize();
@@ -220,7 +221,7 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
                 Vector3 mot = motion.clone().add(angle.clone().multiply(0.1F + random.nextFloat() * 0.15F)).multiply(speed);
 
                 FXFacingParticle p = EffectHelper.of(EffectTemplatesAS.GENERIC_PARTICLE)
-                        .setOwner(entity.getUniqueID())
+                        .setOwner(entity.getUUID())
                         .spawn(at)
                         .setScaleMultiplier(0.3F + random.nextFloat() * 0.3F)
                         .setAlphaMultiplier(usagePercent)
@@ -233,13 +234,13 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
             }
         } else if (getBlinkMode(stack) == BlinkMode.TELEPORT) {
             Vector3 origin = Vector3.atEntityCorner(entity).addY(0.5F);
-            Vector3 look = new Vector3(entity.getLook(1F)).normalize().multiply(40F).add(origin);
+            Vector3 look = new Vector3(entity.getViewVector(1F)).normalize().multiply(40F).add(origin);
             List<Vector3> line = new ArrayList<>();
             RaytraceAssist rta = new RaytraceAssist(origin, look);
             boolean clearLine = rta.forEachStep(v -> {
                 BlockPos pos = v.toBlockPos();
-                return MiscUtils.executeWithChunk(entity.getEntityWorld(), pos, () -> {
-                    if (BlockUtils.isReplaceable(entity.getEntityWorld(), pos) && BlockUtils.isReplaceable(entity.getEntityWorld(), pos.up())) {
+                return MiscUtils.executeWithChunk(entity.level(), pos, () -> {
+                    if (BlockUtils.isReplaceable(entity.level(), pos) && BlockUtils.isReplaceable(entity.level(), pos.above())) {
                         line.add(v);
                         return true;
                     }
@@ -274,7 +275,7 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
                         }
 
                         EffectHelper.of(EffectTemplatesAS.GENERIC_PARTICLE)
-                                .setOwner(entity.getUniqueID())
+                                .setOwner(entity.getUUID())
                                 .spawn(v)
                                 .setScaleMultiplier(scale)
                                 .setAlphaMultiplier(usagePercent)
@@ -292,7 +293,7 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
         if (stack.isEmpty() || !(stack.getItem() instanceof ItemBlinkWand)) {
             return;
         }
-        CompoundNBT nbt = NBTHelper.getPersistentData(stack);
+        CompoundTag nbt = NBTHelper.getPersistentData(stack);
         nbt.putInt("blinkMode", mode.ordinal());
     }
 
@@ -301,7 +302,7 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
         if (stack.isEmpty() || !(stack.getItem() instanceof ItemBlinkWand)) {
             return BlinkMode.LAUNCH;
         }
-        CompoundNBT nbt = NBTHelper.getPersistentData(stack);
+        CompoundTag nbt = NBTHelper.getPersistentData(stack);
         return MiscUtils.getEnumEntry(BlinkMode.class, nbt.getInt("blinkMode"));
     }
 
@@ -316,12 +317,12 @@ public class ItemBlinkWand extends Item implements AlignmentChargeConsumer {
             this.name = name;
         }
 
-        public IFormattableTextComponent getName() {
-            return new TranslationTextComponent("astralsorcery.misc.blink.mode." + this.name);
+        public MutableComponent getName() {
+            return Component.translatable("astralsorcery.misc.blink.mode." + this.name);
         }
 
-        public IFormattableTextComponent getDisplay() {
-            return new TranslationTextComponent("astralsorcery.misc.blink.mode", this.getName());
+        public MutableComponent getDisplay() {
+            return Component.translatable("astralsorcery.misc.blink.mode", this.getName());
         }
 
         @Nonnull

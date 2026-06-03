@@ -1295,6 +1295,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/lens/ItemColoredLens.java'
     include 'hellfirepvp/astralsorcery/common/item/lens/ItemColoredLensFire.java'
     include 'hellfirepvp/astralsorcery/common/item/wand/ItemIlluminationWand.java'
+    include 'hellfirepvp/astralsorcery/common/item/wand/ItemBlinkWand.java'
     include 'hellfirepvp/astralsorcery/common/item/wand/ItemWand.java'
     include 'hellfirepvp/astralsorcery/common/lib/AltarRecipeEffectsAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/EffectsAS.java'
