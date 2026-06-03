@@ -38,20 +38,21 @@ import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.tile.FluidTankAccess;
 import hellfirepvp.astralsorcery.common.util.tile.SimpleSingleFluidTank;
 import net.minecraft.client.Minecraft;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.util.Direction;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.core.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidAttributes;
+import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fml.network.PacketDistributor;
+import net.minecraftforge.network.PacketDistributor;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -69,7 +70,7 @@ import java.util.function.Function;
  */
 public class TileChalice extends TileEntityTick {
 
-    private static final int TANK_SIZE = 64 * FluidAttributes.BUCKET_VOLUME;
+    private static final int TANK_SIZE = 64 * FluidType.BUCKET_VOLUME;
 
     private final SimpleSingleFluidTank tank;
     private final FluidTankAccess access;
@@ -80,8 +81,8 @@ public class TileChalice extends TileEntityTick {
     private Vector3 prevRotation = new Vector3();
     private Vector3 rotationVec = null;
 
-    public TileChalice() {
-        super(TileEntityTypesAS.CHALICE);
+    public TileChalice(BlockPos pos, BlockState state) {
+        super(TileEntityTypesAS.CHALICE, pos, state);
 
         this.tank = new SimpleSingleFluidTank(TANK_SIZE);
         this.tank.addUpdateFunction(this::markForUpdate);
@@ -93,7 +94,7 @@ public class TileChalice extends TileEntityTick {
     public void tick() {
         super.tick();
 
-        if (getWorld().isRemote()) {
+        if (getWorld().isClientSide()) {
             if (this.rotationVec == null) {
                 this.rotationVec = Vector3.random().normalize().multiply(1.5F);
             }
@@ -116,7 +117,7 @@ public class TileChalice extends TileEntityTick {
     }
 
     private void tickChaliceInteractions() {
-        if (getWorld().isBlockPowered(pos) || getWorld().getBlockState(getPos().down()).getBlock() instanceof BlockFountain) {
+        if (getWorld().hasNeighborSignal(getPos()) || getWorld().getBlockState(getPos().below()).getBlock() instanceof BlockFountain) {
             return;
         }
         FluidStack thisFluid = this.getTank().getFluid();
@@ -165,22 +166,22 @@ public class TileChalice extends TileEntityTick {
     }
 
     private boolean tickFountainDraw() {
-        if (getWorld().isBlockPowered(pos)) {
+        if (getWorld().hasNeighborSignal(getPos())) {
             return false;
         }
 
         Vector3 thisVector = new Vector3(this).add(0.5, 1.5, 0.5);
-        List<BlockPos> fountains = BlockDiscoverer.searchForBlocksAround(world, pos, 16,
+        List<BlockPos> fountains = BlockDiscoverer.searchForBlocksAround(getWorld(), getPos(), 16,
                 BlockPredicates.isBlock(BlocksAS.FOUNTAIN));
         fountains.removeIf(pos -> {
             Vector3 fountainVec = new Vector3(pos).add(0.5, 0.5, 0.5);
             RaytraceAssist assist = new RaytraceAssist(thisVector, fountainVec);
-            return !assist.isClear(world);
+            return !assist.isClear(getWorld());
         });
         Collections.shuffle(fountains, rand);
 
         for (BlockPos wellPos : fountains) {
-            TileFountain fountain = MiscUtils.getTileAt(world, wellPos, TileFountain.class, true);
+            TileFountain fountain = MiscUtils.getTileAt(getWorld(), wellPos, TileFountain.class, true);
             if (fountain != null) {
                 FluidStack drained = fountain.getTank().drain(400, IFluidHandler.FluidAction.SIMULATE);
                 if (drained.getAmount() > 100) {
@@ -206,7 +207,7 @@ public class TileChalice extends TileEntityTick {
     }
 
     private boolean tickLightwellDraw() {
-        if (getWorld().isBlockPowered(pos)) {
+        if (getWorld().hasNeighborSignal(getPos())) {
             return false;
         }
         FluidStack thisFluid = this.getTank().getFluid();
@@ -215,17 +216,17 @@ public class TileChalice extends TileEntityTick {
         }
 
         Vector3 thisVector = new Vector3(this).add(0.5, 1.5, 0.5);
-        List<BlockPos> wellPositions = BlockDiscoverer.searchForBlocksAround(world, pos, 16,
+        List<BlockPos> wellPositions = BlockDiscoverer.searchForBlocksAround(getWorld(), getPos(), 16,
                 BlockPredicates.isBlock(BlocksAS.WELL));
         wellPositions.removeIf(pos -> {
             Vector3 wellVec = new Vector3(pos).add(0.5, 0.5, 0.5);
             RaytraceAssist assist = new RaytraceAssist(thisVector, wellVec);
-            return !assist.isClear(world);
+            return !assist.isClear(getWorld());
         });
         Collections.shuffle(wellPositions, rand);
 
         for (BlockPos wellPos : wellPositions) {
-            TileWell well = MiscUtils.getTileAt(world, wellPos, TileWell.class, true);
+            TileWell well = MiscUtils.getTileAt(getWorld(), wellPos, TileWell.class, true);
             if (well != null) {
                 FluidStack drained = well.getTank().drain(400, IFluidHandler.FluidAction.SIMULATE);
                 if (drained.getFluid() instanceof FluidLiquidStarlight && drained.getAmount() > 100) {
@@ -253,7 +254,7 @@ public class TileChalice extends TileEntityTick {
 
     @OnlyIn(Dist.CLIENT)
     public static void drawLiquidLine(PktPlayEffect pktPlayEffect) {
-        PacketBuffer buf = pktPlayEffect.getExtraData();
+        FriendlyByteBuf buf = pktPlayEffect.getExtraData();
         while (buf.isReadable()) {
             Vector3 from = ByteBufUtils.readVector(pktPlayEffect.getExtraData());
             Vector3 to = ByteBufUtils.readVector(pktPlayEffect.getExtraData());
@@ -262,7 +263,9 @@ public class TileChalice extends TileEntityTick {
 
             playLineGenericParticles(from, to, 0.1F + rand.nextFloat() * 0.2F, colorFn);
             playLineGenericParticles(from, to, 0.1F + rand.nextFloat() * 0.2F, colorFn);
-            playLineFluidParticles(from, to, 0.25F + rand.nextFloat() * 0.2F, fluid);
+            // PORT (1.20.1): the fluid-textured particle line needs RenderingUtils#getParticleTexture
+            // + FluidStack#getAttributes() (both part of the dropped particle/atlas render subsystem).
+            // Restore playLineFluidParticles once that arm lands; the generic-particle lines above still draw.
         }
     }
 
@@ -275,20 +278,6 @@ public class TileChalice extends TileEntityTick {
                 .setMotion(Vector3.random().multiply(0.01F))
                 .setScaleMultiplier(0.15F + rand.nextFloat() * 0.25F)
                 .setMaxAge(20 + rand.nextInt(35)));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static void playLineFluidParticles(Vector3 from, Vector3 to, float width, FluidStack fluid) {
-        Color c = new Color(fluid.getFluid().getAttributes().getColor(fluid));
-        playLineParticles(from, to, width, at -> EffectHelper.of(EffectTemplatesAS.CUBE_TRANSLUCENT_ATLAS)
-                .spawn(at)
-                .setTextureAtlasSprite(RenderingUtils.getParticleTexture(fluid))
-                .tumble()
-                .color(VFXColorFunction.constant(c))
-                .setMotion(Vector3.random().multiply(0.01F))
-                .setScaleMultiplier(0.2F + rand.nextFloat() * 0.05F)
-                .scale(VFXScaleFunction.SHRINK)
-                .setMaxAge(10 + rand.nextInt(15)));
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -317,14 +306,14 @@ public class TileChalice extends TileEntityTick {
     }
 
     @Override
-    public void readCustomNBT(CompoundNBT compound) {
+    public void readCustomNBT(CompoundTag compound) {
         super.readCustomNBT(compound);
 
         this.tank.readNBT(compound.getCompound("tank"));
     }
 
     @Override
-    public void writeCustomNBT(CompoundNBT compound) {
+    public void writeCustomNBT(CompoundTag compound) {
         super.writeCustomNBT(compound);
 
         compound.put("tank", this.tank.writeNBT());
