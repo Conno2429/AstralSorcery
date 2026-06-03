@@ -22,10 +22,10 @@ import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Pose;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.potion.Effects;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.TickEvent;
@@ -62,7 +62,7 @@ public class TypeStarHalo extends PatreonEffect implements ITickHandler {
 
     @Override
     public void tick(TickEvent.Type type, Object... context) {
-        PlayerEntity player = (PlayerEntity) context[0];
+        Player player = (Player) context[0];
         LogicalSide side = (LogicalSide) context[1];
 
         if (side.isClient() && shouldDoEffect(player)) {
@@ -71,7 +71,7 @@ public class TypeStarHalo extends PatreonEffect implements ITickHandler {
     }
 
     @OnlyIn(Dist.CLIENT)
-    private void spawnHaloParticles(PlayerEntity player) {
+    private void spawnHaloParticles(Player player) {
         Vector3 headPos = Vector3.atEntityCorner(player).addY(player.getEyeHeight(player.getPose()));
 
         for (int i = 0; i < 3; i++) {
@@ -84,9 +84,9 @@ public class TypeStarHalo extends PatreonEffect implements ITickHandler {
                     .spawn(headPos.clone().addY(0.4F).add(offset))
                     .setAlphaMultiplier(0.8F)
                     .alpha(((VFXAlphaFunction<EntityVisualFX>) (fx, alphaIn, pTicks) -> {
-                        if (shouldDoEffect(player) && Minecraft.getInstance().gameSettings.getPointOfView().func_243192_a()) {
-                            if (player.rotationPitch < -30) {
-                                return MathHelper.clamp(1F - (Math.abs(player.rotationPitch) - 30F) / 15F, 0, 1F) * alphaIn;
+                        if (shouldDoEffect(player) && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+                            if (player.getXRot() < -30) {
+                                return Mth.clamp(1F - (Math.abs(player.getXRot()) - 30F) / 15F, 0, 1F) * alphaIn;
                             }
                         }
                         return alphaIn;
@@ -105,9 +105,9 @@ public class TypeStarHalo extends PatreonEffect implements ITickHandler {
                         .setAlphaMultiplier(0.8F)
                         .color(VFXColorFunction.WHITE)
                         .alpha(((VFXAlphaFunction<EntityVisualFX>) (fx, alphaIn, pTicks) -> {
-                            if (shouldDoEffect(player) && Minecraft.getInstance().gameSettings.getPointOfView().func_243192_a()) {
-                                if (player.rotationPitch < -30) {
-                                    return MathHelper.clamp(1F - (Math.abs(player.rotationPitch) - 30F) / 15F, 0, 1F) * alphaIn;
+                            if (shouldDoEffect(player) && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+                                if (player.getXRot() < -30) {
+                                    return Mth.clamp(1F - (Math.abs(player.getXRot()) - 30F) / 15F, 0, 1F) * alphaIn;
                                 }
                             }
                             return alphaIn;
@@ -122,7 +122,7 @@ public class TypeStarHalo extends PatreonEffect implements ITickHandler {
                     @Override
                     public Vector3 updatePosition(@Nonnull EntityVisualFX fx, @Nonnull Vector3 position, @Nonnull Vector3 motionToBeMoved) {
                         if (shouldDoEffect(player)) {
-                            Vector3 diff = new Vector3(player.prevPosX - player.getPosX(), player.prevPosY - player.getPosY(), player.prevPosZ - player.getPosZ());
+                            Vector3 diff = new Vector3(player.xo - player.getX(), player.yo - player.getY(), player.zo - player.getZ());
                             diff.divide(4);
                             return Vector3.atEntityCorner(player).add(diff).addY(player.getEyeHeight(player.getPose()))
                                     .addY(0.4F)
@@ -137,7 +137,7 @@ public class TypeStarHalo extends PatreonEffect implements ITickHandler {
                         @Override
                         public Vector3 updatePosition(@Nonnull EntityVisualFX fx, @Nonnull Vector3 position, @Nonnull Vector3 motionToBeMoved) {
                             if (shouldDoEffect(player)) {
-                                Vector3 diff = new Vector3(player.prevPosX - player.getPosX(), player.prevPosY - player.getPosY(), player.prevPosZ - player.getPosZ());
+                                Vector3 diff = new Vector3(player.xo - player.getX(), player.yo - player.getY(), player.zo - player.getZ());
                                 diff.divide(4);
                                 return Vector3.atEntityCorner(player).add(diff).addY(player.getEyeHeight(player.getPose()))
                                         .addY(0.4F)
@@ -151,10 +151,10 @@ public class TypeStarHalo extends PatreonEffect implements ITickHandler {
         }
     }
 
-    private boolean shouldDoEffect(PlayerEntity player) {
-        return player.getUniqueID().equals(playerUUID) &&
+    private boolean shouldDoEffect(Player player) {
+        return player.getUUID().equals(playerUUID) &&
                 (player.getPose() == Pose.STANDING || player.getPose() == Pose.CROUCHING) &&
-                !player.isPotionActive(Effects.INVISIBILITY);
+                !player.hasEffect(MobEffects.INVISIBILITY);
     }
 
     @Override
