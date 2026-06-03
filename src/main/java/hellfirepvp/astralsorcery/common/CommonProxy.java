@@ -22,8 +22,7 @@ import hellfirepvp.astralsorcery.common.base.Mods;
 import hellfirepvp.astralsorcery.common.cmd.CommandAstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.SkyHandler;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectRegistry;
-// PORT (1.20.1): MantleEffectRegistry gated on the 12 MantleEffect* (out of build) -> stubbed below.
-//import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffectRegistry;
+import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffectRegistry;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeTypeHandler;
 import hellfirepvp.astralsorcery.common.data.config.CommonConfig;
 import hellfirepvp.astralsorcery.common.data.config.ServerConfig;
@@ -286,7 +285,7 @@ public class CommonProxy {
         //RegistryWorldGeneration.addConfigEntries(WorldGenConfig.CONFIG::newSubSection); // PORT: out of build.
 
         ConstellationEffectRegistry.addConfigEntries(this.serverConfig);
-        //MantleEffectRegistry.addConfigEntries(this.serverConfig); // PORT: gated on 12 MantleEffect* (out of build).
+        MantleEffectRegistry.addConfigEntries(this.serverConfig);
     }
 
     public TickManager getTickManager() {

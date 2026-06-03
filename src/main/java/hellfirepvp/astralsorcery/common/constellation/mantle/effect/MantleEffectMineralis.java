@@ -79,11 +79,11 @@ public class MantleEffectMineralis extends MantleEffect {
     @OnlyIn(Dist.CLIENT)
     private void playBlockHighlight(Player player) {
         BlockState state = null;
-        if (!player.getHeldItem(InteractionHand.MAIN_HAND).isEmpty()) {
-            state = ItemUtils.createBlockState(player.getHeldItem(InteractionHand.MAIN_HAND));
+        if (!player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty()) {
+            state = ItemUtils.createBlockState(player.getItemInHand(InteractionHand.MAIN_HAND));
         }
-        if (!player.getHeldItem(InteractionHand.OFF_HAND).isEmpty()) {
-            state = ItemUtils.createBlockState(player.getHeldItem(InteractionHand.OFF_HAND));
+        if (!player.getItemInHand(InteractionHand.OFF_HAND).isEmpty()) {
+            state = ItemUtils.createBlockState(player.getItemInHand(InteractionHand.OFF_HAND));
         }
         if (state == null || state.getBlock() instanceof AirBlock) {
             return;

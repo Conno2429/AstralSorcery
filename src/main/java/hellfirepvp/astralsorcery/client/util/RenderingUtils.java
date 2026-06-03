@@ -65,6 +65,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.TerrainParticle;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.ItemModelShaper;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.fluids.FluidStack;
@@ -112,8 +120,13 @@ import java.util.function.Function;
  * IClientFluidTypeExtensions.of(fluid).getStillTexture(stack) -> block-atlas sprite).
  * renderItemAsEntity is restored (1.20.1: ItemEntity#age is PUBLIC — no AT needed;
  * EntityRenderDispatcher#render applies the (x,y,z) offset).
- * Still dropped (separate subsystems): getParticleTexture(ItemStack/BlockState)
- * (model atlas), playBlockBreakParticles (particle engine).
+ * getParticleTexture(ItemStack/BlockState) restored (1.20.1: ItemModelMesher->
+ * ItemModelShaper, mdl.getParticleTexture(EmptyModelData)->getParticleIcon(ModelData.EMPTY),
+ * getBlockRendererDispatcher().getBlockModelShapes()->getBlockRenderer().getBlockModelShaper(),
+ * state.isAir(world,pos)->isAir()). playBlockBreakParticles restored (1.20.1:
+ * ClientWorld->ClientLevel, ParticleManager->ParticleEngine, VoxelShapes.fullCube()->
+ * Shapes.block(), VoxelShape.forEachBox->forAllBoxes, DiggingParticle->TerrainParticle
+ * [public ctor takes BlockPos, no init()/setBlockPos needed], mgr.addEffect->add).
  */
 public class RenderingUtils {
 
@@ -138,6 +151,78 @@ public class RenderingUtils {
             return null;
         }
         return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(still);
+    }
+
+    @Nullable
+    public static TextureAtlasSprite getParticleTexture(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        ItemModelShaper imm = Minecraft.getInstance().getItemRenderer().getItemModelShaper();
+        BakedModel mdl = imm.getItemModel(stack);
+        if (mdl.equals(imm.getModelManager().getMissingModel())) {
+            return null;
+        }
+        return mdl.getParticleIcon(ModelData.EMPTY);
+    }
+
+    @Nullable
+    public static TextureAtlasSprite getParticleTexture(BlockState state, @Nullable BlockPos positionHint) {
+        Level world = Minecraft.getInstance().level;
+        if (world == null) {
+            return null;
+        }
+        BlockPos pos = positionHint != null ? positionHint : BlockPos.ZERO;
+        try {
+            if (state.isAir()) {
+                return null;
+            }
+        } catch (Exception exc) {
+            return null;
+        }
+        return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state);
+    }
+
+    //Straight up ripped off of MC code.
+    public static void playBlockBreakParticles(BlockPos pos, @Nullable BlockState actualState, BlockState particleState) {
+        ClientLevel world = Minecraft.getInstance().level;
+        ParticleEngine mgr = Minecraft.getInstance().particleEngine;
+
+        VoxelShape voxelshape;
+        try {
+            voxelshape = actualState == null ? Shapes.block() : actualState.getShape(world, pos);
+        } catch (Exception exc) {
+            voxelshape = Shapes.block();
+        }
+        voxelshape.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> {
+            double xDist = Math.min(1, maxX - minX);
+            double yDist = Math.min(1, maxY - minY);
+            double zDist = Math.min(1, maxZ - minZ);
+            double i = Math.max(2, Mth.ceil(xDist / 0.25D));
+            double j = Math.max(2, Mth.ceil(yDist / 0.25D));
+            double k = Math.max(2, Mth.ceil(zDist / 0.25D));
+
+            for (int xx = 0; xx < i; ++xx) {
+                for (int yy = 0; yy < j; ++yy) {
+                    for (int zz = 0; zz < k; ++zz) {
+
+                        double d4 = (xx + 0.5D) / i;
+                        double d5 = (yy + 0.5D) / j;
+                        double d6 = (zz + 0.5D) / k;
+                        double d7 = d4 * xDist + minX;
+                        double d8 = d5 * yDist + minY;
+                        double d9 = d6 * zDist + minZ;
+
+                        TerrainParticle p = new TerrainParticle(world,
+                                pos.getX() + d7, pos.getY() + d8, pos.getZ() + d9,
+                                d4 - 0.5D, d5 - 0.5D, d6 - 0.5D,
+                                particleState, pos);
+                        mgr.add(p);
+                    }
+                }
+            }
+
+        });
     }
 
     public static Color clampToColor(int rgb) {
