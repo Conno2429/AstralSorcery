@@ -20,8 +20,7 @@ import hellfirepvp.astralsorcery.client.resource.query.SpriteQuery;
 import hellfirepvp.astralsorcery.common.base.patreon.FlareColor;
 import hellfirepvp.astralsorcery.common.base.patreon.PatreonEffect;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.world.IWorld;
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -87,7 +86,7 @@ public class PatreonFlare extends PatreonPartialEntity {
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void tickEffects(World world) {
+    public void tickEffects(Level world) {
         super.tickEffects(world);
 
         if (!RenderingConfig.CONFIG.patreonEffects.get() || rand.nextBoolean()) {
