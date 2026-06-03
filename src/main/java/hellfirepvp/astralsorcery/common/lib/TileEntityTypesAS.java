@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.lib;
 
+import hellfirepvp.astralsorcery.common.tile.TileAttunementAltar;
 import hellfirepvp.astralsorcery.common.tile.TileCelestialGateway;
 import hellfirepvp.astralsorcery.common.tile.TileCollectorCrystal;
 import hellfirepvp.astralsorcery.common.tile.TileGemCrystals;
@@ -45,7 +46,7 @@ public class TileEntityTypesAS {
     //field as its tile lands (and wire it up in RegistryTileEntities once that is ported).
     public static BlockEntityType<TileSpectralRelay> SPECTRAL_RELAY;
     public static BlockEntityType<TileAltar> ALTAR;
-    //public static BlockEntityType<TileAttunementAltar> ATTUNEMENT_ALTAR;
+    public static BlockEntityType<TileAttunementAltar> ATTUNEMENT_ALTAR;
     public static BlockEntityType<TileCelestialCrystals> CELESTIAL_CRYSTAL_CLUSTER;
     public static BlockEntityType<TileCelestialGateway> GATEWAY;
     //public static BlockEntityType<TileChalice> CHALICE;

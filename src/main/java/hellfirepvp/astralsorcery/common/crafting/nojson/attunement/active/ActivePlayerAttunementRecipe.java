@@ -34,11 +34,11 @@ import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.sound.SoundHelper;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
@@ -74,7 +74,7 @@ public class ActivePlayerAttunementRecipe extends AttunementRecipe.Active<Attune
         this.playerUUID = playerUUID;
     }
 
-    public ActivePlayerAttunementRecipe(AttunePlayerRecipe recipe, CompoundNBT nbt) {
+    public ActivePlayerAttunementRecipe(AttunePlayerRecipe recipe, CompoundTag nbt) {
         super(recipe);
         this.readFromNBT(nbt);
     }
@@ -84,17 +84,17 @@ public class ActivePlayerAttunementRecipe extends AttunementRecipe.Active<Attune
         if (!super.matches(altar)) {
             return false;
         }
-        PlayerEntity player;
-        return (player = altar.getWorld().getPlayerByUuid(this.playerUUID)) != null && player.isAlive();
+        Player player;
+        return (player = altar.getWorld().getPlayerByUUID(this.playerUUID)) != null && player.isAlive();
     }
 
     @Override
     public void startCrafting(TileAttunementAltar altar) {
-        PlayerEntity player = altar.getWorld().getPlayerByUuid(this.playerUUID);
+        Player player = altar.getWorld().getPlayerByUUID(this.playerUUID);
         if (player != null && player.isAlive()) {
             Vector3 offset = new Vector3(altar).add(0.5F, 1.2F, 0.5F);
-            player.setPositionAndRotation(offset.getX(), offset.getY(), offset.getZ(), 0F, 0F);
-            player.setPositionAndRotation(offset.getX(), offset.getY(), offset.getZ(), 0F, 0F);
+            player.moveTo(offset.getX(), offset.getY(), offset.getZ(), 0F, 0F);
+            player.moveTo(offset.getX(), offset.getY(), offset.getZ(), 0F, 0F);
         }
     }
 
@@ -105,7 +105,7 @@ public class ActivePlayerAttunementRecipe extends AttunementRecipe.Active<Attune
 
     @Override
     public void finishRecipe(TileAttunementAltar altar) {
-        PlayerEntity player = altar.getWorld().getPlayerByUuid(this.playerUUID);
+        Player player = altar.getWorld().getPlayerByUUID(this.playerUUID);
         if (player != null) {
             ResearchManager.setAttunedConstellation(player, this.constellation);
         }
@@ -114,7 +114,7 @@ public class ActivePlayerAttunementRecipe extends AttunementRecipe.Active<Attune
     @Override
     public void doTick(LogicalSide side, TileAttunementAltar altar) {
         if (side.isServer()) {
-            PlayerEntity player = altar.getWorld().getPlayerByUuid(this.playerUUID);
+            Player player = altar.getWorld().getPlayerByUUID(this.playerUUID);
             if (player != null) {
                 EventHelperInvulnerability.makeInvulnerable(player);
             }
@@ -324,7 +324,7 @@ public class ActivePlayerAttunementRecipe extends AttunementRecipe.Active<Attune
     private void doClientSetup(TileAttunementAltar altar) {
         if (this.cameraHack == null &&
                 Minecraft.getInstance().player != null &&
-                Minecraft.getInstance().player.getUniqueID().equals(this.getPlayerUUID())) {
+                Minecraft.getInstance().player.getUUID().equals(this.getPlayerUUID())) {
             Vector3 offset = new Vector3(altar).add(0.5, 6, 0.5);
             CameraPathBuilder builder = CameraPathBuilder.builder(offset.clone().add(4, 0, 4), new Vector3(altar).add(0.5, 0.5, 0.5));
             builder.addCircularPoints(offset, CameraPathBuilder.DynamicRadiusGetter.dyanmicIncrease( 5,  0.025), 200, 2);
@@ -359,15 +359,15 @@ public class ActivePlayerAttunementRecipe extends AttunementRecipe.Active<Attune
             }
 
             float floatTick = (ClientScheduler.getClientTick() % 40) / 40F;
-            float sin = MathHelper.sin((float) (floatTick * 2 * Math.PI)) / 2F + 0.5F;
+            float sin = Mth.sin((float) (floatTick * 2 * Math.PI)) / 2F + 0.5F;
             focusedEntity.setCustomNameVisible(false);
-            focusedEntity.setPositionAndRotation(offset.getX(), offset.getY() + sin * 0.2D, offset.getZ(), 0F, 0F);
-            focusedEntity.setPositionAndRotation(offset.getX(), offset.getY() + sin * 0.2D, offset.getZ(), 0F, 0F);
-            focusedEntity.rotationYawHead = 0;
-            focusedEntity.prevRotationYawHead = 0;
-            focusedEntity.renderYawOffset = 0;
-            focusedEntity.prevRenderYawOffset = 0;
-            focusedEntity.setVelocity(0, 0, 0);
+            focusedEntity.moveTo(offset.getX(), offset.getY() + sin * 0.2D, offset.getZ(), 0F, 0F);
+            focusedEntity.moveTo(offset.getX(), offset.getY() + sin * 0.2D, offset.getZ(), 0F, 0F);
+            focusedEntity.yHeadRot = 0;
+            focusedEntity.yHeadRotO = 0;
+            focusedEntity.yBodyRot = 0;
+            focusedEntity.yBodyRotO = 0;
+            focusedEntity.setDeltaMovement(0, 0, 0);
         };
     }
 
@@ -379,7 +379,7 @@ public class ActivePlayerAttunementRecipe extends AttunementRecipe.Active<Attune
                 ICameraTransformer transformer = (ICameraTransformer) this.cameraHack;
                 ICameraPersistencyFunction persistency = transformer.getPersistencyFunction();
                 if (persistency.isExpired() && !persistency.wasForciblyStopped()) {
-                    PktAttunePlayerConstellation attuneRequest = new PktAttunePlayerConstellation(this.constellation, altar.getWorld().getDimensionKey(), at);
+                    PktAttunePlayerConstellation attuneRequest = new PktAttunePlayerConstellation(this.constellation, altar.getWorld().dimension(), at);
                     PacketChannel.CHANNEL.sendToServer(attuneRequest);
                 }
             }
@@ -404,18 +404,18 @@ public class ActivePlayerAttunementRecipe extends AttunementRecipe.Active<Attune
     }
 
     @Override
-    public void writeToNBT(CompoundNBT nbt) {
+    public void writeToNBT(CompoundTag nbt) {
         super.writeToNBT(nbt);
 
-        nbt.putUniqueId("playerUUID", this.playerUUID);
+        nbt.putUUID("playerUUID", this.playerUUID);
         nbt.putString("constellation", this.constellation.getRegistryName().toString());
     }
 
     @Override
-    protected void readFromNBT(CompoundNBT nbt) {
+    protected void readFromNBT(CompoundTag nbt) {
         super.readFromNBT(nbt);
 
-        this.playerUUID = nbt.getUniqueId("playerUUID");
+        this.playerUUID = nbt.getUUID("playerUUID");
         this.constellation = (IMajorConstellation) RegistriesAS.REGISTRY_CONSTELLATIONS.getValue(new ResourceLocation(nbt.getString("constellation")));
     }
 }

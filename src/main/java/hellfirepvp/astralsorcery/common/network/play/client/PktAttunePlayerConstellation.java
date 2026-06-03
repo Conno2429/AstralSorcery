@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.network.play.client;
 
+import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.IMajorConstellation;
 import hellfirepvp.astralsorcery.common.crafting.nojson.attunement.AttunePlayerRecipe;
 import hellfirepvp.astralsorcery.common.crafting.nojson.attunement.active.ActivePlayerAttunementRecipe;
@@ -15,14 +16,13 @@ import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.tile.TileAttunementAltar;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.world.DimensionType;
-import net.minecraft.world.World;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
 
@@ -36,12 +36,12 @@ import javax.annotation.Nonnull;
 public class PktAttunePlayerConstellation extends ASPacket<PktAttunePlayerConstellation> {
 
     private IMajorConstellation attunement = null;
-    private RegistryKey<World> world = null;
+    private ResourceKey<Level> world = null;
     private BlockPos at = BlockPos.ZERO;
 
     public PktAttunePlayerConstellation() {}
 
-    public PktAttunePlayerConstellation(IMajorConstellation attunement, RegistryKey<World> world, BlockPos at) {
+    public PktAttunePlayerConstellation(IMajorConstellation attunement, ResourceKey<Level> world, BlockPos at) {
         this.attunement = attunement;
         this.world = world;
         this.at = at;
@@ -51,8 +51,10 @@ public class PktAttunePlayerConstellation extends ASPacket<PktAttunePlayerConste
     @Override
     public Encoder<PktAttunePlayerConstellation> encoder() {
         return (packet, buffer) -> {
-            ByteBufUtils.writeRegistryEntry(buffer, packet.attunement);
-            ByteBufUtils.writeVanillaRegistryEntry(buffer, packet.world);
+            // PORT (1.20.1): write/readRegistryEntry + write/readVanillaRegistryEntry dropped —
+            // sync the constellation + dimension by ResourceLocation (per PktEngraveGlass).
+            ByteBufUtils.writeResourceLocation(buffer, packet.attunement.getRegistryName());
+            ByteBufUtils.writeResourceLocation(buffer, packet.world.location());
             ByteBufUtils.writePos(buffer, packet.at);
         };
     }
@@ -63,8 +65,8 @@ public class PktAttunePlayerConstellation extends ASPacket<PktAttunePlayerConste
         return buffer -> {
             PktAttunePlayerConstellation pkt = new PktAttunePlayerConstellation();
 
-            pkt.attunement = ByteBufUtils.readRegistryEntry(buffer);
-            pkt.world = ByteBufUtils.readVanillaRegistryEntry(buffer);
+            pkt.attunement = (IMajorConstellation) ConstellationRegistry.getConstellation(ByteBufUtils.readResourceLocation(buffer));
+            pkt.world = ResourceKey.create(Registries.DIMENSION, ByteBufUtils.readResourceLocation(buffer));
             pkt.at = ByteBufUtils.readPos(buffer);
 
             return pkt;
@@ -78,12 +80,13 @@ public class PktAttunePlayerConstellation extends ASPacket<PktAttunePlayerConste
             context.enqueueWork(() -> {
                 IMajorConstellation cst = packet.attunement;
                 if (cst != null) {
-                    MinecraftServer srv = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
-                    if (srv.forgeGetWorldMap().containsKey(packet.world)) {
-                        World world = srv.getWorld(packet.world);
+                    // PORT (1.20.1): LogicalSidedProvider.INSTANCE removed; use ServerLifecycleHooks.
+                    MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
+                    ServerLevel world = srv == null ? null : srv.getLevel(packet.world);
+                    if (world != null) {
                         TileAttunementAltar ta = MiscUtils.getTileAt(world, packet.at, TileAttunementAltar.class, false);
                         if (ta != null && ta.getActiveRecipe() instanceof ActivePlayerAttunementRecipe) {
-                            if (context.getSender().getUniqueID().equals(((ActivePlayerAttunementRecipe) ta.getActiveRecipe()).getPlayerUUID()) &&
+                            if (context.getSender().getUUID().equals(((ActivePlayerAttunementRecipe) ta.getActiveRecipe()).getPlayerUUID()) &&
                                     AttunePlayerRecipe.isEligablePlayer(context.getSender(), ta.getActiveConstellation())) {
 
                                 ta.finishActiveRecipe();
