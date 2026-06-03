@@ -1150,6 +1150,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/render/entity/RenderEntityItemHighlighted.java'
     include 'hellfirepvp/astralsorcery/client/render/entity/RenderEntitySpectralTool.java'
     include 'hellfirepvp/astralsorcery/client/resource/BindableResource.java'
+    include 'hellfirepvp/astralsorcery/client/resource/GeneratedResource.java'
     include 'hellfirepvp/astralsorcery/common/data/world/LightNetworkBuffer.java'
     include 'hellfirepvp/astralsorcery/common/event/StarlightNetworkEvent.java'
     include 'hellfirepvp/astralsorcery/common/lib/DataAS.java'
