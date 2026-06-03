@@ -311,6 +311,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/screen/ScreenHandTelescope.java'
     include 'hellfirepvp/astralsorcery/client/screen/base/TileConstellationDiscoveryScreen.java'
     include 'hellfirepvp/astralsorcery/client/screen/ScreenTelescope.java'
+    include 'hellfirepvp/astralsorcery/client/screen/ScreenObservatory.java'
     include 'hellfirepvp/astralsorcery/client/screen/ScreenRefractionTable.java'
     include 'hellfirepvp/astralsorcery/client/screen/telescope/TelescopeRotationDrawArea.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktRotateTelescope.java'

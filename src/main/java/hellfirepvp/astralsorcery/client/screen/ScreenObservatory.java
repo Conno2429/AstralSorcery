@@ -9,8 +9,10 @@
 package hellfirepvp.astralsorcery.client.screen;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.screen.base.ConstellationDiscoveryScreen;
@@ -27,14 +29,13 @@ import hellfirepvp.astralsorcery.common.container.ContainerObservatory;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.event.EventFlags;
 import hellfirepvp.astralsorcery.common.tile.TileObservatory;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.IHasContainer;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.settings.PointOfView;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.vector.Matrix4f;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.fml.LogicalSide;
 import org.lwjgl.opengl.GL11;
 
@@ -50,7 +51,7 @@ import java.util.*;
  * Created by HellFirePvP
  * Date: 15.02.2020 / 18:27
  */
-public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObservatory, ConstellationDiscoveryScreen.DrawArea> implements IHasContainer<ContainerObservatory> {
+public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObservatory, ConstellationDiscoveryScreen.DrawArea> implements MenuAccess<ContainerObservatory> {
 
     private static final Random RAND = new Random();
     private static final int FRAME_TEXTURE_SIZE = 16;
@@ -61,22 +62,22 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
 
     public ScreenObservatory(ContainerObservatory container) {
         super(container.getTileEntity(),
-                Minecraft.getInstance().getMainWindow().getScaledHeight() - FRAME_TEXTURE_SIZE * 2,
-                Minecraft.getInstance().getMainWindow().getScaledWidth() - FRAME_TEXTURE_SIZE * 2);
+                Minecraft.getInstance().getWindow().getGuiScaledHeight() - FRAME_TEXTURE_SIZE * 2,
+                Minecraft.getInstance().getWindow().getGuiScaledWidth() - FRAME_TEXTURE_SIZE * 2);
         this.container = container;
 
-        PlayerEntity player = Minecraft.getInstance().player;
+        Player player = Minecraft.getInstance().player;
         if (player != null) {
             TileObservatory observatory = this.getTile();
-            player.rotationPitch     = observatory.observatoryPitch;
-            player.prevRotationPitch = observatory.prevObservatoryPitch;
-            player.rotationYaw       = observatory.observatoryYaw;
-            player.prevRotationYaw   = observatory.prevObservatoryYaw;
+            player.setXRot(observatory.observatoryPitch);
+            player.xRotO = observatory.prevObservatoryPitch;
+            player.setYRot(observatory.observatoryYaw);
+            player.yRotO = observatory.prevObservatoryYaw;
         }
     }
 
     @Override
-    public ContainerObservatory getContainer() {
+    public ContainerObservatory getMenu() {
         return container;
     }
 
@@ -122,76 +123,72 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
     }
 
     @Override
-    public void closeScreen() {
-        super.closeScreen();
-        EventFlags.GUI_CLOSING.executeWithFlag(() -> Minecraft.getInstance().player.closeScreen());
+    public void onClose() {
+        super.onClose();
+        EventFlags.GUI_CLOSING.executeWithFlag(() -> Minecraft.getInstance().player.closeContainer());
     }
 
     @Override
-    public void render(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
         RenderSystem.enableDepthTest();
-        super.render(renderStack, mouseX, mouseY, pTicks);
+        super.render(guiGraphics, mouseX, mouseY, pTicks);
 
-        Minecraft.getInstance().gameSettings.setPointOfView(PointOfView.FIRST_PERSON);
+        PoseStack renderStack = guiGraphics.pose();
 
-        double guiFactor = Minecraft.getInstance().getMainWindow().getGuiScaleFactor();
+        Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+
+        double guiFactor = Minecraft.getInstance().getWindow().getGuiScale();
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(MathHelper.floor((FRAME_TEXTURE_SIZE - 2) * guiFactor),
-                MathHelper.floor((FRAME_TEXTURE_SIZE - 2) * guiFactor),
-                MathHelper.floor((this.getGuiWidth() + 2) * guiFactor),
-                MathHelper.floor((this.getGuiHeight() + 2) * guiFactor));
+        GL11.glScissor(Mth.floor((FRAME_TEXTURE_SIZE - 2) * guiFactor),
+                Mth.floor((FRAME_TEXTURE_SIZE - 2) * guiFactor),
+                Mth.floor((this.getGuiWidth() + 2) * guiFactor),
+                Mth.floor((this.getGuiHeight() + 2) * guiFactor));
         this.drawObservatoryScreen(renderStack, pTicks);
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
 
         this.drawFrame(renderStack);
     }
 
-    private void drawObservatoryScreen(MatrixStack renderStack, float pTicks) {
-        boolean canSeeSky = this.canObserverSeeSky(this.getTile().getPos(), 2);
-        double guiFactor = Minecraft.getInstance().getMainWindow().getGuiScaleFactor();
-        float pitch = Minecraft.getInstance().player.getPitch(pTicks);
+    private void drawObservatoryScreen(PoseStack renderStack, float pTicks) {
+        boolean canSeeSky = this.canObserverSeeSky(this.getTile().getBlockPos(), 2);
+        double guiFactor = Minecraft.getInstance().getWindow().getGuiScale();
+        float pitch = Minecraft.getInstance().player.getViewXRot(pTicks);
         float angleOpacity = 0F;
         if (pitch < -30F) {
             angleOpacity = 1F;
         } else if (pitch <= -9F) {
             angleOpacity = 0.2F + 0.8F * ((Math.abs(pitch) - 10F) / 20F);
-            angleOpacity = MathHelper.sqrt(angleOpacity);
+            angleOpacity = Mth.sqrt(angleOpacity);
         }
         float brMultiplier = angleOpacity;
 
-        RenderSystem.disableAlphaTest();
         RenderSystem.enableBlend();
         Blending.DEFAULT.apply();
 
-        this.setBlitOffset(-10);
         this.drawSkyBackground(renderStack, pTicks, canSeeSky, angleOpacity);
 
         if (!this.isInitialized()) {
-            this.setBlitOffset(0);
-
             Blending.DEFAULT.apply();
             RenderSystem.disableBlend();
-            RenderSystem.enableAlphaTest();
             return;
         }
 
-        float playerYaw = Minecraft.getInstance().player.rotationYaw % 360F;
+        float playerYaw = Minecraft.getInstance().player.getYRot() % 360F;
         if (playerYaw < 0) {
             playerYaw += 360F;
         }
         if (playerYaw >= 180F) {
             playerYaw -= 360F;
         }
-        float playerPitch = Minecraft.getInstance().player.rotationPitch;
-        float rainBr = 1F - Minecraft.getInstance().world.getRainStrength(pTicks);
+        float playerPitch = Minecraft.getInstance().player.getXRot();
+        float rainBr = 1F - Minecraft.getInstance().level.getRainLevel(pTicks);
 
-        WorldContext ctx = SkyHandler.getContext(Minecraft.getInstance().world, LogicalSide.CLIENT);
+        WorldContext ctx = SkyHandler.getContext(Minecraft.getInstance().level, LogicalSide.CLIENT);
         if (ctx != null && canSeeSky) {
             Random gen = ctx.getDayRandom();
 
-            this.setBlitOffset(-9);
             TexturesAS.TEX_STAR_1.bindTexture();
-            RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 for (Point.Float star : usedStars) {
                     float size = 3 + gen.nextFloat() * 3F;
                     float brightness = 0.4F + (RenderingConstellationUtils.stdFlicker(ClientScheduler.getClientTick(), pTicks, 10 + gen.nextInt(20))) * 0.5F;
@@ -206,7 +203,6 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
                 }
             });
 
-            this.setBlitOffset(-7);
             for (DrawArea area : this.getVisibleDrawAreas()) {
                 for (IConstellation cst : area.getDisplayMap().keySet()) {
                     ConstellationDisplayInformation info = area.getDisplayMap().get(cst);
@@ -221,18 +217,18 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
 
                     if ((Math.abs(diffYaw) <= size || Math.abs(diffYaw += 360F) <= size) &&
                             Math.abs(diffPitch) <= size) {
-                        int wPart = MathHelper.floor(this.getGuiWidth() * 0.1F);
-                        int hPart = MathHelper.floor(this.getGuiHeight() * 0.1F);
+                        int wPart = Mth.floor(this.getGuiWidth() * 0.1F);
+                        int hPart = Mth.floor(this.getGuiHeight() * 0.1F);
                         float xFactor = diffYaw   / 8F;
                         float yFactor = diffPitch / 8F;
 
                         Map<StarLocation, Rectangle.Float> cstRenderInfo = RenderingConstellationUtils.renderConstellationIntoGUI(
                                 cst, renderStack,
-                                this.getGuiLeft() + wPart + MathHelper.floor((xFactor / guiFactor) * this.getGuiWidth()),
-                                this.getGuiTop() + hPart + MathHelper.floor((yFactor / guiFactor) * this.getGuiHeight()),
+                                this.getGuiLeft() + wPart + Mth.floor((xFactor / guiFactor) * this.getGuiWidth()),
+                                this.getGuiTop() + hPart + Mth.floor((yFactor / guiFactor) * this.getGuiHeight()),
                                 this.getGuiZLevel(),
-                                MathHelper.floor(this.getGuiHeight() * 0.6F),
-                                MathHelper.floor(this.getGuiHeight() * 0.6F),
+                                Mth.floor(this.getGuiHeight() * 0.6F),
+                                Mth.floor(this.getGuiHeight() * 0.6F),
                                 2F,
                                 () -> (0.2F + 0.7F * RenderingConstellationUtils.conCFlicker(ClientScheduler.getClientTick(), pTicks, 5 + gen.nextInt(15)) * rainBr) * brMultiplier,
                                 ResearchHelper.getClientProgress().hasConstellationDiscovered(cst),
@@ -244,22 +240,17 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
                 }
             }
 
-            this.setBlitOffset(-5);
             this.renderDrawnLines(renderStack, gen, pTicks);
         }
 
-        this.setBlitOffset(0);
         Blending.DEFAULT.apply();
         RenderSystem.disableBlend();
-        RenderSystem.enableAlphaTest();
     }
 
-    private void drawFrame(MatrixStack renderStack) {
-        this.setBlitOffset(10);
+    private void drawFrame(PoseStack renderStack) {
         TexturesAS.TEX_GUI_OBSERVATORY.bindTexture();
 
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
-            Matrix4f offset = renderStack.getLast().getMatrix();
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, this)
                     .at(0, 0).dim(FRAME_TEXTURE_SIZE, FRAME_TEXTURE_SIZE)
                     .tex(0, 0, 8F / 20F, 8F / 20F).draw();
@@ -286,10 +277,9 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
                     .at(0, FRAME_TEXTURE_SIZE).dim(FRAME_TEXTURE_SIZE, this.getGuiHeight())
                     .tex(0, 16F / 20F, 8F / 20F, 1F / 20F).draw();
         });
-        this.setBlitOffset(0);
     }
 
-    private void drawSkyBackground(MatrixStack renderStack, float pTicks, boolean canSeeSky, float angleOpacity) {
+    private void drawSkyBackground(PoseStack renderStack, float pTicks, boolean canSeeSky, float angleOpacity) {
         Tuple<Color, Color> rgbFromTo = SkyScreen.getSkyGradient(canSeeSky, angleOpacity, pTicks);
         RenderingDrawUtils.drawGradientRect(renderStack, this.getGuiZLevel(),
                 this.guiLeft, this.guiTop,
@@ -299,7 +289,7 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
 
     @Override
     public void mouseMoved(double xPos, double yPos) {
-        if (!Minecraft.getInstance().mouseHelper.isMouseGrabbed()) {
+        if (!Minecraft.getInstance().mouseHandler.isMouseGrabbed()) {
             return;
         }
 
@@ -307,19 +297,19 @@ public class ScreenObservatory extends TileConstellationDiscoveryScreen<TileObse
         int width = guiWidth - 12, height = guiHeight - 12;
 
         Minecraft mc = Minecraft.getInstance();
-        double xDiff = mc.mouseHelper.getMouseX() - (xPos / ((double) mc.getMainWindow().getScaledWidth()  / mc.getMainWindow().getWidth()));
-        double yDiff = mc.mouseHelper.getMouseY() - (yPos / ((double) mc.getMainWindow().getScaledHeight() / mc.getMainWindow().getHeight()));
+        double xDiff = mc.mouseHandler.xpos() - (xPos / ((double) mc.getWindow().getGuiScaledWidth()  / mc.getWindow().getWidth()));
+        double yDiff = mc.mouseHandler.ypos() - (yPos / ((double) mc.getWindow().getGuiScaledHeight() / mc.getWindow().getHeight()));
 
-        float pitch = Minecraft.getInstance().player.rotationPitch;
+        float pitch = Minecraft.getInstance().player.getXRot();
         if (pitch <= -89.99F && yDiff > 0) {
             yDiff = 0;
         }
         if (pitch >= -10F) {
-            Minecraft.getInstance().player.rotationPitch = -10F;
+            Minecraft.getInstance().player.setXRot(-10F);
             yDiff = 0;
         }
         if (pitch <= -75F) {
-            Minecraft.getInstance().player.rotationPitch = -75F;
+            Minecraft.getInstance().player.setXRot(-75F);
             yDiff = 0;
         }
 
