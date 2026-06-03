@@ -10,9 +10,9 @@ package hellfirepvp.astralsorcery.common.container.slot;
 
 import hellfirepvp.astralsorcery.common.item.base.IConstellationFocus;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.container.Slot;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
@@ -35,33 +35,33 @@ public class SlotConstellationFocus extends SlotItemHandler {
     }
 
     @Override
-    public boolean isItemValid(ItemStack stack) {
+    public boolean mayPlace(ItemStack stack) {
         return !stack.isEmpty() && stack.getItem() instanceof IConstellationFocus && ((IConstellationFocus) stack.getItem()).getFocusConstellation(stack) != null;
     }
 
     @Override
-    public ItemStack getStack() {
+    public ItemStack getItem() {
         return this.altar.getFocusItem();
     }
 
     @Override
-    public void putStack(@Nonnull ItemStack stack) {
+    public void set(@Nonnull ItemStack stack) {
         this.altar.setFocusItem(stack);
     }
 
     @Override
-    public boolean canTakeStack(PlayerEntity playerIn) {
+    public boolean mayPickup(Player playerIn) {
         return true;
     }
 
     @Override
-    public ItemStack onTake(PlayerEntity thePlayer, ItemStack stack) {
+    public void onTake(Player thePlayer, ItemStack stack) {
         this.altar.markForUpdate();
-        return super.onTake(thePlayer, stack);
+        super.onTake(thePlayer, stack);
     }
 
     @Override
-    public ItemStack decrStackSize(int amount) {
+    public ItemStack remove(int amount) {
         ItemStack focus = this.altar.getFocusItem();
         this.altar.setFocusItem(ItemStack.EMPTY);
         return focus;
@@ -73,12 +73,12 @@ public class SlotConstellationFocus extends SlotItemHandler {
     }
 
     @Override
-    public int getItemStackLimit(ItemStack stack) {
+    public int getMaxStackSize(ItemStack stack) {
         return 1;
     }
 
     @Override
-    public int getSlotStackLimit() {
+    public int getMaxStackSize() {
         return 1;
     }
 
