@@ -132,5 +132,9 @@ public class BlocksAS {
     public static hellfirepvp.astralsorcery.common.block.tile.BlockCelestialCrystalCluster CELESTIAL_CRYSTAL_CLUSTER;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockTelescope             TELESCOPE;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockStructural            STRUCTURAL;
+    public static hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarDiscovery    ALTAR_DISCOVERY;
+    public static hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarAttunement   ALTAR_ATTUNEMENT;
+    public static hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarConstellation ALTAR_CONSTELLATION;
+    public static hellfirepvp.astralsorcery.common.block.tile.altar.BlockAltarRadiance     ALTAR_RADIANCE;
 
 }

@@ -490,11 +490,37 @@ public class ResearchManager {
         return true;
     }
 
-    // PORT-NOTE (reduction cut): the craft-completion hooks informCraftedInfuser / informCraftedAltar /
-    // informCrafted / informCraftCompletion were dropped here. They are the ONLY uses of BlockAltar,
-    // ActiveSimpleAltarRecipe, ActiveLiquidInfusionRecipe, TileAltar and TileInfuser — all gated on the
-    // altar-recipe + tile subsystems (not yet in build). Re-add this block (and the 5 imports + Block/Item/
-    // ItemStack + AstralSorcery.log) together when those subsystems land. The progression/perk API above is
-    // complete and independent of these hooks. AdvancementsAS.ALTAR_CRAFT was already reduced out (session #28).
+    // PORT-NOTE (reduction cut, partially restored): informCrafted/informCraftCompletion were restored
+    // once BlockAltar landed (session #52). The recipe-driven overloads informCraftedInfuser /
+    // informCraftedAltar STAY cut — they use ActiveSimpleAltarRecipe / ActiveLiquidInfusionRecipe /
+    // TileInfuser, all gated on the altar-recipe + infuser subsystems (not yet in build). Re-add them
+    // when those land. AdvancementsAS.ALTAR_CRAFT was already reduced out (session #28).
+    public static void informCrafted(@Nonnull Player player, @Nonnull net.minecraft.world.item.ItemStack out) {
+        if (!out.isEmpty()) {
+            informCraftCompletion(player, out, out.getItem(), net.minecraft.world.level.block.Block.byItem(out.getItem()));
+        }
+    }
+
+    private static void informCraftCompletion(@Nonnull Player crafter, @Nonnull net.minecraft.world.item.ItemStack crafted, @Nonnull net.minecraft.world.item.Item itemCrafted, @Nonnull net.minecraft.world.level.block.Block blockCrafted) {
+        if (blockCrafted instanceof hellfirepvp.astralsorcery.common.block.tile.BlockAltar) {
+            grantProgress(crafter, ProgressionTier.BASIC_CRAFT);
+            grantResearch(crafter, ResearchProgression.BASIC_CRAFT);
+
+            //Fallthrough switch to lower tiers
+            switch (((hellfirepvp.astralsorcery.common.block.tile.BlockAltar) blockCrafted).getAltarType()) {
+                case RADIANCE:
+                    grantProgress(crafter, ProgressionTier.TRAIT_CRAFT);
+                    grantResearch(crafter, ResearchProgression.RADIANCE);
+                case CONSTELLATION:
+                    grantProgress(crafter, ProgressionTier.CONSTELLATION_CRAFT);
+                    grantResearch(crafter, ResearchProgression.CONSTELLATION);
+                case ATTUNEMENT:
+                    grantProgress(crafter, ProgressionTier.ATTUNEMENT);
+                    grantResearch(crafter, ResearchProgression.ATTUNEMENT);
+                default:
+                    break;
+            }
+        }
+    }
 
 }
