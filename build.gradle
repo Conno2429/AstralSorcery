@@ -570,6 +570,10 @@ sourceSets.main.java {
     // Phase 2: block-transmutation recipe arm
     include 'hellfirepvp/astralsorcery/common/crafting/recipe/BlockTransmutation.java'
     include 'hellfirepvp/astralsorcery/common/crafting/recipe/BlockTransmutationContext.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/recipe/interaction/InteractionResult.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/recipe/interaction/InteractionResultRegistry.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/recipe/interaction/ResultDropItem.java'
+    include 'hellfirepvp/astralsorcery/common/crafting/recipe/interaction/ResultSpawnEntity.java'
     include 'hellfirepvp/astralsorcery/common/crafting/serializer/BlockTransmutationSerializer.java'
     // Phase 2: constellation effects (Vicio + entity-collect base)
     include 'hellfirepvp/astralsorcery/common/constellation/effect/base/ConstellationEffectEntityCollect.java'
