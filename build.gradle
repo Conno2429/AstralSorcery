@@ -1219,8 +1219,11 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/constellation/effect/base/ListEntries.java'
     // Phase 2: ListEntries-gated AOE constellation effects (Fornax/Evorsio; Octans=Material-blocked,
     // Pelotrio=getProxy()-blocked, Horologium/Mineralis = separate clusters).
+    include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectArmara.java'
     include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectBootes.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectDiscidia.java'
     include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectFornax.java'
+    include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectOctans.java'
     include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectLucerna.java'
     include 'hellfirepvp/astralsorcery/common/constellation/effect/aoe/CEffectEvorsio.java'
     // CEffectMineralis + its blockstate-list config deps
