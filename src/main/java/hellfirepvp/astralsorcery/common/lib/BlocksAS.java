@@ -130,5 +130,7 @@ public class BlocksAS {
     public static hellfirepvp.astralsorcery.common.block.tile.BlockLens              LENS;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockPrism            PRISM;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockCelestialCrystalCluster CELESTIAL_CRYSTAL_CLUSTER;
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockTelescope             TELESCOPE;
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockStructural            STRUCTURAL;
 
 }

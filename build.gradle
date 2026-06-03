@@ -349,6 +349,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/block/ItemBlockCelestialCrystalCluster.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/BlockVanishing.java'
     include 'hellfirepvp/astralsorcery/common/block/tile/BlockRefractionTable.java'
+    include 'hellfirepvp/astralsorcery/common/block/tile/BlockStructural.java'
+    include 'hellfirepvp/astralsorcery/common/block/tile/BlockTelescope.java'
     include 'hellfirepvp/astralsorcery/common/tile/TileTranslucentBlock.java'
     include 'hellfirepvp/astralsorcery/common/lib/TileEntityTypesAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/EntityTypesAS.java'
