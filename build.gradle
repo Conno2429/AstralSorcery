@@ -188,6 +188,10 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/AllocationStatus.java'
     include 'hellfirepvp/astralsorcery/common/item/wand/WandInteractable.java'
     include 'hellfirepvp/astralsorcery/common/container/slot/SlotUnclickable.java'
+    include 'hellfirepvp/astralsorcery/common/container/slot/SlotConstellationPaper.java'
+    include 'hellfirepvp/astralsorcery/common/container/ContainerTome.java'
+    include 'hellfirepvp/astralsorcery/common/container/factory/ContainerTomeProvider.java'
+    include 'hellfirepvp/astralsorcery/common/item/ItemTome.java'
 
     include 'hellfirepvp/astralsorcery/client/util/Blending.java'
     include 'hellfirepvp/astralsorcery/client/resource/BlockAtlasTexture.java'

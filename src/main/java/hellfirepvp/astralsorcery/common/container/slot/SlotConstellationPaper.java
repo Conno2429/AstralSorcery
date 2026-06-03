@@ -10,7 +10,7 @@ package hellfirepvp.astralsorcery.common.container.slot;
 
 import hellfirepvp.astralsorcery.common.container.ContainerTome;
 import hellfirepvp.astralsorcery.common.item.ItemConstellationPaper;
-import net.minecraft.item.ItemStack;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.SlotItemHandler;
 
@@ -31,15 +31,15 @@ public class SlotConstellationPaper extends SlotItemHandler {
     }
 
     @Override
-    public boolean isItemValid(ItemStack stack) {
+    public boolean mayPlace(ItemStack stack) {
         return !stack.isEmpty() &&
                 stack.getItem() instanceof ItemConstellationPaper &&
                 ((ItemConstellationPaper) stack.getItem()).getConstellation(stack) != null;
     }
 
     @Override
-    public void onSlotChanged() {
-        super.onSlotChanged();
+    public void setChanged() {
+        super.setChanged();
 
         listener.slotChanged();
     }

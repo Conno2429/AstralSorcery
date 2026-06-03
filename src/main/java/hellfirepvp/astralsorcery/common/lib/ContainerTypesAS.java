@@ -13,6 +13,7 @@ import hellfirepvp.astralsorcery.common.container.ContainerAltarConstellation;
 import hellfirepvp.astralsorcery.common.container.ContainerAltarDiscovery;
 import hellfirepvp.astralsorcery.common.container.ContainerAltarTrait;
 import hellfirepvp.astralsorcery.common.container.ContainerObservatory;
+import hellfirepvp.astralsorcery.common.container.ContainerTome;
 import net.minecraft.world.inventory.MenuType;
 
 /**
@@ -28,7 +29,7 @@ public class ContainerTypesAS {
 
     //PORT: reduced foundation - only ported containers are exposed here; re-enable each
     //field as its container lands (and wire it up in RegistryContainers once that is ported).
-    //public static MenuType<ContainerTome> TOME;
+    public static MenuType<ContainerTome> TOME;
     public static MenuType<ContainerObservatory> OBSERVATORY;
 
     public static MenuType<ContainerAltarDiscovery> ALTAR_DISCOVERY;
