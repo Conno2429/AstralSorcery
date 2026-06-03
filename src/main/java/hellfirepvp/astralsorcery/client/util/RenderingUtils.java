@@ -37,13 +37,16 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
@@ -58,9 +61,12 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.fluids.FluidStack;
 import org.apache.commons.lang3.ObjectUtils;
 import org.joml.Matrix4f;
 
@@ -101,9 +107,11 @@ import java.util.function.Function;
  * player.getCooldownTracker().getCooldown->getCooldowns().getCooldownPercent.
  * The REMOVED RenderSystem.enable/disableAlphaTest/RescaleNormal/color4f/
  * disableLighting/disableTexture calls are dropped (shader-driven now).
- * Still dropped (separate subsystems): getParticleTexture* (fluid/model atlas),
- * playBlockBreakParticles (particle engine), renderItemAsEntity (needs ItemEntity
- * age/bobOffs ATs).
+ * getParticleTexture(FluidStack) is restored (1.20.1: fluid still-texture via
+ * IClientFluidTypeExtensions.of(fluid).getStillTexture(stack) -> block-atlas sprite).
+ * Still dropped (separate subsystems): getParticleTexture(ItemStack/BlockState)
+ * (model atlas), playBlockBreakParticles (particle engine), renderItemAsEntity
+ * (needs ItemEntity age/bobOffs ATs).
  */
 public class RenderingUtils {
 
@@ -116,6 +124,18 @@ public class RenderingUtils {
         seed ^= pos.getY();
         seed ^= pos.getZ();
         return seed;
+    }
+
+    @Nullable
+    public static TextureAtlasSprite getParticleTexture(FluidStack stack) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+        ResourceLocation still = IClientFluidTypeExtensions.of(stack.getFluid()).getStillTexture(stack);
+        if (still == null || MissingTextureAtlasSprite.getLocation().equals(still)) {
+            return null;
+        }
+        return Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(still);
     }
 
     public static Color clampToColor(int rgb) {
