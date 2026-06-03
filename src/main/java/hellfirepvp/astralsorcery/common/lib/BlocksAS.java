@@ -142,5 +142,6 @@ public class BlocksAS {
     public static hellfirepvp.astralsorcery.common.block.tile.fountain.BlockFountainPrime FOUNTAIN_PRIME_LIQUID;
     public static hellfirepvp.astralsorcery.common.block.tile.fountain.BlockFountainPrime FOUNTAIN_PRIME_VORTEX;
     public static hellfirepvp.astralsorcery.common.block.tile.fountain.BlockFountainPrime FOUNTAIN_PRIME_ORE;
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockInfuser               INFUSER;
 
 }

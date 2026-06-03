@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.common.tile.TileAttunementAltar;
+import hellfirepvp.astralsorcery.common.tile.TileInfuser;
 import hellfirepvp.astralsorcery.common.tile.TileChalice;
 import hellfirepvp.astralsorcery.common.tile.TileFountain;
 import hellfirepvp.astralsorcery.common.tile.TileCelestialGateway;
@@ -56,7 +57,7 @@ public class TileEntityTypesAS {
     public static BlockEntityType<TileFountain> FOUNTAIN;
     public static BlockEntityType<TileGemCrystals> GEM_CRYSTAL_CLUSTER;
     public static BlockEntityType<TileIlluminator> ILLUMINATOR;
-    //public static BlockEntityType<TileInfuser> INFUSER;
+    public static BlockEntityType<TileInfuser> INFUSER;
     public static BlockEntityType<TileLens> LENS;
     public static BlockEntityType<TileObservatory> OBSERVATORY;
     public static BlockEntityType<TilePrism> PRISM;

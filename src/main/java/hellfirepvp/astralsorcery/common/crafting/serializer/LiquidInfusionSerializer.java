@@ -14,14 +14,13 @@ import hellfirepvp.astralsorcery.common.crafting.helper.CustomRecipeSerializer;
 import hellfirepvp.astralsorcery.common.crafting.recipe.LiquidInfusion;
 import hellfirepvp.astralsorcery.common.lib.RecipeSerializersAS;
 import hellfirepvp.astralsorcery.common.util.data.JsonHelper;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.Fluids;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.Ingredient;
-import net.minecraft.network.PacketBuffer;
-import net.minecraft.util.JSONUtils;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.crafting.CraftingHelper;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
@@ -38,26 +37,26 @@ public class LiquidInfusionSerializer extends CustomRecipeSerializer<LiquidInfus
     }
 
     @Override
-    public LiquidInfusion read(ResourceLocation recipeId, JsonObject json) {
-        ResourceLocation fluidKey = new ResourceLocation(JSONUtils.getString(json, "fluidInput"));
+    public LiquidInfusion fromJson(ResourceLocation recipeId, JsonObject json) {
+        ResourceLocation fluidKey = new ResourceLocation(GsonHelper.getAsString(json, "fluidInput"));
         Fluid fluidInput = ForgeRegistries.FLUIDS.getValue(fluidKey);
         if (fluidInput == null || fluidInput == Fluids.EMPTY) {
             throw new JsonSyntaxException("Unknown fluid: " + fluidKey);
         }
 
-        Ingredient input = CraftingHelper.getIngredient(json.get("input"));
+        Ingredient input = Ingredient.fromJson(json.get("input"));
         ItemStack output = JsonHelper.getItemStack(json.get("output"), "output");
-        float consumptionChance = JSONUtils.getFloat(json, "consumptionChance");
-        int duration = JSONUtils.getInt(json, "duration");
+        float consumptionChance = GsonHelper.getAsFloat(json, "consumptionChance");
+        int duration = GsonHelper.getAsInt(json, "duration");
 
-        boolean consumeMultipleFluids = JSONUtils.getBoolean(json, "consumeMultipleFluids", false);
-        boolean acceptChaliceInput = JSONUtils.getBoolean(json, "acceptChaliceInput", true);
-        boolean copyNBTToOutputs = JSONUtils.getBoolean(json, "copyNBTToOutputs", false);
+        boolean consumeMultipleFluids = GsonHelper.getAsBoolean(json, "consumeMultipleFluids", false);
+        boolean acceptChaliceInput = GsonHelper.getAsBoolean(json, "acceptChaliceInput", true);
+        boolean copyNBTToOutputs = GsonHelper.getAsBoolean(json, "copyNBTToOutputs", false);
         return new LiquidInfusion(recipeId, duration, fluidInput, input, output, consumptionChance, consumeMultipleFluids, acceptChaliceInput, copyNBTToOutputs);
     }
 
     @Override
-    public LiquidInfusion read(ResourceLocation recipeId, PacketBuffer buffer) {
+    public LiquidInfusion fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
         return LiquidInfusion.read(recipeId, buffer);
     }
 
@@ -67,7 +66,7 @@ public class LiquidInfusionSerializer extends CustomRecipeSerializer<LiquidInfus
     }
 
     @Override
-    public void write(PacketBuffer buffer, LiquidInfusion recipe) {
+    public void toNetwork(FriendlyByteBuf buffer, LiquidInfusion recipe) {
         recipe.write(buffer);
     }
 }

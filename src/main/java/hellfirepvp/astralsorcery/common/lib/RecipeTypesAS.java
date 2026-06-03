@@ -25,7 +25,7 @@ public class RecipeTypesAS {
 
     // PORT (1.20.1): restore as their recipe classes land (well/infusion/transmutation/liquid-interaction).
     public static ResolvingRecipeType<IItemHandler, WellLiquefaction, WellLiquefactionContext> TYPE_WELL;
-    //public static ResolvingRecipeType<IItemHandler, LiquidInfusion, LiquidInfusionContext> TYPE_INFUSION;
+    public static ResolvingRecipeType<IItemHandler, LiquidInfusion, LiquidInfusionContext> TYPE_INFUSION;
     public static ResolvingRecipeType<IItemHandler, BlockTransmutation, BlockTransmutationContext> TYPE_BLOCK_TRANSMUTATION;
     public static ResolvingRecipeType<IItemHandler, SimpleAltarRecipe, SimpleAltarRecipeContext> TYPE_ALTAR;
     public static ResolvingRecipeType<IItemHandler, LiquidInteraction, LiquidInteractionContext> TYPE_LIQUID_INTERACTION;

@@ -42,10 +42,7 @@ public class RecipeSerializersAS {
     public static BlockTransmutationSerializer BLOCK_TRANSMUTATION_SERIALIZER;
     public static WellRecipeSerializer WELL_LIQUEFACTION_SERIALIZER;
     public static hellfirepvp.astralsorcery.common.crafting.serializer.LiquidInteractionSerializer LIQUID_INTERACTION_SERIALIZER;
-
-    /* PORT (1.20.1): restore with the remaining crafting.serializer.* impls.
-    public static LiquidInfusionSerializer LIQUID_INFUSION_SERIALIZER;
-    */
+    public static hellfirepvp.astralsorcery.common.crafting.serializer.LiquidInfusionSerializer LIQUID_INFUSION_SERIALIZER;
 
     public static RecipeDyeableChangeColor.IlluminationWandColorSerializer CUSTOM_CHANGE_WAND_COLOR_SERIALIZER;
     // PORT (1.20.1): restore with the Celestial Gateway block cluster.

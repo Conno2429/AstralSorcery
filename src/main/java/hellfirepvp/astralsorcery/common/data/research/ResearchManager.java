@@ -501,6 +501,19 @@ public class ResearchManager {
         }
     }
 
+    // PORT (1.20.1): restored once TileInfuser + ActiveLiquidInfusionRecipe landed (session #56).
+    public static void informCraftedInfuser(@Nonnull hellfirepvp.astralsorcery.common.tile.TileInfuser infuser,
+                                            @Nonnull hellfirepvp.astralsorcery.common.crafting.recipe.infusion.ActiveLiquidInfusionRecipe recipe,
+                                            @Nonnull net.minecraft.world.item.ItemStack crafted) {
+        Player crafter = recipe.tryGetCraftingPlayerServer();
+        if (!(crafter instanceof ServerPlayer)) {
+            hellfirepvp.astralsorcery.AstralSorcery.log.warn("Infusion finished, player that initialized crafting could not be found!");
+            hellfirepvp.astralsorcery.AstralSorcery.log.warn("Affected tile: " + infuser.getPos() + " in dim " + infuser.getWorld().dimension().location());
+            return;
+        }
+        informCrafted(crafter, crafted);
+    }
+
     private static void informCraftCompletion(@Nonnull Player crafter, @Nonnull net.minecraft.world.item.ItemStack crafted, @Nonnull net.minecraft.world.item.Item itemCrafted, @Nonnull net.minecraft.world.level.block.Block blockCrafted) {
         if (blockCrafted instanceof hellfirepvp.astralsorcery.common.block.tile.BlockAltar) {
             grantProgress(crafter, ProgressionTier.BASIC_CRAFT);

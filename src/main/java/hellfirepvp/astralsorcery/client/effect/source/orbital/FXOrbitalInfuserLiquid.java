@@ -49,24 +49,16 @@ public class FXOrbitalInfuserLiquid extends FXSourceOrbital<FXFacingAtlasParticl
         motion.add(this.getOrbitAxis().normalize().multiply(0.2 + rand.nextFloat() * 0.05));
 
         MiscUtils.applyRandomOffset(pos, rand, 0.15F);
-        if (rand.nextInt(4) != 0) {
-            effectRegistrar.apply(pos)
-                    .setSprite(RenderingUtils.getParticleTexture(display))
-                    .selectFraction(0.2F)
-                    .setScaleMultiplier(0.03F)
-                    .color((fx, pTicks) -> new Color(ColorUtils.getOverlayColor(display)))
-                    .alpha(VFXAlphaFunction.proximity(() -> this.infuserTarget, 2F))
-                    .motion(VFXMotionController.target(this.infuserTarget::clone, 0.08F))
-                    .setMotion(motion);
-        } else {
-            EffectHelper.of(EffectTemplatesAS.GENERIC_PARTICLE)
-                    .spawn(pos)
-                    .setScaleMultiplier(0.15F)
-                    .setAlphaMultiplier(1F)
-                    .alpha(VFXAlphaFunction.proximity(() -> this.infuserTarget, 2F))
-                    .motion(VFXMotionController.target(this.infuserTarget::clone, 0.08F))
-                    .setMotion(motion);
-        }
+        // PORT (1.20.1): the fluid-textured atlas-particle branch needs RenderingUtils#getParticleTexture
+        // (dropped particle/atlas render subsystem). Until it lands, always spawn the plain generic
+        // particle so the orbital still renders (it just loses the fluid sprite tint).
+        EffectHelper.of(EffectTemplatesAS.GENERIC_PARTICLE)
+                .spawn(pos)
+                .setScaleMultiplier(0.15F)
+                .setAlphaMultiplier(1F)
+                .alpha(VFXAlphaFunction.proximity(() -> this.infuserTarget, 2F))
+                .motion(VFXMotionController.target(this.infuserTarget::clone, 0.08F))
+                .setMotion(motion);
     }
 
     @Override

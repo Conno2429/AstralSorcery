@@ -29,25 +29,26 @@ import hellfirepvp.astralsorcery.common.util.RecipeHelper;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
 import hellfirepvp.astralsorcery.common.util.nbt.NBTHelper;
-import net.minecraft.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.crafting.RecipeManager;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.nbt.ListNBT;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.util.Constants;
-import net.minecraftforge.fluids.FluidAttributes;
+import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.LogicalSidedProvider;
+import net.minecraftforge.server.ServerLifecycleHooks;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -74,11 +75,11 @@ public class ActiveLiquidInfusionRecipe {
 
     private int ticksCrafting = 0;
     private final Set<BlockPos> supportingChalices = new HashSet<>();
-    private CompoundNBT craftingData = new CompoundNBT();
+    private CompoundTag craftingData = new CompoundTag();
 
     private Object orbitalLiquid = null;
 
-    public ActiveLiquidInfusionRecipe(World world, BlockPos center, LiquidInfusion recipeToCraft, UUID playerCraftingUUID) {
+    public ActiveLiquidInfusionRecipe(Level world, BlockPos center, LiquidInfusion recipeToCraft, UUID playerCraftingUUID) {
         this(recipeToCraft, playerCraftingUUID);
 
         if (this.recipeToCraft.acceptsChaliceInput()) {
@@ -91,7 +92,7 @@ public class ActiveLiquidInfusionRecipe {
         this.playerCraftingUUID = playerCraftingUUID;
     }
 
-    private void findChalices(World world, BlockPos center) {
+    private void findChalices(Level world, BlockPos center) {
         ChaliceHelper.findNearbyChalicesCombined(world, center, this.getChaliceRequiredFluidInput(), CHALICE_DISTANCE)
                 .ifPresent(chalices -> chalices.forEach(chalice -> this.supportingChalices.add(chalice.getPos())));
     }
@@ -115,7 +116,7 @@ public class ActiveLiquidInfusionRecipe {
 
     @OnlyIn(Dist.CLIENT)
     public void tickClient(TileInfuser infuser) {
-        FluidStack required = new FluidStack(this.getRecipeToCraft().getLiquidInput(), FluidAttributes.BUCKET_VOLUME);
+        FluidStack required = new FluidStack(this.getRecipeToCraft().getLiquidInput(), FluidType.BUCKET_VOLUME);
 
         if (orbitalLiquid == null || ((FXOrbitalInfuserLiquid) orbitalLiquid).isRemoved()) {
             ResourceLocation recipeName = this.getRecipeToCraft().getId();
@@ -152,7 +153,6 @@ public class ActiveLiquidInfusionRecipe {
             return;
         }
         Vector3 target = new Vector3(infuser).add(0.5, 1.1, 0.5);
-        TextureAtlasSprite tas = RenderingUtils.getParticleTexture(required);
         VFXColorFunction<?> colorFn = (fx, pTicks) -> new Color(ColorUtils.getOverlayColor(required));
         for (int i = 0; i < 2 * this.supportingChalices.size(); i++) {
             BlockPos chalice = MiscUtils.getRandomEntry(chalices, rand);
@@ -161,49 +161,30 @@ public class ActiveLiquidInfusionRecipe {
             int maxAge = 30;
             maxAge *= Math.max(pos.distance(target) / 3, 1);
 
-            if (rand.nextInt(3) != 0) {
-                MiscUtils.applyRandomOffset(pos, rand, 0.3F);
-                EffectHelper.of(EffectTemplatesAS.GENERIC_ATLAS_PARTICLE)
-                        .spawn(pos)
-                        .setSprite(tas)
-                        .selectFraction(0.2F)
-                        .setScaleMultiplier(0.01F + rand.nextFloat() * 0.04F)
-                        .color(colorFn)
-                        .alpha(VFXAlphaFunction.proximity(() -> target, 2F).andThen(VFXAlphaFunction.FADE_OUT))
-                        .motion(VFXMotionController.target(target::clone, 0.08F))
-                        .setMaxAge(maxAge);
-            } else {
-                MiscUtils.applyRandomOffset(pos, rand, 0.4F);
-                EffectHelper.of(EffectTemplatesAS.GENERIC_PARTICLE)
-                        .spawn(pos)
-                        .setScaleMultiplier(0.15F + rand.nextFloat() * 0.1F)
-                        .color(colorFn)
-                        .alpha(VFXAlphaFunction.proximity(() -> target, 2F).andThen(VFXAlphaFunction.FADE_OUT))
-                        .motion(VFXMotionController.target(target::clone, 0.08F))
-                        .setMaxAge(maxAge);
-            }
+            // PORT (1.20.1): the fluid-textured atlas-particle branch needs RenderingUtils#getParticleTexture
+            // (dropped). Always spawn the plain generic-particle variant for now.
+            MiscUtils.applyRandomOffset(pos, rand, 0.4F);
+            EffectHelper.of(EffectTemplatesAS.GENERIC_PARTICLE)
+                    .spawn(pos)
+                    .setScaleMultiplier(0.15F + rand.nextFloat() * 0.1F)
+                    .color(colorFn)
+                    .alpha(VFXAlphaFunction.proximity(() -> target, 2F).andThen(VFXAlphaFunction.FADE_OUT))
+                    .motion(VFXMotionController.target(target::clone, 0.08F))
+                    .setMaxAge(maxAge);
         }
     }
 
     @OnlyIn(Dist.CLIENT)
     private void playLiquidEffect(TileInfuser infuser, FluidStack required) {
-        Vector3 vec = infuser.getRandomInfuserOffset();
-        MiscUtils.applyRandomOffset(vec, rand, 0.05F);
-        EffectHelper.of(EffectTemplatesAS.GENERIC_ATLAS_PARTICLE)
-                .spawn(vec)
-                .setSprite(RenderingUtils.getParticleTexture(required))
-                .selectFraction(0.2F)
-                .setScaleMultiplier(0.03F + rand.nextFloat() * 0.03F)
-                .color((fx, pTicks) -> new Color(ColorUtils.getOverlayColor(required)))
-                .alpha(VFXAlphaFunction.FADE_OUT)
-                .motion(VFXMotionController.target(() -> new Vector3(infuser).add(0.5, 1.1, 0.5), 0.3F))
-                .setMaxAge(40);
+        // PORT (1.20.1): the infuser liquid-stream particle was a fluid-textured atlas particle that
+        // needs RenderingUtils#getParticleTexture (dropped particle/atlas render subsystem). Restore
+        // when that arm lands; the orbital + pool effects still draw.
     }
 
     @OnlyIn(Dist.CLIENT)
     private void playLiquidPoolEffect(TileInfuser infuser, FluidStack required) {
         List<BlockPos> posList = TileInfuser.getLiquidOffsets().stream()
-                .map(pos -> pos.add(infuser.getPos()))
+                .map(pos -> pos.offset(infuser.getPos()))
                 .collect(Collectors.toList());
 
         BlockPos at = MiscUtils.getRandomEntry(posList, rand);
@@ -272,19 +253,19 @@ public class ActiveLiquidInfusionRecipe {
         if (infusion.doesConsumeMultipleFluids()) {
             for (BlockPos at : TileInfuser.getLiquidOffsets()) {
                 if (rand.nextFloat() < chance) {
-                    infuser.getWorld().setBlockState(at.add(infuser.getPos()), Blocks.AIR.getDefaultState(), Constants.BlockFlags.DEFAULT_AND_RERENDER);
+                    infuser.getWorld().setBlock(at.offset(infuser.getPos()), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 }
             }
         } else {
-            BlockPos at = MiscUtils.getRandomEntry(TileInfuser.getLiquidOffsets(), rand).add(infuser.getPos());
+            BlockPos at = MiscUtils.getRandomEntry(TileInfuser.getLiquidOffsets(), rand).offset(infuser.getPos());
             if (rand.nextFloat() < chance) {
-                infuser.getWorld().setBlockState(at, Blocks.AIR.getDefaultState(), Constants.BlockFlags.DEFAULT_AND_RERENDER);
+                infuser.getWorld().setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
         }
     }
 
     public FluidStack getChaliceRequiredFluidInput() {
-        int amount = Math.round(FluidAttributes.BUCKET_VOLUME * recipeToCraft.getConsumptionChance());
+        int amount = Math.round(FluidType.BUCKET_VOLUME * recipeToCraft.getConsumptionChance());
         amount *= 0.75; //Bonus for using chalices
 
         amount = recipeToCraft.doesConsumeMultipleFluids() ? amount * TileInfuser.getLiquidOffsets().size() : amount;
@@ -301,7 +282,7 @@ public class ActiveLiquidInfusionRecipe {
         return fixTime + chaliceTime;
     }
 
-    public CompoundNBT getCraftingData() {
+    public CompoundTag getCraftingData() {
         return craftingData;
     }
 
@@ -322,33 +303,33 @@ public class ActiveLiquidInfusionRecipe {
     }
 
     @Nullable
-    public PlayerEntity tryGetCraftingPlayerServer() {
-        MinecraftServer srv = LogicalSidedProvider.INSTANCE.get(LogicalSide.SERVER);
-        return srv.getPlayerList().getPlayerByUUID(this.getPlayerCraftingUUID());
+    public Player tryGetCraftingPlayerServer() {
+        MinecraftServer srv = ServerLifecycleHooks.getCurrentServer();
+        return srv.getPlayerList().getPlayer(this.getPlayerCraftingUUID());
     }
 
     @Nullable
-    public static ActiveLiquidInfusionRecipe deserialize(CompoundNBT compound, @Nullable ActiveLiquidInfusionRecipe prev) {
+    public static ActiveLiquidInfusionRecipe deserialize(CompoundTag compound, @Nullable ActiveLiquidInfusionRecipe prev) {
         RecipeManager mgr = RecipeHelper.getRecipeManager();
         if (mgr == null) {
             return null;
         }
 
         ResourceLocation recipeKey = new ResourceLocation(compound.getString("recipeToCraft"));
-        Optional<?> recipe = mgr.getRecipe(recipeKey);
+        Optional<?> recipe = mgr.byKey(recipeKey);
         if (!recipe.isPresent() || !(recipe.get() instanceof LiquidInfusion)) {
             AstralSorcery.log.info("Recipe with unknown/invalid name found: " + recipeKey);
             return null;
         }
         LiquidInfusion altarRecipe = (LiquidInfusion) recipe.get();
 
-        UUID uuidCraft = compound.getUniqueId("playerCraftingUUID");
+        UUID uuidCraft = compound.getUUID("playerCraftingUUID");
         int tick = compound.getInt("ticksCrafting");
-        ListNBT chalices = compound.getList("supportingChalices", Constants.NBT.TAG_COMPOUND);
+        ListTag chalices = compound.getList("supportingChalices", Tag.TAG_COMPOUND);
 
         Set<BlockPos> chalicePositions = new HashSet<>();
         for (int i = 0; i < chalices.size(); i++) {
-            CompoundNBT tag = chalices.getCompound(i);
+            CompoundTag tag = chalices.getCompound(i);
             chalicePositions.add(NBTHelper.readBlockPosFromNBT(tag));
         }
 
@@ -364,13 +345,13 @@ public class ActiveLiquidInfusionRecipe {
     }
 
     @Nonnull
-    public CompoundNBT serialize() {
-        ListNBT chalicePositions = new ListNBT();
-        this.supportingChalices.forEach(pos -> chalicePositions.add(NBTHelper.writeBlockPosToNBT(pos, new CompoundNBT())));
+    public CompoundTag serialize() {
+        ListTag chalicePositions = new ListTag();
+        this.supportingChalices.forEach(pos -> chalicePositions.add(NBTHelper.writeBlockPosToNBT(pos, new CompoundTag())));
 
-        CompoundNBT compound = new CompoundNBT();
+        CompoundTag compound = new CompoundTag();
         compound.putString("recipeToCraft", getRecipeToCraft().getId().toString());
-        compound.putUniqueId("playerCraftingUUID", getPlayerCraftingUUID());
+        compound.putUUID("playerCraftingUUID", getPlayerCraftingUUID());
         compound.putInt("ticksCrafting", getTicksCrafting());
         compound.put("craftingData", craftingData);
         compound.put("supportingChalices", chalicePositions);
