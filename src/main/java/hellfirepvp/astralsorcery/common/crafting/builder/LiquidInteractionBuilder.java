@@ -8,16 +8,13 @@
 
 package hellfirepvp.astralsorcery.common.crafting.builder;
 
-import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.helper.CustomRecipeBuilder;
 import hellfirepvp.astralsorcery.common.crafting.helper.CustomRecipeSerializer;
 import hellfirepvp.astralsorcery.common.crafting.recipe.LiquidInteraction;
 import hellfirepvp.astralsorcery.common.crafting.recipe.interaction.InteractionResult;
 import hellfirepvp.astralsorcery.common.lib.RecipeSerializersAS;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistryEntry;
 
 import javax.annotation.Nonnull;
 
@@ -41,9 +38,8 @@ public class LiquidInteractionBuilder extends CustomRecipeBuilder<LiquidInteract
         this.id = id;
     }
 
-    public static LiquidInteractionBuilder builder(ForgeRegistryEntry<?> nameProvider) {
-        return new LiquidInteractionBuilder(AstralSorcery.key(nameProvider.getRegistryName().getPath()));
-    }
+    // PORT (1.20.1): builder(ForgeRegistryEntry<?>) reduction-cut — ForgeRegistryEntry +
+    // getRegistryName() removed in 1.19+; callers use the ResourceLocation form.
 
     public static LiquidInteractionBuilder builder(ResourceLocation id) {
         return new LiquidInteractionBuilder(id);
