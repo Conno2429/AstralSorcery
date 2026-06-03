@@ -115,5 +115,6 @@ public class ItemsAS {
     public static hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder ILLUMINATION_POWDER;
     public static hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder NOCTURNAL_POWDER;
     public static ItemMantle MANTLE;
+    public static hellfirepvp.astralsorcery.common.item.ItemConstellationPaper CONSTELLATION_PAPER;
 
 }
