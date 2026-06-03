@@ -283,6 +283,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/gem/ItemPerkGem.java'
     include 'hellfirepvp/astralsorcery/common/item/gem/ItemPerkGemDay.java'
     include 'hellfirepvp/astralsorcery/common/item/gem/ItemPerkGemNight.java'
+    include 'hellfirepvp/astralsorcery/common/item/gem/ItemPerkGemSky.java'
     include 'hellfirepvp/astralsorcery/common/perk/type/vanilla/VanillaPerkAttributeType.java'
     include 'hellfirepvp/astralsorcery/common/enchantment/EnchantmentPlayerTick.java'
 
@@ -1180,6 +1181,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/integration/IntegrationCurios.java'
     include 'hellfirepvp/astralsorcery/common/integration/IntegrationCraftTweaker.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinCooldownTracker.java'
+    include 'hellfirepvp/astralsorcery/mixin/MixinLivingEntity.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinItemStack.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinWorld.java'
     include 'hellfirepvp/astralsorcery/mixin/client/MixinParticleManager.java'
