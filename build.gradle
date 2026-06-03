@@ -793,6 +793,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/data/journal/JournalPageRecipe.java'
     include 'hellfirepvp/astralsorcery/common/data/journal/JournalPageStructure.java'
     include 'hellfirepvp/astralsorcery/common/data/journal/JournalPageBlockTransmutation.java'
+    include 'hellfirepvp/astralsorcery/common/data/journal/JournalPageLiquidInfusion.java'
     include 'hellfirepvp/astralsorcery/common/data/research/ResearchNode.java'
     include 'hellfirepvp/astralsorcery/common/auxiliary/book/BookLookupInfo.java'
     include 'hellfirepvp/astralsorcery/common/auxiliary/book/BookLookupRegistry.java'
