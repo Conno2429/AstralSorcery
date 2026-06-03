@@ -8,8 +8,9 @@
 
 package hellfirepvp.astralsorcery.client.render.tile;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
-import com.mojang.blaze3d.vertex.IVertexBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import hellfirepvp.astralsorcery.client.lib.RenderTypesAS;
 import hellfirepvp.astralsorcery.client.util.RenderingDrawUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
@@ -17,10 +18,9 @@ import hellfirepvp.astralsorcery.client.util.RenderingVectorUtils;
 import hellfirepvp.astralsorcery.common.tile.TileChalice;
 import hellfirepvp.astralsorcery.common.util.ColorUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
-import net.minecraft.client.renderer.IRenderTypeBuffer;
-import net.minecraft.util.math.vector.Vector3f;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 import net.minecraftforge.fluids.FluidStack;
 
 import java.awt.*;
@@ -34,12 +34,12 @@ import java.awt.*;
  */
 public class RenderChalice extends CustomTileEntityRenderer<TileChalice> {
 
-    public RenderChalice(TileEntityRendererDispatcher tileRenderer) {
-        super(tileRenderer);
+    public RenderChalice(BlockEntityRendererProvider.Context ctx) {
+        super(ctx);
     }
 
     @Override
-    public void render(TileChalice tile, float pTicks, MatrixStack renderStack, IRenderTypeBuffer renderTypeBuffer, int combinedLight, int combinedOverlay) {
+    public void render(TileChalice tile, float pTicks, PoseStack renderStack, MultiBufferSource renderTypeBuffer, int combinedLight, int combinedOverlay) {
         FluidStack stack = tile.getTank().getFluid();
         if (stack.isEmpty()) {
             return;
@@ -53,27 +53,27 @@ public class RenderChalice extends CustomTileEntityRenderer<TileChalice> {
         Color color = new Color(ColorUtils.getOverlayColor(stack));
         float percSize = 0.125F + (tile.getTank().getPercentageFilled() * 0.375F);
 
-        float ulength = tas.getMaxU() - tas.getMinU();
-        float vlength = tas.getMaxV() - tas.getMinV();
+        float ulength = tas.getU1() - tas.getU0();
+        float vlength = tas.getV1() - tas.getV0();
 
         float uPart = ulength * percSize;
         float vPart = vlength * percSize;
-        float uOffset = tas.getMinU() + ulength / 2F - uPart / 2F;
-        float vOffset = tas.getMinV() + vlength / 2F - vPart / 2F;
+        float uOffset = tas.getU0() + ulength / 2F - uPart / 2F;
+        float vOffset = tas.getV0() + vlength / 2F - vPart / 2F;
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(0.5F, 1.4F, 0.5F);
-        renderStack.rotate(Vector3f.XP.rotationDegrees((float) rotation.getX()));
-        renderStack.rotate(Vector3f.YP.rotationDegrees((float) rotation.getY()));
-        renderStack.rotate(Vector3f.ZP.rotationDegrees((float) rotation.getZ()));
+        renderStack.mulPose(Axis.XP.rotationDegrees((float) rotation.getX()));
+        renderStack.mulPose(Axis.YP.rotationDegrees((float) rotation.getY()));
+        renderStack.mulPose(Axis.ZP.rotationDegrees((float) rotation.getZ()));
         renderStack.scale(percSize, percSize, percSize);
 
-        IVertexBuilder buf = renderTypeBuffer.getBuffer(RenderTypesAS.TER_CHALICE_LIQUID);
+        VertexConsumer buf = renderTypeBuffer.getBuffer(RenderTypesAS.TER_CHALICE_LIQUID);
         RenderingDrawUtils.renderTexturedCubeCentralColorNormal(renderStack, buf,
                 uOffset, vOffset, uPart, vPart,
                 color.getRed(), color.getGreen(), color.getBlue(), 255,
-                renderStack.getLast().getNormal());
+                renderStack.last().normal());
 
-        renderStack.pop();
+        renderStack.popPose();
     }
 }

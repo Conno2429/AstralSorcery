@@ -17,6 +17,7 @@ import hellfirepvp.astralsorcery.common.constellation.world.DayTimeHelper;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidStack;
 
 import java.awt.*;
@@ -54,10 +55,10 @@ public class FXSourceLiquidFountain extends FXSource<FXCube, BatchRenderContext<
                 .setTextureAtlasSprite(this.sprite)
                 .setTextureSubSizePercentage(1F)
                 .tumble()
-                .setAlphaMultiplier(DayTimeHelper.getCurrentDaytimeDistribution(Minecraft.getInstance().world))
+                .setAlphaMultiplier(DayTimeHelper.getCurrentDaytimeDistribution(Minecraft.getInstance().level))
                 .setScaleMultiplier(0.1F + rand.nextFloat() * 0.05F)
                 .setMotion(motion)
-                .color((fx, pTicks) -> new Color(fluid.getFluid().getAttributes().getColor(fluid)))
+                .color((fx, pTicks) -> new Color(IClientFluidTypeExtensions.of(fluid.getFluid()).getTintColor(fluid)))
                 .setGravityStrength(0.003F)
                 .setMaxAge(40 + rand.nextInt(40));
     }
