@@ -12,6 +12,7 @@ import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.custom.RecipeDyeableChangeColor;
 import hellfirepvp.astralsorcery.common.crafting.serializer.BlockTransmutationSerializer;
 import hellfirepvp.astralsorcery.common.crafting.serializer.SimpleAltarRecipeSerializer;
+import hellfirepvp.astralsorcery.common.crafting.serializer.WellRecipeSerializer;
 // PORT (1.20.1): the remaining recipe serializer impls (crafting.serializer.*) + the gateway dye
 // serializer are not yet in the build cut; their holder fields are commented below until they land.
 import net.minecraft.resources.ResourceLocation;
@@ -39,9 +40,9 @@ public class RecipeSerializersAS {
     // PORT (1.20.1): hoisted live — these serializer impls have landed in the build cut.
     public static SimpleAltarRecipeSerializer ALTAR_RECIPE_SERIALIZER;
     public static BlockTransmutationSerializer BLOCK_TRANSMUTATION_SERIALIZER;
+    public static WellRecipeSerializer WELL_LIQUEFACTION_SERIALIZER;
 
     /* PORT (1.20.1): restore with the remaining crafting.serializer.* impls.
-    public static WellRecipeSerializer WELL_LIQUEFACTION_SERIALIZER;
     public static LiquidInfusionSerializer LIQUID_INFUSION_SERIALIZER;
     public static LiquidInteractionSerializer LIQUID_INTERACTION_SERIALIZER;
     */

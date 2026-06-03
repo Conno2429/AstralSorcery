@@ -33,18 +33,19 @@ import hellfirepvp.astralsorcery.common.util.tile.FluidTankAccess;
 import hellfirepvp.astralsorcery.common.util.tile.PrecisionSingleFluidTank;
 import hellfirepvp.astralsorcery.common.util.tile.TileInventoryFiltered;
 import hellfirepvp.astralsorcery.common.util.world.SkyCollectionHelper;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.util.Direction;
-import net.minecraft.util.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.ISeedReader;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidAttributes;
+import net.minecraftforge.fluids.FluidType;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -59,7 +60,7 @@ import java.awt.*;
  */
 public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
 
-    private static final int TANK_SIZE = 2 * FluidAttributes.BUCKET_VOLUME;
+    private static final int TANK_SIZE = 2 * FluidType.BUCKET_VOLUME;
 
     private WellLiquefaction runningRecipe = null;
 
@@ -70,8 +71,8 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
     private double starlightBuffer = 0;
     private float posDistribution = -1;
 
-    public TileWell() {
-        super(TileEntityTypesAS.WELL);
+    public TileWell(BlockPos pos, BlockState state) {
+        super(TileEntityTypesAS.WELL, pos, state);
 
         this.tank = new PrecisionSingleFluidTank(TANK_SIZE);
         this.tank.setAllowInput(false);
@@ -94,14 +95,14 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
     public void tick() {
         super.tick();
 
-        if (!getWorld().isRemote()) {
+        if (!getWorld().isClientSide()) {
             if (this.doesSeeSky()) {
                 this.collectStarlight();
             }
 
             ItemStack stack = this.getInventory().getStackInSlot(0);
             if (!stack.isEmpty()) {
-                if (!getWorld().isAirBlock(getPos().up())) {
+                if (!getWorld().isEmptyBlock(getPos().above())) {
                     breakCatalyst();
                 } else {
                     if (runningRecipe == null) {
@@ -121,13 +122,13 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
 
                             fillAndDiscardRest(runningRecipe, gain);
                             if (rand.nextInt(750) == 0) {
-                                EntityFlare.spawnAmbientFlare(getWorld(), getPos().add(-3 + rand.nextInt(7), 1, -3 + rand.nextInt(7)));
+                                EntityFlare.spawnAmbientFlare(getWorld(), getPos().offset(-3 + rand.nextInt(7), 1, -3 + rand.nextInt(7)));
                             }
                         }
                         starlightBuffer = 0;
                         if (rand.nextInt(1 + (int) (1000 * (statMultiplier * runningRecipe.getShatterMultiplier()))) == 0) {
                             breakCatalyst();
-                            EntityFlare.spawnAmbientFlare(getWorld(), getPos().add(-3 + rand.nextInt(7), 1, -3 + rand.nextInt(7)));
+                            EntityFlare.spawnAmbientFlare(getWorld(), getPos().offset(-3 + rand.nextInt(7), 1, -3 + rand.nextInt(7)));
                         }
                     } else {
                         breakCatalyst();
@@ -166,7 +167,7 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
                 .addData(buf -> ByteBufUtils.writeVector(buf, new Vector3(this).add(0.5, 1.3, 0.5)));
         PacketChannel.CHANNEL.sendToAllAround(effect, PacketChannel.pointFromPos(getWorld(), getPos(), 32));
 
-        SoundHelper.playSoundAround(SoundEvents.BLOCK_GLASS_BREAK, getWorld(), getPos(), 1F, 1F);
+        SoundHelper.playSoundAround(SoundEvents.GLASS_BREAK, getWorld(), getPos(), 1F, 1F);
         markForUpdate();
     }
 
@@ -190,7 +191,7 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
             }
         }
         if (tank.getFluidAmount() > 0 && tank.getFluid().getFluid() instanceof FluidLiquidStarlight) {
-            BlockLiquidStarlight.playLiquidStarlightBlockEffect(rand,
+            BlockLiquidStarlight.playLiquidStarlightBlockEffect(getWorld().getRandom(),
                     new Vector3(this).add(0, 0.4 + tank.getPercentageFilled() * 0.5, 0),
                     0.7F);
         }
@@ -214,7 +215,7 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
     }
 
     private void collectStarlight() {
-        double sbDayDistribution = DayTimeHelper.getCurrentDaytimeDistribution(world);
+        double sbDayDistribution = DayTimeHelper.getCurrentDaytimeDistribution(getWorld());
         sbDayDistribution = 0.3 + (0.7 * sbDayDistribution);
         int yLevel = getPos().getY();
         float dstr;
@@ -224,8 +225,8 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
             dstr = yLevel / 120F;
         }
         if (posDistribution == -1) {
-            if (world instanceof ISeedReader) {
-                posDistribution = SkyCollectionHelper.getSkyNoiseDistribution((ISeedReader) world, getPos());
+            if (getWorld() instanceof WorldGenLevel) {
+                posDistribution = SkyCollectionHelper.getSkyNoiseDistribution((WorldGenLevel) getWorld(), getPos());
             } else {
                 posDistribution = 0.3F;
             }
@@ -258,7 +259,7 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
     }
 
     @Override
-    public void readCustomNBT(CompoundNBT compound) {
+    public void readCustomNBT(CompoundTag compound) {
         super.readCustomNBT(compound);
 
         this.tank.readNBT(compound.getCompound("tank"));
@@ -266,7 +267,7 @@ public class TileWell extends TileReceiverBase<StarlightReceiverWell> {
     }
 
     @Override
-    public void writeCustomNBT(CompoundNBT compound) {
+    public void writeCustomNBT(CompoundTag compound) {
         super.writeCustomNBT(compound);
 
         compound.put("tank", this.tank.writeNBT());
