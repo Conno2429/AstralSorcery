@@ -192,6 +192,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/container/ContainerTome.java'
     include 'hellfirepvp/astralsorcery/common/container/factory/ContainerTomeProvider.java'
     include 'hellfirepvp/astralsorcery/common/item/ItemTome.java'
+    include 'hellfirepvp/astralsorcery/common/item/ItemHandTelescope.java'
+    include 'hellfirepvp/astralsorcery/common/item/ItemLinkingTool.java'
 
     include 'hellfirepvp/astralsorcery/client/util/Blending.java'
     include 'hellfirepvp/astralsorcery/client/resource/BlockAtlasTexture.java'
