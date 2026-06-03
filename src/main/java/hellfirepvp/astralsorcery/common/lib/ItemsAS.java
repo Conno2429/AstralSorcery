@@ -114,6 +114,7 @@ public class ItemsAS {
     public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensSpectral COLORED_LENS_SPECTRAL;
     public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensDamage COLORED_LENS_DAMAGE;
     public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensRegeneration COLORED_LENS_REGENERATION;
+    public static hellfirepvp.astralsorcery.common.item.useables.ItemPerkSeal PERK_SEAL;
     public static hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder ILLUMINATION_POWDER;
     public static hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder NOCTURNAL_POWDER;
     public static ItemMantle MANTLE;

@@ -869,6 +869,7 @@ sourceSets.main.java {
     // Phase 2: creative-tab-gated simple items (tab membership deferred to BuildCreativeModeTabContentsEvent in 1.20.1)
     include 'hellfirepvp/astralsorcery/common/item/ItemAquamarine.java'
     include 'hellfirepvp/astralsorcery/common/item/ItemConstellationPaper.java'
+    include 'hellfirepvp/astralsorcery/common/item/useables/ItemPerkSeal.java'
     include 'hellfirepvp/astralsorcery/common/item/useables/ItemShiftingStar.java'
     include 'hellfirepvp/astralsorcery/common/item/useables/ItemShiftingStarAevitas.java'
     include 'hellfirepvp/astralsorcery/common/item/useables/ItemShiftingStarArmara.java'
