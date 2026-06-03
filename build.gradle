@@ -194,6 +194,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/ItemTome.java'
     include 'hellfirepvp/astralsorcery/common/item/ItemHandTelescope.java'
     include 'hellfirepvp/astralsorcery/common/item/ItemKnowledgeShare.java'
+    include 'hellfirepvp/astralsorcery/common/item/ItemResonator.java'
     include 'hellfirepvp/astralsorcery/common/item/ItemLinkingTool.java'
 
     include 'hellfirepvp/astralsorcery/client/util/Blending.java'
