@@ -28,6 +28,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
@@ -152,5 +154,13 @@ public class BlockSpectralRelay extends BlockStarlightNetwork implements CustomI
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TileSpectralRelay(pos, state);
+    }
+
+    // PORT (1.20.1): block entities only tick if their EntityBlock supplies a ticker; this block had none,
+    // so TileSpectralRelay#tick (server-side processing) never ran. Tick both sides; tick() guards server work itself.
+    @javax.annotation.Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+        return (lvl, pos, st, tile) -> ((TileSpectralRelay) tile).tick();
     }
 }

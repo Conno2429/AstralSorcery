@@ -32,6 +32,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -171,6 +173,15 @@ public class BlockWell extends BlockStarlightNetwork implements CustomItemBlock 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TileWell(pos, state);
+    }
+
+    // PORT (1.20.1): block entities only tick if their EntityBlock supplies a ticker. BlockWell had none,
+    // so TileWell#tick never ran — no starlight collection / liquid-starlight generation (and the catalyst
+    // crystal never advanced). Tick both sides; tick() guards server-only work with !isClientSide.
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+        return (lvl, pos, st, tile) -> ((TileWell) tile).tick();
     }
 
 }
