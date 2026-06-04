@@ -497,6 +497,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/lib/EngravingEffectsAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/MantleEffectsAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/ConstellationEffectsAS.java'
+    include 'hellfirepvp/astralsorcery/common/lib/FluidsAS.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryStructureTypes.java'
     include 'hellfirepvp/astralsorcery/common/GuiType.java'
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktOpenGui.java'
