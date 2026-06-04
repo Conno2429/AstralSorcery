@@ -952,6 +952,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/screen/journal/ScreenJournalPerkTree.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/overlay/ScreenJournalOverlay.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/overlay/ScreenJournalOverlayPerkStatistics.java'
+    include 'hellfirepvp/astralsorcery/client/resource/AssetPreLoader.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/ChancePlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/WorldFilteredPlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/RiverbedPlacement.java'
