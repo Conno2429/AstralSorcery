@@ -84,13 +84,18 @@ public class ClientProxy extends CommonProxy {
     public void initialize() {
         this.clientScheduler = new ClientScheduler();
 
-        this.clientConfig = new ClientConfig();
-
         super.initialize();
 
         this.addTomeBookmarks();
         RandomWordGenerator.init();
+    }
 
+    @Override
+    public void setupConfiguration() {
+        // PORT (1.20.1): client config built at construction (see CommonProxy#setupConfiguration) so Forge
+        // loads it before common_setup; otherwise RenderingConfig stays unloaded and reads throw at render time.
+        this.clientConfig = new ClientConfig();
+        super.setupConfiguration();
         this.clientConfig.buildConfiguration();
     }
 

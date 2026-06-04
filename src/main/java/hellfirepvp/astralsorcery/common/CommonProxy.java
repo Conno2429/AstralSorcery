@@ -156,9 +156,6 @@ public class CommonProxy {
     public void initialize() {
         this.commonScheduler = new CommonScheduler();
 
-        this.commonConfig = new CommonConfig();
-        this.serverConfig = new ServerConfig();
-
         RegistryData.init();
         //RegistryMaterials.init(); // PORT (1.20.1): obsolete — net.minecraft Material class removed; consumers are Properties-only.
         RegistryGameRules.init();
@@ -181,9 +178,6 @@ public class CommonProxy {
         RegistryResearch.init();
         //RegistryArgumentTypes.init(); // PORT (1.20.1): migrated to RegistryArgumentTypes.register(modEventBus).
 
-        this.initializeConfigurations();
-        ConfigRegistries.getRegistries().buildDataRegistries(this.serverConfig);
-
         this.attachTickListeners(tickManager::register);
 
         this.serverLifecycleListeners.add(ResearchIOThread.getInstance());
@@ -196,8 +190,30 @@ public class CommonProxy {
         this.serverLifecycleListeners.add(ServerLifecycleListener.stop(PlayerAffectionFlags::clearServerCache));
 
         SyncDataHolder.initialize();
+    }
+
+    // PORT (1.20.1): config registration must happen at mod construction (called from AstralSorcery#<init>),
+    // NOT from initialize() at common_setup. Forge loads CLIENT/COMMON configs before common_setup, so a
+    // late ModContainer#addConfig leaves the client config permanently unloaded (ConfigValue#get then throws
+    // "Cannot get config value before config is loaded"). Only static .CONFIG holders are touched here, so
+    // this is safe before RegisterEvent; SERVER configs load on world-load, so registering them here is fine.
+    public void setupConfiguration() {
+        // PORT (1.20.1): config defaults (e.g. WeightedPerkAttributeRegistry's PerkAttributeEntry list)
+        // dereference perk-attribute-type / constellation holders during serialization. Those bind to their
+        // registries at RegisterEvent (later), but their holder OBJECTS can be created eagerly here — both
+        // init()s are idempotent and defer the actual registry binding — so the holders are non-null when
+        // the config spec serializes its defaults at construction time.
+        RegistryPerkAttributeTypes.init();
+        RegistryConstellations.init();
+
+        this.commonConfig = new CommonConfig();
+        this.serverConfig = new ServerConfig();
+
+        this.initializeConfigurations();
+        ConfigRegistries.getRegistries().buildDataRegistries(this.serverConfig);
 
         this.commonConfig.buildConfiguration();
+        this.serverConfig.buildConfiguration();
     }
 
     public void attachLifecycle(IEventBus modEventBus) {
@@ -359,8 +375,6 @@ public class CommonProxy {
         // must follow. Both run once (onCommonSetup fires once).
         this.initialize();
         this.attachEventHandlers(MinecraftForge.EVENT_BUS);
-
-        this.serverConfig.buildConfiguration();
 
         RegistryCapabilities.init(MinecraftForge.EVENT_BUS);
         StarlightNetworkRegistry.setupRegistry();

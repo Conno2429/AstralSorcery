@@ -14,16 +14,11 @@ import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.network.channel.BufferedReplyChannel;
 import hellfirepvp.astralsorcery.common.network.channel.SimpleSendChannel;
 import hellfirepvp.astralsorcery.common.network.login.client.PktLoginAcknowledge;
-// PORT: play / login domain packets re-registered incrementally as their transported
-// domain types land. Imports + registrations below are commented out until then.
-//import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncDataHolder;
-//import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncGateway;
-//import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncPerkInformation;
-//import hellfirepvp.astralsorcery.common.network.play.client.*;
-//import hellfirepvp.astralsorcery.common.network.play.server.*;
-import hellfirepvp.astralsorcery.common.network.play.server.PktProgressionUpdate;
-import hellfirepvp.astralsorcery.common.network.play.server.PktSyncKnowledge;
-import hellfirepvp.astralsorcery.common.network.play.server.PktSyncStepAssist;
+import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncDataHolder;
+import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncGateway;
+import hellfirepvp.astralsorcery.common.network.login.server.PktLoginSyncPerkInformation;
+import hellfirepvp.astralsorcery.common.network.play.client.*;
+import hellfirepvp.astralsorcery.common.network.play.server.*;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -57,40 +52,40 @@ public class PacketChannel {
 
     public static void registerPackets() {
         // LOGIN DEDICATED_SERVER -> CLIENT
-        //registerLoginMessage(PktLoginSyncDataHolder::new, PktLoginSyncDataHolder::makeLogin);
-        //registerLoginMessage(PktLoginSyncGateway::new, PktLoginSyncGateway::makeLogin);
-        //registerLoginMessage(PktLoginSyncPerkInformation::new, PktLoginSyncPerkInformation::makeLogin);
+        registerLoginMessage(PktLoginSyncDataHolder::new, PktLoginSyncDataHolder::makeLogin);
+        registerLoginMessage(PktLoginSyncGateway::new, PktLoginSyncGateway::makeLogin);
+        registerLoginMessage(PktLoginSyncPerkInformation::new, PktLoginSyncPerkInformation::makeLogin);
 
         // LOGIN CLIENT -> DEDICATED_SERVER
         registerLoginMessage(PktLoginAcknowledge::new, PktLoginAcknowledge::new);
 
         // PLAY DEDICATED_SERVER -> CLIENT
-        //registerMessage(PktOreScan::new);
-        //registerMessage(PktPlayEffect::new);
+        registerMessage(PktOreScan::new);
+        registerMessage(PktPlayEffect::new);
         registerMessage(PktProgressionUpdate::new);
-        //registerMessage(PktShootEntity::new);
-        //registerMessage(PktSyncCharge::new);
-        //registerMessage(PktSyncData::new);
+        registerMessage(PktShootEntity::new);
+        registerMessage(PktSyncCharge::new);
+        registerMessage(PktSyncData::new);
         registerMessage(PktSyncKnowledge::new);
-        //registerMessage(PktSyncModifierSource::new);
-        //registerMessage(PktSyncPerkActivity::new);
+        registerMessage(PktSyncModifierSource::new);
+        registerMessage(PktSyncPerkActivity::new);
         registerMessage(PktSyncStepAssist::new);
-        //registerMessage(PktUpdateGateways::new);
-        //registerMessage(PktOpenGui::new);
+        registerMessage(PktUpdateGateways::new);
+        registerMessage(PktOpenGui::new);
 
         // PLAY CLIENT -> DEDICATED_SERVER
-        //registerMessage(PktAttunePlayerConstellation::new);
-        //registerMessage(PktClearBlockStorageStack::new);
-        //registerMessage(PktDiscoverConstellation::new);
-        //registerMessage(PktEngraveGlass::new);
-        //registerMessage(PktPerkGemModification::new);
-        //registerMessage(PktRequestPerkSealAction::new);
-        //registerMessage(PktRequestSeed::new);
-        //registerMessage(PktRequestTeleport::new);
-        //registerMessage(PktRotateTelescope::new);
-        //registerMessage(PktUnlockPerk::new);
-        //registerMessage(PktToggleClientOption::new);
-        //registerMessage(PktRevokeGatewayAccess::new);
+        registerMessage(PktAttunePlayerConstellation::new);
+        registerMessage(PktClearBlockStorageStack::new);
+        registerMessage(PktDiscoverConstellation::new);
+        registerMessage(PktEngraveGlass::new);
+        registerMessage(PktPerkGemModification::new);
+        registerMessage(PktRequestPerkSealAction::new);
+        registerMessage(PktRequestSeed::new);
+        registerMessage(PktRequestTeleport::new);
+        registerMessage(PktRotateTelescope::new);
+        registerMessage(PktUnlockPerk::new);
+        registerMessage(PktToggleClientOption::new);
+        registerMessage(PktRevokeGatewayAccess::new);
     }
 
     private static <T extends ASLoginPacket<T>> void registerLoginMessage(Supplier<T> pktSupplier, Supplier<T> makeLoginPacket) {

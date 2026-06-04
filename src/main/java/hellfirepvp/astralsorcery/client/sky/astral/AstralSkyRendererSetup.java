@@ -37,7 +37,8 @@ class AstralSkyRendererSetup {
         int scale = 64;
         int segments = 6;
         int width = segments * scale;
-        buf.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        // PORT (1.20.1): BatchedVertexList.batch() now owns begin()/end() (BufferBuilder#end returns an
+        // immutable RenderedBuffer); this consumer only emits vertices. A begin() here -> "Already building!".
 
         for (int x = -width; x <= width; x += scale) {
             for (int z = -width; z <= width; z += scale) {
@@ -57,7 +58,7 @@ class AstralSkyRendererSetup {
     }
 
     static void generateStars(BufferBuilder starBuffer, int amount, float sizeMultiplier) {
-        starBuffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        // PORT (1.20.1): BatchedVertexList.batch() owns begin()/end(); this consumer only emits vertices.
 
         for (int i = 0; i < amount; ++i) { //Amount of stars.
             double x = -1F + RAND.nextFloat() * 2F;
