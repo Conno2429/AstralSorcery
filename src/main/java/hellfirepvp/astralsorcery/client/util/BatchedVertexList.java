@@ -12,6 +12,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.GameRenderer;
@@ -66,9 +67,14 @@ public class BatchedVertexList {
         VertexBuffer.unbind();
     }
 
-    // PORT (1.20.1): the fixed-function pipeline is gone; VBO rendering binds an explicit core shader.
-    // Only DefaultVertexFormat.POSITION is batched here (AstralSkyRenderer); extend if other formats appear.
+    // PORT (1.20.1): the fixed-function pipeline is gone; VBO rendering binds an explicit core shader
+    // matching the batched vertex format (AstralSkyRenderer batches POSITION for the sky/horizon and
+    // POSITION_TEX for the star lists). The caller is responsible for binding the texture (via
+    // RenderSystem.setShaderTexture / AbstractRenderableTexture#bindTexture) before render() for textured formats.
     private ShaderInstance selectShader() {
+        if (this.vFormat == DefaultVertexFormat.POSITION_TEX) {
+            return GameRenderer.getPositionTexShader();
+        }
         return GameRenderer.getPositionShader();
     }
 

@@ -8,16 +8,16 @@
 
 package hellfirepvp.astralsorcery.client.event;
 
+import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.data.config.entry.RenderingConfig;
 import hellfirepvp.astralsorcery.client.sky.ChainingSkyRenderer;
 import hellfirepvp.astralsorcery.common.constellation.SkyHandler;
 import hellfirepvp.astralsorcery.common.constellation.world.WorldContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.client.world.DimensionRenderInfo;
-import net.minecraftforge.client.ISkyRenderHandler;
-import net.minecraftforge.client.event.EntityViewRenderEvent;
-import net.minecraftforge.client.event.RenderWorldLastEvent;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.fml.LogicalSide;
 
 /**
@@ -26,30 +26,38 @@ import net.minecraftforge.fml.LogicalSide;
  * Class: SkyRenderEventHandler
  * Created by HellFirePvP
  * Date: 12.01.2020 / 22:16
+ *
+ * PORT (1.20.1): Forge removed ISkyRenderHandler and DimensionSpecialEffects#get/setSkyRenderHandler,
+ * so the old "inject a ChainingSkyRenderer into the dimension's sky handler" approach (driven by
+ * RenderWorldLastEvent) is gone. The Astral sky is now drawn additively from RenderLevelStageEvent at
+ * the AFTER_SKY stage. The fog tint moved from EntityViewRenderEvent.FogColors to
+ * ViewportEvent.ComputeFogColor (same getters/setters).
  */
 public class SkyRenderEventHandler {
 
-    public static void onRender(RenderWorldLastEvent event) {
-        ClientWorld world = Minecraft.getInstance().world;
-        if (world != null && world.func_239132_a_().func_241683_c_() == DimensionRenderInfo.FogType.NORMAL) {
-            ISkyRenderHandler render = world.func_239132_a_().getSkyRenderHandler();
-            if (!(render instanceof ChainingSkyRenderer)) {
-                String strDimKey = world.getDimensionKey().getLocation().toString();
-                if (RenderingConfig.CONFIG.dimensionsWithSkyRendering.get().contains(strDimKey)) {
-                    world.func_239132_a_().setSkyRenderHandler(new ChainingSkyRenderer(world.func_239132_a_().getSkyRenderHandler()));
-                }
-            }
+    public static void onRenderLevelStage(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) {
+            return;
         }
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel world = mc.level;
+        if (world == null || world.effects().skyType() != DimensionSpecialEffects.SkyType.NORMAL) {
+            return;
+        }
+        String strDimKey = world.dimension().location().toString();
+        if (!RenderingConfig.CONFIG.dimensionsWithSkyRendering.get().contains(strDimKey)) {
+            return;
+        }
+        ChainingSkyRenderer.render((int) ClientScheduler.getClientTick(), event.getPartialTick(), event.getPoseStack(), world, mc);
     }
 
-    public static void onFog(EntityViewRenderEvent.FogColors event) {
-        ClientWorld world = Minecraft.getInstance().world;
+    public static void onFog(ViewportEvent.ComputeFogColor event) {
+        ClientLevel world = Minecraft.getInstance().level;
         if (world != null) {
-            String strDimKey = world.getDimensionKey().getLocation().toString();
-            if (world.func_239132_a_().func_241683_c_() == DimensionRenderInfo.FogType.NORMAL &&
+            String strDimKey = world.dimension().location().toString();
+            if (world.effects().skyType() == DimensionSpecialEffects.SkyType.NORMAL &&
                     RenderingConfig.CONFIG.dimensionsWithSkyRendering.get().contains(strDimKey) &&
-                    !RenderingConfig.CONFIG.dimensionsWithOnlyConstellationRendering.get().contains(strDimKey) &&
-                    world.func_239132_a_().getSkyRenderHandler() instanceof ChainingSkyRenderer) {
+                    !RenderingConfig.CONFIG.dimensionsWithOnlyConstellationRendering.get().contains(strDimKey)) {
 
                 WorldContext ctx = SkyHandler.getContext(world, LogicalSide.CLIENT);
 
