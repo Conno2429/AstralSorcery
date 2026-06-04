@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
+import hellfirepvp.astralsorcery.client.render.tile.*;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.tile.*;
 import hellfirepvp.astralsorcery.common.tile.altar.*;
@@ -16,6 +17,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegisterEvent;
@@ -85,14 +89,26 @@ public class RegistryTileEntities {
     }
 
     // PORT (1.20.1): client renderer binding moved from ClientRegistry.bindTileEntityRenderer to
-    // EntityRenderersEvent.RegisterRenderers (client dist), and the RenderX classes are not yet in
-    // the build. Re-port under the client subsystem once those land.
-    /*
+    // EntityRenderersEvent.RegisterRenderers (client dist). @OnlyIn(Dist.CLIENT) lets Forge's runtime dist
+    // cleaner strip this on the dedicated server, so the client-only RenderX imports never load there.
     @OnlyIn(Dist.CLIENT)
     public static void initClient(EntityRenderersEvent.RegisterRenderers event) {
-        // event.registerBlockEntityRenderer(ALTAR, RenderAltar::new); ...
+        event.registerBlockEntityRenderer(ALTAR, RenderAltar::new);
+        event.registerBlockEntityRenderer(ATTUNEMENT_ALTAR, RenderAttunementAltar::new);
+        event.registerBlockEntityRenderer(CHALICE, RenderChalice::new);
+        event.registerBlockEntityRenderer(COLLECTOR_CRYSTAL, RenderCollectorCrystal::new);
+        event.registerBlockEntityRenderer(INFUSER, RenderInfuser::new);
+        event.registerBlockEntityRenderer(LENS, RenderLens::new);
+        event.registerBlockEntityRenderer(OBSERVATORY, RenderObservatory::new);
+        event.registerBlockEntityRenderer(PRISM, RenderPrism::new);
+        event.registerBlockEntityRenderer(REFRACTION_TABLE, RenderRefractionTable::new);
+        event.registerBlockEntityRenderer(RITUAL_PEDESTAL, RenderRitualPedestal::new);
+        event.registerBlockEntityRenderer(SPECTRAL_RELAY, RenderSpectralRelay::new);
+        event.registerBlockEntityRenderer(TELESCOPE, RenderTelescope::new);
+        event.registerBlockEntityRenderer(WELL, RenderWell::new);
+        event.registerBlockEntityRenderer(TRANSLUCENT_BLOCK, RenderTileFakedState::new);
+        event.registerBlockEntityRenderer(TREE_BEACON_COMPONENT, RenderTileFakedState::new);
     }
-    */
 
     private static <T extends BlockEntity> BlockEntityType<T> registerTile(Class<T> tileClass,
                                                                            BlockEntityType.BlockEntitySupplier<T> supplier,

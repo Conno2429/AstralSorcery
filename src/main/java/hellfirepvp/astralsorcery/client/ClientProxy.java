@@ -133,9 +133,7 @@ public class ClientProxy extends CommonProxy {
         modEventBus.addListener(RegistryBlocks::registerColors);
         modEventBus.addListener(RegistryKeyBindings::onRegisterKeyMappings);
         modEventBus.addListener(RegistryEntities::initClient);
-        // PORT (1.20.1): RegistryTileEntities.initClient is still gated (its block-entity RenderX renderers
-        // are out of build) — re-add this listener once the tile-render subsystem lands.
-        //modEventBus.addListener(RegistryTileEntities::initClient);
+        modEventBus.addListener(RegistryTileEntities::initClient);
         modEventBus.addListener(this::onAddLayers);
         modEventBus.addListener(this::onRegisterClientReloadListeners);
         modEventBus.addListener(this::onClientSetup);
