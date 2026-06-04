@@ -20,11 +20,10 @@ import hellfirepvp.astralsorcery.common.util.MiscUtils;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.RegistryKey;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.DimensionType;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 
 import java.awt.*;
@@ -56,22 +55,22 @@ public class LightbeamRenderHelper implements ITickHandler {
         ticksExisted++;
         if (ticksExisted % 48 == 0) {
             ticksExisted = 0;
-            Entity rView = Minecraft.getInstance().getRenderViewEntity();
+            Entity rView = Minecraft.getInstance().getCameraEntity();
             if (rView == null) {
                 rView = Minecraft.getInstance().player;
             }
             if (rView != null) {
                 Entity renderView = rView;
-                RegistryKey<World> dimKey = renderView.getEntityWorld().getDimensionKey();
+                ResourceKey<Level> dimKey = renderView.level().dimension();
 
                 SyncDataHolder.executeClient(SyncDataHolder.DATA_LIGHT_CONNECTIONS, ClientLightConnections.class, (data) -> {
                     for (Map.Entry<BlockPos, Set<BlockPos>> entry : data.getClientConnections(dimKey).entrySet()) {
 
                         BlockPos at = entry.getKey();
-                        if (renderView.getDistanceSq(at.getX(), at.getY(), at.getZ()) <= RenderingConfig.CONFIG.getMaxEffectRenderDistanceSq()) {
+                        if (renderView.distanceToSqr(at.getX(), at.getY(), at.getZ()) <= RenderingConfig.CONFIG.getMaxEffectRenderDistanceSq()) {
                             Vector3 source = new Vector3(at).add(0.5, 0.5, 0.5);
                             Color overlay = null;
-                            TileLens lens = MiscUtils.getTileAt(renderView.getEntityWorld(), at, TileLens.class, true);
+                            TileLens lens = MiscUtils.getTileAt(renderView.level(), at, TileLens.class, true);
                             if (lens != null) {
                                 if (lens.getColorType() != null) {
                                     overlay = lens.getColorType().getColor();
