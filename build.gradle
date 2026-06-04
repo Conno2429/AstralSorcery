@@ -1081,6 +1081,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/block/base/BlockCrystalContainer.java'
     include 'hellfirepvp/astralsorcery/common/block/base/BlockInventory.java'
     include 'hellfirepvp/astralsorcery/common/event/handler/EventHandlerInteract.java'
+    include 'hellfirepvp/astralsorcery/common/event/handler/EventHandlerMisc.java'
     include 'hellfirepvp/astralsorcery/common/perk/tree/PerkTreeConstellation.java'
     include 'hellfirepvp/astralsorcery/client/screen/journal/progression/JournalProgressionClusterMapping.java'
 
