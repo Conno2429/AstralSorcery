@@ -8,9 +8,14 @@
 
 package hellfirepvp.astralsorcery.common.integration;
 
+import hellfirepvp.astralsorcery.common.base.Mods;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fml.InterModComms;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
+import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.api.SlotTypeMessage;
+import top.theillusivec4.curios.api.SlotTypePreset;
 
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -24,18 +29,28 @@ import java.util.function.Predicate;
  */
 public class IntegrationCurios {
 
-    // PORT (1.20.1): Curios integration STUBBED to keep the build self-contained — the Curios
-    // compileOnly dep (top.theillusivec4.curios:curios-forge:*+1.20.1) is intentionally not yet
-    // enabled, and the Curios 5.x API dropped CuriosApi#getCuriosHelper(). Both entry points are
-    // runtime-gated by Mods.CURIOS.executeIfPresent in CommonProxy, so absent Curios these never
-    // run. Re-implement against the real API in the integration phase: initIMC registers the
-    // NECKLACE slot via InterModComms, getCurio finds an equipped curio matching the predicate.
+    // NOTE: this class references the Curios API (top.theillusivec4.curios.*), provided as a
+    // compileOnly dep. It is ONLY ever entered through Mods.CURIOS.executeIfPresent (see
+    // CommonProxy / AmuletEnchantmentHelper), so it is never class-loaded when Curios is absent.
+    // Curios 5.x dropped CuriosApi#getCuriosHelper(); the equivalent is now
+    // getCuriosInventory(entity) -> ICuriosItemHandler#findFirstCurio(predicate).
+
+    // The IMC SlotTypeMessage/SlotTypePreset path is deprecated-for-removal in Curios 5.x
+    // (still functional in 5.14.1). The modern replacement is a datapack slot definition at
+    // data/curios/slots/necklace.json; migrate there if a future Curios drops IMC slot reg.
+    @SuppressWarnings("removal")
     public static void initIMC() {
-        // no-op until the Curios dependency is wired in (see class note)
+        InterModComms.sendTo(Mods.CURIOS.getModId(), SlotTypeMessage.REGISTER_TYPE,
+                () -> SlotTypePreset.NECKLACE.getMessageBuilder().build());
     }
 
     public static Optional<ImmutableTriple<String, Integer, ItemStack>> getCurio(Player player, Predicate<ItemStack> match) {
-        return Optional.empty();
+        return CuriosApi.getCuriosInventory(player).resolve()
+                .flatMap(handler -> handler.findFirstCurio(match))
+                .map(result -> new ImmutableTriple<>(
+                        result.slotContext().identifier(),
+                        result.slotContext().index(),
+                        result.stack()));
     }
 
 }
