@@ -357,10 +357,20 @@ public class RenderingUtils {
         //1.20.1: ItemEntity#age is public (no AT needed); hoverStart->final bobOffs (left default);
         //ReflectionHelper.setSkipItemPhysicsRender dropped. EntityRenderDispatcher#render translates the
         //PoseStack by (x,y,z) internally, so the offset is applied there (matching the 1.16 renderEntityStatic).
-        ItemEntity ei = new ItemEntity(Minecraft.getInstance().level, x, y, z, stack);
-        ei.age = age;
-        Minecraft.getInstance().getEntityRenderDispatcher().render(ei, x, y, z, 0F, pTicks, renderStack, buffers, combinedLight);
+        // PORT (1.20.1): reuse a single ItemEntity instead of allocating one per frame. ItemEntity#bobOffs is
+        // a final per-entity random spin phase; a fresh entity every frame re-randomised the rotation each
+        // frame, making the rendered item (e.g. the well's catalyst crystal) flicker / spin wildly. Reusing it
+        // keeps bobOffs stable, giving the smooth age-based vanilla item spin.
+        Level level = Minecraft.getInstance().level;
+        if (sharedRenderItemEntity == null || sharedRenderItemEntity.level() != level) {
+            sharedRenderItemEntity = new ItemEntity(level, x, y, z, stack);
+        }
+        sharedRenderItemEntity.setItem(stack);
+        sharedRenderItemEntity.age = age;
+        Minecraft.getInstance().getEntityRenderDispatcher().render(sharedRenderItemEntity, x, y, z, 0F, pTicks, renderStack, buffers, combinedLight);
     }
+
+    private static ItemEntity sharedRenderItemEntity = null;
 
     public static void renderItemStackGUI(PoseStack renderStack, ItemStack stack, @Nullable String alternativeText) {
         renderStack.pushPose();
