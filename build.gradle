@@ -556,6 +556,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktDiscoverConstellation.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktToggleClientOption.java'
     include 'hellfirepvp/astralsorcery/common/network/play/client/PktPerkGemModification.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/client/PktUnlockPerk.java'
+    include 'hellfirepvp/astralsorcery/common/network/play/client/PktRequestPerkSealAction.java'
     include 'hellfirepvp/astralsorcery/common/network/login/server/PktLoginSyncDataHolder.java'
     include 'hellfirepvp/astralsorcery/common/network/login/server/PktLoginSyncGateway.java'
     include 'hellfirepvp/astralsorcery/common/network/login/server/PktLoginSyncPerkInformation.java'

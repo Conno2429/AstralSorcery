@@ -8,21 +8,21 @@
 
 package hellfirepvp.astralsorcery.common.network.play.client;
 
-import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournalPerkTree;
+// PORT: client-side perk-seal break/apply animation deferred — ScreenJournalPerkTree unported.
+// handleClient() is reduced to a no-op until the perk-tree journal screen lands;
+// the server-side seal logic (handle) is fully active.
 import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
 import hellfirepvp.astralsorcery.common.item.useables.ItemPerkSeal;
 import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.perk.AbstractPerk;
 import hellfirepvp.astralsorcery.common.perk.PerkTree;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.network.NetworkEvent;
 
 import javax.annotation.Nonnull;
 
@@ -74,16 +74,9 @@ public class PktRequestPerkSealAction extends ASPacket<PktRequestPerkSealAction>
             @Override
             @OnlyIn(Dist.CLIENT)
             public void handleClient(PktRequestPerkSealAction packet, NetworkEvent.Context context) {
-                Screen current = Minecraft.getInstance().currentScreen;
-                if (current instanceof ScreenJournalPerkTree) {
-                    PerkTree.PERK_TREE.getPerk(LogicalSide.CLIENT, packet.perkKey).ifPresent(perk -> {
-                        if (!packet.doSealing) {
-                            Minecraft.getInstance().enqueue(() -> ((ScreenJournalPerkTree) current).playSealBreakAnimation(perk));
-                        } else {
-                            Minecraft.getInstance().enqueue(() -> ((ScreenJournalPerkTree) current).playSealApplyAnimation(perk));
-                        }
-                    });
-                }
+                // PORT: perk-seal break/apply animation deferred until ScreenJournalPerkTree is ported.
+                // Re-add the playSealBreakAnimation()/playSealApplyAnimation() calls on the open
+                // perk-tree screen here.
             }
 
             @Override
@@ -94,7 +87,7 @@ public class PktRequestPerkSealAction extends ASPacket<PktRequestPerkSealAction>
                     }
 
                     PerkTree.PERK_TREE.getPerk(side, packet.perkKey).ifPresent(perk -> {
-                        PlayerEntity player = context.getSender();
+                        Player player = context.getSender();
                         if (packet.doSealing) {
                             if (ItemPerkSeal.useSeal(player, true) &&
                                     ResearchManager.applyPerkSeal(player, perk)) {

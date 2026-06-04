@@ -8,20 +8,20 @@
 
 package hellfirepvp.astralsorcery.common.network.play.client;
 
-import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournalPerkTree;
+// PORT: client-side perk-unlock animation deferred — ScreenJournalPerkTree unported.
+// handleClient() is reduced to a no-op until the perk-tree journal screen lands;
+// the server-side unlock logic (handle) is fully active.
 import hellfirepvp.astralsorcery.common.data.research.*;
 import hellfirepvp.astralsorcery.common.network.base.ASPacket;
 import hellfirepvp.astralsorcery.common.perk.AbstractPerk;
 import hellfirepvp.astralsorcery.common.perk.PerkTree;
 import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.network.NetworkEvent;
 
 import javax.annotation.Nonnull;
 
@@ -73,23 +73,15 @@ public class PktUnlockPerk extends ASPacket<PktUnlockPerk> {
             @Override
             @OnlyIn(Dist.CLIENT)
             public void handleClient(PktUnlockPerk packet, NetworkEvent.Context context) {
-                context.enqueueWork(() -> {
-                    if (packet.serverAccept) {
-                        PerkTree.PERK_TREE.getPerk(LogicalSide.CLIENT, packet.perkKey).ifPresent(perk -> {
-                            Screen current = Minecraft.getInstance().currentScreen;
-                            if (current instanceof ScreenJournalPerkTree) {
-                                Minecraft.getInstance().enqueue(() -> ((ScreenJournalPerkTree) current).playUnlockAnimation(perk));
-                            }
-                        });
-                    }
-                });
+                // PORT: perk-unlock animation deferred until ScreenJournalPerkTree is ported.
+                // Re-add the playUnlockAnimation() call on the open perk-tree screen here.
             }
 
             @Override
             public void handle(PktUnlockPerk packet, NetworkEvent.Context context, LogicalSide side) {
                 context.enqueueWork(() -> {
                     PerkTree.PERK_TREE.getPerk(side, packet.perkKey).ifPresent(perk -> {
-                        PlayerEntity player = context.getSender();
+                        Player player = context.getSender();
                         PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
                         if (prog.isValid()) {
                             PlayerPerkData perkData = prog.getPerkData();
