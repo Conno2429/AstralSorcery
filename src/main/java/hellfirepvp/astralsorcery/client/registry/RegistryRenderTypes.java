@@ -8,7 +8,6 @@
 
 package hellfirepvp.astralsorcery.client.registry;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.client.constellation.ConstellationRenderInfos;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
@@ -20,11 +19,10 @@ import hellfirepvp.astralsorcery.client.util.Blending;
 import hellfirepvp.astralsorcery.client.util.image.SkyImageGenerator;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
-import net.minecraft.client.renderer.RenderState;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import net.minecraft.util.Util;
 import org.lwjgl.opengl.GL11;
 
 import static hellfirepvp.astralsorcery.client.lib.RenderTypesAS.*;
@@ -48,7 +46,7 @@ public class RegistryRenderTypes {
     }
 
     private static void initEffectTypes() {
-        EFFECT_FX_GENERIC_PARTICLE = createType("effect_fx_generic_particle", DefaultVertexFormats.POSITION_COLOR_TEX,
+        EFFECT_FX_GENERIC_PARTICLE = createType("effect_fx_generic_particle", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_PARTICLE_SMALL)
                         .blend(Blending.DEFAULT)
@@ -56,7 +54,7 @@ public class RegistryRenderTypes {
                         .disableDepthMask()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_GENERIC_PARTICLE_DEPTH = createType("effect_fx_generic_particle_depth", DefaultVertexFormats.POSITION_COLOR_TEX,
+        EFFECT_FX_GENERIC_PARTICLE_DEPTH = createType("effect_fx_generic_particle_depth", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_PARTICLE_SMALL)
                         .blend(Blending.DEFAULT)
@@ -65,7 +63,7 @@ public class RegistryRenderTypes {
                         .disableDepth()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_GENERIC_PARTICLE_ATLAS = createType("effect_fx_generic_particle_atlas", DefaultVertexFormats.POSITION_COLOR_TEX,
+        EFFECT_FX_GENERIC_PARTICLE_ATLAS = createType("effect_fx_generic_particle_atlas", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.DEFAULT)
@@ -73,7 +71,7 @@ public class RegistryRenderTypes {
                         .disableDepthMask()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_LIGHTNING = createType("effect_fx_lightning", DefaultVertexFormats.POSITION_COLOR_TEX,
+        EFFECT_FX_LIGHTNING = createType("effect_fx_lightning", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_LIGHTNING_PART)
                         .blend(Blending.DEFAULT)
@@ -81,7 +79,7 @@ public class RegistryRenderTypes {
                         .disableDepthMask()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_LIGHTBEAM = createType("effect_fx_lightbeam", DefaultVertexFormats.POSITION_COLOR_TEX,
+        EFFECT_FX_LIGHTBEAM = createType("effect_fx_lightbeam", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_LIGHTBEAM)
                         .blend(Blending.ADDITIVE_ALPHA)
@@ -98,7 +96,7 @@ public class RegistryRenderTypes {
                         .disableDepthMask()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_BURST = createType("effect_fx_burst", DefaultVertexFormats.POSITION_COLOR_TEX,
+        EFFECT_FX_BURST = createType("effect_fx_burst", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.DEFAULT)
@@ -106,16 +104,7 @@ public class RegistryRenderTypes {
                         .disableDepthMask()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_DYNAMIC_TEXTURE_SPRITE = createType("effect_fx_dynamic_texture_sprite", DefaultVertexFormats.POSITION_COLOR_TEX,
-                RenderStateBuilder.builder()
-                        .altasTexture()
-                        .blend(Blending.DEFAULT)
-                        .alpha(0.0001F)
-                        .disableCull()
-                        .disableDepthMask()
-                        .particleShaderTarget()
-                        .build());
-        EFFECT_FX_TEXTURE_SPRITE = createType("effect_fx_texture_sprite", DefaultVertexFormats.POSITION_COLOR_TEX,
+        EFFECT_FX_DYNAMIC_TEXTURE_SPRITE = createType("effect_fx_dynamic_texture_sprite", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.DEFAULT)
@@ -124,7 +113,16 @@ public class RegistryRenderTypes {
                         .disableDepthMask()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_CUBE_OPAQUE_ATLAS = createType("effect_fx_cube_opaque_atlas", DefaultVertexFormats.POSITION_COLOR_TEX_LIGHTMAP,
+        EFFECT_FX_TEXTURE_SPRITE = createType("effect_fx_texture_sprite", DefaultVertexFormat.POSITION_COLOR_TEX,
+                RenderStateBuilder.builder()
+                        .altasTexture()
+                        .blend(Blending.DEFAULT)
+                        .alpha(0.0001F)
+                        .disableCull()
+                        .disableDepthMask()
+                        .particleShaderTarget()
+                        .build());
+        EFFECT_FX_CUBE_OPAQUE_ATLAS = createType("effect_fx_cube_opaque_atlas", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.DEFAULT)
@@ -133,7 +131,7 @@ public class RegistryRenderTypes {
                         .enableLighting()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_BLOCK_TRANSLUCENT = createType("effect_fx_block_translucent", DefaultVertexFormats.BLOCK,
+        EFFECT_FX_BLOCK_TRANSLUCENT = createType("effect_fx_block_translucent", DefaultVertexFormat.BLOCK,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.ADDITIVEDARK)
@@ -141,7 +139,7 @@ public class RegistryRenderTypes {
                         .disableCull()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_BLOCK_TRANSLUCENT_DEPTH = createType("effect_fx_block_translucent_depth", DefaultVertexFormats.BLOCK,
+        EFFECT_FX_BLOCK_TRANSLUCENT_DEPTH = createType("effect_fx_block_translucent_depth", DefaultVertexFormat.BLOCK,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.ADDITIVEDARK)
@@ -150,7 +148,7 @@ public class RegistryRenderTypes {
                         .disableDepth()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_CUBE_TRANSLUCENT_ATLAS = createType("effect_fx_cube_translucent_atlas", DefaultVertexFormats.POSITION_COLOR_TEX_LIGHTMAP,
+        EFFECT_FX_CUBE_TRANSLUCENT_ATLAS = createType("effect_fx_cube_translucent_atlas", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.ADDITIVEDARK)
@@ -159,7 +157,7 @@ public class RegistryRenderTypes {
                         .disableDepthMask()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_CUBE_TRANSLUCENT_ATLAS_DEPTH = createType("effect_fx_cube_translucent_atlas_depth", DefaultVertexFormats.POSITION_COLOR_TEX_LIGHTMAP,
+        EFFECT_FX_CUBE_TRANSLUCENT_ATLAS_DEPTH = createType("effect_fx_cube_translucent_atlas_depth", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.ADDITIVEDARK)
@@ -169,7 +167,7 @@ public class RegistryRenderTypes {
                         .particleShaderTarget()
                         .disableDepth()
                         .build());
-        EFFECT_FX_CUBE_AREA_OF_EFFECT = createType("effect_fx_cube_area_of_effect", DefaultVertexFormats.POSITION_COLOR_TEX_LIGHTMAP,
+        EFFECT_FX_CUBE_AREA_OF_EFFECT = createType("effect_fx_cube_area_of_effect", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_AREA_OF_EFFECT_CUBE)
                         .blend(Blending.DEFAULT)
@@ -178,7 +176,7 @@ public class RegistryRenderTypes {
                         .disableDepthMask()
                         .particleShaderTarget()
                         .build());
-        EFFECT_FX_COLOR_SPHERE = createType("effect_fx_color_sphere", DefaultVertexFormats.POSITION_COLOR, GL11.GL_TRIANGLES, 32768,
+        EFFECT_FX_COLOR_SPHERE = createType("effect_fx_color_sphere", DefaultVertexFormat.POSITION_COLOR, GL11.GL_TRIANGLES, 32768,
                 RenderStateBuilder.builder()
                         .blend(Blending.DEFAULT)
                         .disableTexture()
@@ -188,7 +186,7 @@ public class RegistryRenderTypes {
     }
 
     private static void initEffects() {
-        EFFECT_LIGHTRAY_FAN = createType("effect_lightray_fan", DefaultVertexFormats.POSITION_COLOR, GL11.GL_TRIANGLE_FAN, 32768,
+        EFFECT_LIGHTRAY_FAN = createType("effect_lightray_fan", DefaultVertexFormat.POSITION_COLOR, GL11.GL_TRIANGLE_FAN, 32768,
                 RenderStateBuilder.builder()
                         .blend(Blending.ADDITIVE_ALPHA)
                         .smoothShade()
@@ -196,14 +194,14 @@ public class RegistryRenderTypes {
                         .enableDiffuseLighting()
                         .build());
 
-        CONSTELLATION_WORLD_STAR = createType("effect_render_cst_star", DefaultVertexFormats.POSITION_COLOR_TEX,
+        CONSTELLATION_WORLD_STAR = createType("effect_render_cst_star", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_STAR_1)
                         .blend(Blending.DEFAULT)
                         .disableDepthMask()
                         .build());
 
-        CONSTELLATION_WORLD_CONNECTION = createType("effect_render_cst_connection", DefaultVertexFormats.POSITION_COLOR_TEX,
+        CONSTELLATION_WORLD_CONNECTION = createType("effect_render_cst_connection", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_STAR_CONNECTION)
                         .blend(Blending.DEFAULT)
@@ -231,7 +229,7 @@ public class RegistryRenderTypes {
     }
 
     private static void initGuiTypes() {
-        GUI_MISC_INFO_STAR = createType("gui_misc_info_star", DefaultVertexFormats.POSITION_TEX,
+        GUI_MISC_INFO_STAR = createType("gui_misc_info_star", DefaultVertexFormat.POSITION_TEX,
                 RenderStateBuilder.builder()
                         .texture(TexturesAS.TEX_STAR_1)
                         .blend(Blending.DEFAULT)
@@ -240,7 +238,7 @@ public class RegistryRenderTypes {
     }
 
     private static void initTERTypes() {
-        TER_WELL_LIQUID = createType("ter_well_liquid", DefaultVertexFormats.POSITION_COLOR_TEX,
+        TER_WELL_LIQUID = createType("ter_well_liquid", DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .altasTexture()
                         .blend(Blending.DEFAULT)
@@ -257,7 +255,7 @@ public class RegistryRenderTypes {
     }
 
     private static void initModels() {
-        MODEL_ATTUNEMENT_ALTAR = createType("model_attunement_altar", DefaultVertexFormats.ENTITY,
+        MODEL_ATTUNEMENT_ALTAR = createType("model_attunement_altar", DefaultVertexFormat.NEW_ENTITY,
                 RenderStateBuilder.builder()
                         .texture(AssetLibrary.loadTexture(AssetLoader.TextureLocation.BLOCKS, "entity", "attunement_altar"))
                         .enableLighting()
@@ -265,7 +263,7 @@ public class RegistryRenderTypes {
                         .enableOverlay()
                         .build());
 
-        MODEL_LENS_SOLID = createType("model_lens", DefaultVertexFormats.ENTITY,
+        MODEL_LENS_SOLID = createType("model_lens", DefaultVertexFormat.NEW_ENTITY,
                 RenderStateBuilder.builder()
                         .texture(AssetLibrary.loadTexture(AssetLoader.TextureLocation.BLOCKS, "entity", "lens_frame"))
                         .enableLighting()
@@ -273,7 +271,7 @@ public class RegistryRenderTypes {
                         .enableOverlay()
                         .build());
 
-        MODEL_LENS_GLASS = createType("model_lens_glass", DefaultVertexFormats.ENTITY,
+        MODEL_LENS_GLASS = createType("model_lens_glass", DefaultVertexFormat.NEW_ENTITY,
                 RenderStateBuilder.builder()
                         .texture(AssetLibrary.loadTexture(AssetLoader.TextureLocation.BLOCKS, "entity", "lens_frame"))
                         .blend(Blending.DEFAULT)
@@ -283,7 +281,7 @@ public class RegistryRenderTypes {
                         .enableOverlay()
                         .build());
 
-        MODEL_LENS_COLORED_SOLID = createType("model_lens_colored", DefaultVertexFormats.ENTITY,
+        MODEL_LENS_COLORED_SOLID = createType("model_lens_colored", DefaultVertexFormat.NEW_ENTITY,
                 RenderStateBuilder.builder()
                         .texture(AssetLibrary.loadTexture(AssetLoader.TextureLocation.BLOCKS, "entity", "lens_color"))
                         .enableLighting()
@@ -291,7 +289,7 @@ public class RegistryRenderTypes {
                         .enableOverlay()
                         .build());
 
-        MODEL_LENS_COLORED_GLASS = createType("model_lens_colored_glass", DefaultVertexFormats.ENTITY,
+        MODEL_LENS_COLORED_GLASS = createType("model_lens_colored_glass", DefaultVertexFormat.NEW_ENTITY,
                 RenderStateBuilder.builder()
                         .texture(AssetLibrary.loadTexture(AssetLoader.TextureLocation.BLOCKS, "entity", "lens_color"))
                         .blend(Blending.DEFAULT)
@@ -301,7 +299,7 @@ public class RegistryRenderTypes {
                         .enableOverlay()
                         .build());
 
-        MODEL_OBSERVATORY = createType("model_observatory", DefaultVertexFormats.ENTITY,
+        MODEL_OBSERVATORY = createType("model_observatory", DefaultVertexFormat.NEW_ENTITY,
                 RenderStateBuilder.builder()
                         .texture(AssetLibrary.loadTexture(AssetLoader.TextureLocation.BLOCKS, "entity", "observatory"))
                         .blend(Blending.DEFAULT)
@@ -311,7 +309,7 @@ public class RegistryRenderTypes {
                         .enableOverlay()
                         .build());
 
-        MODEL_REFRACTION_TABLE = createType("model_refraction_table", DefaultVertexFormats.ENTITY,
+        MODEL_REFRACTION_TABLE = createType("model_refraction_table", DefaultVertexFormat.NEW_ENTITY,
                 RenderStateBuilder.builder()
                         .texture(AssetLibrary.loadTexture(AssetLoader.TextureLocation.BLOCKS, "entity", "refraction_table"))
                         .enableLighting()
@@ -319,7 +317,7 @@ public class RegistryRenderTypes {
                         .enableOverlay()
                         .build());
 
-        MODEL_REFRACTION_TABLE_GLASS = createType("model_refraction_table_glass", DefaultVertexFormats.ENTITY,
+        MODEL_REFRACTION_TABLE_GLASS = createType("model_refraction_table_glass", DefaultVertexFormat.NEW_ENTITY,
                 RenderStateBuilder.builder()
                         .texture(AssetLibrary.loadTexture(AssetLoader.TextureLocation.BLOCKS, "entity", "refraction_table"))
                         .blend(Blending.DEFAULT)
@@ -329,7 +327,7 @@ public class RegistryRenderTypes {
                         .enableOverlay()
                         .build());
 
-        MODEL_TELESCOPE = createType("model_telescope", DefaultVertexFormats.ENTITY,
+        MODEL_TELESCOPE = createType("model_telescope", DefaultVertexFormat.NEW_ENTITY,
                 RenderStateBuilder.builder()
                         .texture(AssetLibrary.loadTexture(AssetLoader.TextureLocation.BLOCKS, "entity", "telescope"))
                         .blend(Blending.DEFAULT)
@@ -362,30 +360,53 @@ public class RegistryRenderTypes {
     }
 
     public static RenderType createDepthProjectionType(int zoom) {
-        return createType("player_starry_sky_layer", DefaultVertexFormats.POSITION_COLOR, GL11.GL_QUADS, 256, false, true,
+        // PORT (1.20.1): blocked on AssetLibrary#loadGeneratedResource, which is still deferred (needs the
+        // out-of-build GeneratedResource). Only reached from the still-OUT StarryLayerRenderer; restore the
+        // generated star-background texture + texturing state together with that class.
+        throw new UnsupportedOperationException("createDepthProjectionType: pending AssetLibrary#loadGeneratedResource port");
+        /*
+        return createType("player_starry_sky_layer", DefaultVertexFormat.POSITION_COLOR, GL11.GL_QUADS, 256, false, true,
                 RenderStateBuilder.builder()
                         .blend(Blending.ADDITIVE)
                         .texture(AssetLibrary.loadGeneratedResource(AstralSorcery.key("player_starry_sky_layer"), SkyImageGenerator::generateStarBackground, true))
                         .alpha(0.001F)
                         .vanillaBuilder()
-                        .texturing(new IdentityProjectionModelTexturingState(zoom))
-                        .build(false));
+                        .setTexturingState(new IdentityProjectionModelTexturingState(zoom))
+                        .createCompositeState(false));
+        */
     }
 
-    private static RenderType createType(String name, VertexFormat vertexFormat, RenderType.State state) {
+    private static RenderType createType(String name, VertexFormat vertexFormat, RenderType.CompositeState state) {
         return createType(name, vertexFormat, GL11.GL_QUADS, 32768, state);
     }
 
-    private static RenderType createType(String name, VertexFormat vertexFormat, int glDrawMode, int bufferSize, RenderType.State state) {
+    private static RenderType createType(String name, VertexFormat vertexFormat, int glDrawMode, int bufferSize, RenderType.CompositeState state) {
         return createType(name, vertexFormat, glDrawMode, bufferSize, false, false, state);
     }
 
-    private static RenderType createType(String name, VertexFormat vertexFormat, int glDrawMode, int bufferSize, boolean usesDelegateDrawing, boolean sortVertices, RenderType.State state) {
-        return RenderType.makeType(AstralSorcery.key(name).toString(), vertexFormat, glDrawMode, bufferSize, usesDelegateDrawing, sortVertices, state);
+    private static RenderType createType(String name, VertexFormat vertexFormat, int glDrawMode, int bufferSize, boolean usesDelegateDrawing, boolean sortVertices, RenderType.CompositeState state) {
+        return RenderType.create(AstralSorcery.key(name).toString(), vertexFormat, glModeToVertexMode(glDrawMode), bufferSize, usesDelegateDrawing, sortVertices, state);
+    }
+
+    // PORT (1.20.1): RenderType.makeType took a raw GL primitive-mode int; create() takes a VertexFormat.Mode.
+    private static VertexFormat.Mode glModeToVertexMode(int glDrawMode) {
+        switch (glDrawMode) {
+            case GL11.GL_TRIANGLES:
+                return VertexFormat.Mode.TRIANGLES;
+            case GL11.GL_TRIANGLE_FAN:
+                return VertexFormat.Mode.TRIANGLE_FAN;
+            case GL11.GL_TRIANGLE_STRIP:
+                return VertexFormat.Mode.TRIANGLE_STRIP;
+            case GL11.GL_LINES:
+                return VertexFormat.Mode.LINES;
+            case GL11.GL_QUADS:
+            default:
+                return VertexFormat.Mode.QUADS;
+        }
     }
 
     private static RenderType createConstellationBackgroundType(IConstellation cst, AbstractRenderableTexture tex) {
-        RenderType rType = createType("constellation_background_" + cst.getSimpleName(), DefaultVertexFormats.POSITION_COLOR_TEX,
+        RenderType rType = createType("constellation_background_" + cst.getSimpleName(), DefaultVertexFormat.POSITION_COLOR_TEX,
                 RenderStateBuilder.builder()
                         .texture(tex)
                         .blend(Blending.DEFAULT)
@@ -396,31 +417,16 @@ public class RegistryRenderTypes {
         return rType;
     }
 
-    private static class IdentityProjectionModelTexturingState extends RenderState.TexturingState {
+    private static class IdentityProjectionModelTexturingState extends RenderStateShard.TexturingStateShard {
 
         private final int zoom;
 
         public IdentityProjectionModelTexturingState(int zoom) {
-            super(AstralSorcery.key("depth_projection_texturing_" + zoom).toString(), () -> {
-                float movementV = ((float) (Util.milliTime() % 200000L) / 200000.0F);
-
-                RenderSystem.matrixMode(GL11.GL_TEXTURE);
-                RenderSystem.pushMatrix();
-                RenderSystem.loadIdentity();
-                RenderSystem.translatef(0.5F, 0.5F, 0.0F);
-                RenderSystem.scalef(0.25F, 0.25F, 1.0F);
-                RenderSystem.translatef(17.0F / zoom, (2.0F + zoom / 1.5F) * movementV, 0.0F);
-                RenderSystem.rotatef(((zoom * zoom) * 4321.0F + zoom * 9.0F) * 2.0F, 0.0F, 0.0F, 1.0F);
-                RenderSystem.scalef(4.5F - zoom / 4.0F, 4.5F - zoom / 4.0F, 1.0F);
-                RenderSystem.mulTextureByProjModelView();
-                RenderSystem.matrixMode(GL11.GL_MODELVIEW);
-                RenderSystem.setupEndPortalTexGen();
-            }, () -> {
-                RenderSystem.matrixMode(GL11.GL_TEXTURE);
-                RenderSystem.popMatrix();
-                RenderSystem.matrixMode(GL11.GL_MODELVIEW);
-                RenderSystem.clearTexGen();
-            });
+            // PORT (1.20.1): the original animated star-field used the fixed-function texture matrix stack
+            // (RenderSystem.matrixMode/pushMatrix/translatef/mulTextureByProjModelView/setupEndPortalTexGen),
+            // all removed with the GL fixed-function pipeline in 1.17. Reproducing it requires a custom core
+            // shader; left as a no-op texturing shard so the render type still composes (static star layer).
+            super(AstralSorcery.key("depth_projection_texturing_" + zoom).toString(), () -> {}, () -> {});
             this.zoom = zoom;
         }
 
