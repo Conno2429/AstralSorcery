@@ -111,10 +111,7 @@ public class RegistryItems {
         STARDUST = registerItem(new ItemStardust());
         CHISEL = registerItem(new ItemChisel());
 
-        // PORT (1.20.1): the 3 items still gated on un-ported deps (kept out of build.gradle) are
-        // left commented inline below; everything else registers through RegisterEvent on the
-        // vanilla ITEM registry now.
-        //STARMETAL_INGOT = registerItem(new ItemStarmetalIngot());
+        STARMETAL_INGOT = registerItem(new ItemStarmetalIngot());
 
         PERK_GEM_SKY = registerItem(new ItemPerkGemSky());
         PERK_GEM_DAY = registerItem(new ItemPerkGemDay());

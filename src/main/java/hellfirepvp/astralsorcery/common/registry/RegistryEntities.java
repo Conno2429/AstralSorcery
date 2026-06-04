@@ -18,6 +18,7 @@ import hellfirepvp.astralsorcery.common.entity.EntityIlluminationSpark;
 import hellfirepvp.astralsorcery.common.entity.EntityNocturnalSpark;
 import hellfirepvp.astralsorcery.common.entity.EntitySpectralTool;
 import hellfirepvp.astralsorcery.common.entity.item.EntityCrystal;
+import hellfirepvp.astralsorcery.common.entity.item.EntityStarmetal;
 import hellfirepvp.astralsorcery.common.entity.item.EntityItemExplosionResistant;
 import hellfirepvp.astralsorcery.common.entity.item.EntityItemHighlighted;
 import hellfirepvp.astralsorcery.common.entity.technical.EntityGrapplingHook;
@@ -130,9 +131,6 @@ public class RegistryEntities {
                         .clientTrackingRange(16)
                         .setCustomClientFactory((spawnEntity, world) -> new EntityCrystal(ITEM_CRYSTAL, world))
                         .sized(0.5F, 0.5F));
-        // PORT (1.20.1): EntityStarmetal + its ITEM_STARMETAL_INGOT holder are not yet in the build
-        // (ItemStarmetalIngot arm still OUT). Re-add this registration + the renderer line once they land.
-        /*
         ITEM_STARMETAL_INGOT = register("item_starmetal",
                 EntityType.Builder.of(EntityStarmetal.factoryStarmetalIngot(), MobCategory.MISC)
                         .noSummon()
@@ -141,7 +139,6 @@ public class RegistryEntities {
                         .clientTrackingRange(16)
                         .setCustomClientFactory((spawnEntity, world) -> new EntityStarmetal(ITEM_STARMETAL_INGOT, world))
                         .sized(0.5F, 0.5F));
-        */
         OBSERVATORY_HELPER = register("observatory_helper",
                 EntityType.Builder.of(EntityObservatoryHelper.factory(), MobCategory.MISC)
                         .noSummon()
@@ -177,7 +174,7 @@ public class RegistryEntities {
         event.registerEntityRenderer(ITEM_HIGHLIGHT, new RenderEntityItemHighlighted.Factory());
         event.registerEntityRenderer(ITEM_EXPLOSION_RESISTANT, new RenderEntityItemHighlighted.Factory());
         event.registerEntityRenderer(ITEM_CRYSTAL, new RenderEntityItemHighlighted.Factory());
-        // PORT (1.20.1): ITEM_STARMETAL_INGOT renderer (ItemEntityRenderer::new) deferred with EntityStarmetal.
+        event.registerEntityRenderer(ITEM_STARMETAL_INGOT, net.minecraft.client.renderer.entity.ItemEntityRenderer::new);
 
         event.registerEntityRenderer(OBSERVATORY_HELPER, new RenderEntityEmpty.Factory());
         event.registerEntityRenderer(GRAPPLING_HOOK, new RenderEntityGrapplingHook.Factory());

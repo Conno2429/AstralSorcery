@@ -42,8 +42,7 @@ public class ItemsAS {
     public static ItemStardust STARDUST;
     public static ItemChisel CHISEL;
 
-    // PORT (1.20.1): OUT — gated on deps not yet in the build cut (kept out of build.gradle too).
-    //public static ItemStarmetalIngot STARMETAL_INGOT;
+    public static ItemStarmetalIngot STARMETAL_INGOT;
 
     public static ItemPerkGemSky PERK_GEM_SKY;
     public static ItemPerkGemDay PERK_GEM_DAY;
