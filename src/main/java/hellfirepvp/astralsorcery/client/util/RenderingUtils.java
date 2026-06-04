@@ -272,11 +272,29 @@ public class RenderingUtils {
     }
 
     public static <R> R draw(VertexFormat.Mode drawMode, VertexFormat format, Function<BufferBuilder, R> fn) {
+        // PORT (1.20.1): immediate-mode draws need a core shader matching the vertex format (the old
+        // fixed-function pipeline is gone). Set it here so callers (GUI rects, sky, effects) don't each
+        // have to. Textures still come from RenderSystem.setShaderTexture / AbstractRenderableTexture#bindTexture.
+        RenderSystem.setShader(shaderForFormat(format));
         BufferBuilder buf = Tesselator.getInstance().getBuilder();
         buf.begin(drawMode, format);
         R result = fn.apply(buf);
         finishDrawing(buf);
         return result;
+    }
+
+    private static java.util.function.Supplier<net.minecraft.client.renderer.ShaderInstance> shaderForFormat(VertexFormat format) {
+        if (format == DefaultVertexFormat.POSITION) {
+            return GameRenderer::getPositionShader;
+        }
+        if (format == DefaultVertexFormat.POSITION_TEX) {
+            return GameRenderer::getPositionTexShader;
+        }
+        if (format == DefaultVertexFormat.POSITION_COLOR) {
+            return GameRenderer::getPositionColorShader;
+        }
+        // POSITION_COLOR_TEX (the GUI / most effect immediate draws) and anything else.
+        return GameRenderer::getPositionColorTexShader;
     }
 
     public static void finishDrawing(BufferBuilder buf) {

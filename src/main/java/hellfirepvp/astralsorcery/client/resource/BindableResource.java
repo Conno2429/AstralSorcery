@@ -84,7 +84,11 @@ public class BindableResource extends AbstractRenderableTexture.Full implements 
         if (this.resource == null) {
             return;
         }
-        RenderSystem.bindTexture(this.resource.getId());
+        // PORT (1.20.1): a raw RenderSystem.bindTexture(id) is invisible to the core shader pipeline — the
+        // shader samples Sampler0 from RenderSystem's shader-texture slots, not the legacy bound texture.
+        // Point Sampler0 at this texture so immediate-mode draws (GUI) and RenderType TextureStateShards
+        // actually sample it instead of whatever stale texture was last set.
+        RenderSystem.setShaderTexture(0, this.resource.getId());
     }
 
     @Override
