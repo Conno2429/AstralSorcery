@@ -8,32 +8,27 @@
 
 package hellfirepvp.astralsorcery.common.integration.jei;
 
-import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.matrix.MatrixStack;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.recipe.WellLiquefaction;
 import hellfirepvp.astralsorcery.common.integration.IntegrationJEI;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.gui.IRecipeLayout;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
-import mezz.jei.api.gui.ingredient.IGuiFluidStackGroup;
-import mezz.jei.api.gui.ingredient.IGuiItemStackGroup;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.ingredients.IIngredients;
-import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.FluidAttributes;
-import net.minecraftforge.fluids.FluidStack;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fluids.FluidType;
 
-import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 /**
  * This class is part of the Astral Sorcery Mod
  * The complete source code for this mod can be found on github.
- * Class: CategoryInfuser
+ * Class: CategoryWell
  * Created by HellFirePvP
  * Date: 05.09.2020 / 12:37
  */
@@ -44,12 +39,7 @@ public class CategoryWell extends JEICategory<WellLiquefaction> {
     public CategoryWell(IGuiHelper guiHelper) {
         super(IntegrationJEI.CATEGORY_WELL);
         this.background = guiHelper.createDrawable(AstralSorcery.key("textures/gui/jei/lightwell.png"), 0, 0, 116, 54);
-        this.icon = guiHelper.createDrawableIngredient(new ItemStack(BlocksAS.WELL));
-    }
-
-    @Override
-    public Class<? extends WellLiquefaction> getRecipeClass() {
-        return WellLiquefaction.class;
+        this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlocksAS.WELL));
     }
 
     @Override
@@ -63,8 +53,8 @@ public class CategoryWell extends JEICategory<WellLiquefaction> {
     }
 
     @Override
-    public void draw(WellLiquefaction recipe, MatrixStack renderStack, double mouseX, double mouseY) {
-        this.icon.draw(renderStack, 46, 20);
+    public void draw(WellLiquefaction recipe, mezz.jei.api.gui.ingredient.IRecipeSlotsView slotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+        this.icon.draw(guiGraphics, 46, 20);
     }
 
     @Override
@@ -73,26 +63,11 @@ public class CategoryWell extends JEICategory<WellLiquefaction> {
     }
 
     @Override
-    public void setIngredients(WellLiquefaction wellLiquefaction, IIngredients ingredients) {
-        ImmutableList.Builder<List<FluidStack>> fluidOutputs = ImmutableList.builder();
-        ImmutableList.Builder<List<ItemStack>> itemInputs = ImmutableList.builder();
-
-        itemInputs.add(ingredientStacks(wellLiquefaction.getInput()));
-        fluidOutputs.add(Collections.singletonList(new FluidStack(wellLiquefaction.getFluidOutput(), FluidAttributes.BUCKET_VOLUME)));
-
-        ingredients.setInputLists(VanillaTypes.ITEM, itemInputs.build());
-        ingredients.setOutputLists(VanillaTypes.FLUID, fluidOutputs.build());
-    }
-
-    @Override
-    public void setRecipe(IRecipeLayout recipeLayout, WellLiquefaction wellLiquefaction, IIngredients ingredients) {
-        IGuiItemStackGroup itemStacks = recipeLayout.getItemStacks();
-        IGuiFluidStackGroup fluidStacks = recipeLayout.getFluidStacks();
-
-        itemStacks.init(0, true, 2, 18);
-        initFluidOutput(fluidStacks, 1, 94, 18);
-
-        itemStacks.set(ingredients);
-        fluidStacks.set(ingredients);
+    public void setRecipe(IRecipeLayoutBuilder builder, WellLiquefaction recipe, IFocusGroup focuses) {
+        builder.addSlot(RecipeIngredientRole.INPUT, 2 + 1, 18 + 1)
+                .addItemStacks(ingredientStacks(recipe.getInput()));
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 94 + 1, 18 + 1)
+                .addFluidStack(recipe.getFluidOutput(), FluidType.BUCKET_VOLUME)
+                .setFluidRenderer(1000, false, 16, 16);
     }
 }

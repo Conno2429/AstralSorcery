@@ -8,19 +8,18 @@
 
 package hellfirepvp.astralsorcery.common.crafting.recipe.interaction.jei;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import hellfirepvp.astralsorcery.client.util.LightmapUtil;
 import hellfirepvp.astralsorcery.common.crafting.recipe.LiquidInteraction;
 import hellfirepvp.astralsorcery.common.crafting.recipe.interaction.InteractionResult;
 import hellfirepvp.astralsorcery.common.crafting.recipe.interaction.ResultSpawnEntity;
-import mezz.jei.api.gui.IRecipeLayout;
-import mezz.jei.api.ingredients.IIngredients;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.IRenderTypeBuffer;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.vector.Vector3f;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -32,39 +31,34 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  * Date: 31.10.2020 / 14:51
  */
 public class JEIHandlerSpawnEntity extends JEIInteractionResultHandler {
+
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void addToRecipeLayout(IRecipeLayout recipeLayout, LiquidInteraction recipe, IIngredients ingredients) {
-
+    public void addToRecipe(IRecipeLayoutBuilder builder, LiquidInteraction recipe) {
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void addToRecipeIngredients(LiquidInteraction recipe, IIngredients ingredients) {
-
-    }
-
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public void drawRecipe(LiquidInteraction recipe, MatrixStack renderStack, double mouseX, double mouseY) {
+    public void drawRecipe(LiquidInteraction recipe, GuiGraphics guiGraphics, double mouseX, double mouseY) {
         InteractionResult result = recipe.getResult();
         if (!(result instanceof ResultSpawnEntity)) {
             return;
         }
-        Entity le = ((ResultSpawnEntity) result).getEntityType().create(Minecraft.getInstance().world);
+        Entity le = ((ResultSpawnEntity) result).getEntityType().create(Minecraft.getInstance().level);
         if (!(le instanceof LivingEntity)) {
             return;
         }
 
-        renderStack.push();
-        renderStack.translate(55, 35, 500);
-        renderStack.scale(15, 15, 15);
-        renderStack.rotate(Vector3f.XP.rotationDegrees(180));
-        renderStack.rotate(Vector3f.YP.rotationDegrees(145));
-        IRenderTypeBuffer.Impl buffer = IRenderTypeBuffer.getImpl(Tessellator.getInstance().getBuffer());
-        Minecraft.getInstance().getRenderManager()
-                .renderEntityStatic(le, 0, 0, 0, 0, 0, renderStack, buffer, LightmapUtil.getPackedFullbrightCoords());
-        buffer.finish();
-        renderStack.pop();
+        PoseStack pose = guiGraphics.pose();
+        pose.pushPose();
+        pose.translate(55, 35, 500);
+        pose.scale(15, 15, 15);
+        pose.mulPose(Axis.XP.rotationDegrees(180));
+        pose.mulPose(Axis.YP.rotationDegrees(145));
+        MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
+        Minecraft.getInstance().getEntityRenderDispatcher()
+                .render(le, 0, 0, 0, 0, 0, pose, buffer, LightmapUtil.getPackedFullbrightCoords());
+        buffer.endBatch();
+        pose.popPose();
     }
 }

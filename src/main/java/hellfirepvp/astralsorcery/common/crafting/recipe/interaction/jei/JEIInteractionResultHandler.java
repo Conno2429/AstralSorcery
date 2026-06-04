@@ -8,10 +8,9 @@
 
 package hellfirepvp.astralsorcery.common.crafting.recipe.interaction.jei;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
 import hellfirepvp.astralsorcery.common.crafting.recipe.LiquidInteraction;
-import mezz.jei.api.gui.IRecipeLayout;
-import mezz.jei.api.ingredients.IIngredients;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -21,16 +20,17 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  * Class: JEIInteractionResultHandler
  * Created by HellFirePvP
  * Date: 31.10.2020 / 14:47
+ *
+ * PORT (1.20.1): JEI 9+ merged setIngredients + setRecipe into a single
+ * setRecipe(IRecipeLayoutBuilder, ...). The old addToRecipeLayout/addToRecipeIngredients
+ * pair is collapsed into addToRecipe(builder, recipe); drawRecipe takes a GuiGraphics.
  */
 public abstract class JEIInteractionResultHandler {
 
     @OnlyIn(Dist.CLIENT)
-    public abstract void addToRecipeLayout(IRecipeLayout recipeLayout, LiquidInteraction recipe, IIngredients ingredients);
+    public abstract void addToRecipe(IRecipeLayoutBuilder builder, LiquidInteraction recipe);
 
     @OnlyIn(Dist.CLIENT)
-    public abstract void addToRecipeIngredients(LiquidInteraction recipe, IIngredients ingredients);
-
-    @OnlyIn(Dist.CLIENT)
-    public abstract void drawRecipe(LiquidInteraction recipe, MatrixStack renderStack, double mouseX, double mouseY);
+    public abstract void drawRecipe(LiquidInteraction recipe, GuiGraphics guiGraphics, double mouseX, double mouseY);
 
 }
