@@ -37,7 +37,12 @@ public class BindableResource extends AbstractRenderableTexture.Full implements 
     }
 
     BindableResource(String path) {
-        this(AstralSorcery.key(path.replaceAll("[^a-zA-Z0-9\\.\\-]", "_")));
+        // PORT (1.20.1): the key must BE the texture's real ResourceLocation. The old code sanitized the
+        // path (':'/'/' -> '_') into an id like astralsorcery:astralsorcery_textures_misc_black.png; that id
+        // points at no real file, so any code binding the texture by getKey() (RenderType TextureStateShard,
+        // setShaderTexture) made the TextureManager try to load that bogus path -> "Failed to load texture"
+        // and garbled GUIs / missing block textures. `path` is already a valid "namespace:textures/.." string.
+        this(new ResourceLocation(path));
         this.path = path;
         allocateGlId();
     }
