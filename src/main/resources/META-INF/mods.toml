@@ -34,5 +34,33 @@ description='''${mod_description}'''
     ordering="NONE"
     side="BOTH"
 
-# Integration dependencies (curios, jei, patchouli, botania, crafttweaker,
-# corail-tombstone) are re-added as those integrations are ported.
+# Integration dependencies (SOFT / optional). type="optional" means AstralSorcery
+# loads fine whether or not these are installed; the integration code is additionally
+# runtime-gated by Mods.executeIfPresent. corail-tombstone is re-added if/when ported.
+[[dependencies.${mod_id}]]
+    modId="curios"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="botania"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="crafttweaker"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"

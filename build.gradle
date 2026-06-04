@@ -1486,13 +1486,20 @@ dependencies {
     compileOnly "hellfirepvp.observerlib:ObserverLib:${observerlib_version}"
     runtimeOnly "hellfirepvp.observerlib:ObserverLib:${observerlib_version}"
 
-    // --- Integration dependencies (re-enabled in their respective phases) ---
-    // compileOnly fg.deobf("top.theillusivec4.curios:curios-forge:...:api")
-    // compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge:...")
-    // compileOnly fg.deobf("vazkii.patchouli:Patchouli:...")
-    // compileOnly fg.deobf("vazkii.botania:Botania:...")
-    // compileOnly fg.deobf("com.blamejared.crafttweaker:CraftTweaker-forge-1.20.1:...")
-    // compileOnly fg.deobf("curse.maven:corail-tombstone-243707:...")
+    // --- Integration dependencies (SOFT) ---
+    // compileOnly only: these provide the mod APIs at compile time so the integration
+    // classes can build, but they are NOT bundled and NOT required at runtime. Every
+    // integration entry point is gated behind Mods.executeIfPresent (ModList.isLoaded),
+    // and they are declared type="optional" in mods.toml, so AstralSorcery runs fully
+    // standalone when these mods are absent. transitive=false keeps each mod's own
+    // dependency tree (Patchouli, etc.) out of our classpath — we only need the API surface.
+    // Versions verified against maven.theillusivec4.top / maven.blamejared.com (session #66).
+    compileOnly(fg.deobf("top.theillusivec4.curios:curios-forge:5.14.1+1.20.1:api")) { transitive = false }
+    compileOnly(fg.deobf("mezz.jei:jei-1.20.1-forge:15.20.0.130")) { transitive = false }
+    compileOnly(fg.deobf("vazkii.botania:Botania:1.20.1-453-FORGE")) { transitive = false }
+    compileOnly(fg.deobf("com.blamejared.crafttweaker:CraftTweaker-forge-1.20.1:14.0.60")) { transitive = false }
+    // corail-tombstone: closed-source, soft — re-add when/if that integration is ported:
+    // compileOnly(fg.deobf("curse.maven:corail-tombstone-243707:3800673")) { transitive = false }
 }
 
 tasks.withType(ProcessResources).configureEach {
