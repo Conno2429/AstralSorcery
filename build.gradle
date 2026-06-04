@@ -860,6 +860,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/datagen/data/loot/EntityLootTableProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/loot/BlockLootTableProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/loot/AstralLootTableProvider.java'
+    include 'hellfirepvp/astralsorcery/datagen/assets/AstralBlockStateMappingProvider.java'
     include 'hellfirepvp/astralsorcery/common/entity/item/EntityCustomItemReplacement.java'
     include 'hellfirepvp/astralsorcery/common/base/TreeType.java'
     include 'hellfirepvp/astralsorcery/common/structure/types/StructureType.java'

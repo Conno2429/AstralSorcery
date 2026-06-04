@@ -17,16 +17,16 @@ import hellfirepvp.astralsorcery.common.block.tile.BlockLens;
 import hellfirepvp.astralsorcery.common.block.tile.BlockPrism;
 import hellfirepvp.astralsorcery.common.block.tile.BlockStructural;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
-import net.minecraft.block.Block;
-import net.minecraft.block.SlabBlock;
-import net.minecraft.block.StairsBlock;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.state.Property;
-import net.minecraft.util.Direction;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.data.PackOutput;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.model.generators.*;
 import net.minecraftforge.common.data.ExistingFileHelper;
-import net.minecraftforge.registries.IForgeRegistryEntry;
+import net.minecraftforge.registries.ForgeRegistries;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.Collection;
@@ -43,8 +43,8 @@ import static hellfirepvp.astralsorcery.common.util.NameUtil.suffixPath;
  */
 public class AstralBlockStateMappingProvider extends BlockStateProvider {
 
-    public AstralBlockStateMappingProvider(DataGenerator gen, ExistingFileHelper exFileHelper) {
-        super(gen, AstralSorcery.MODID, exFileHelper);
+    public AstralBlockStateMappingProvider(PackOutput output, ExistingFileHelper exFileHelper) {
+        super(output, AstralSorcery.MODID, exFileHelper);
     }
 
     @Override
@@ -120,7 +120,7 @@ public class AstralBlockStateMappingProvider extends BlockStateProvider {
                 .partialState().with(BlockLens.PLACED_AGAINST, Direction.WEST)
                     .addModels(new ConfiguredModel(model(AstralSorcery.key("lens_base")), 90, 90, false));
 
-        ResourceLocation prism = BlocksAS.PRISM.getRegistryName();
+        ResourceLocation prism = ForgeRegistries.BLOCKS.getKey(BlocksAS.PRISM);
         ResourceLocation prismColored = suffixPath(prism, "_colored");
         this.getMultipartBuilder(BlocksAS.PRISM)
                 .part().modelFile(multiLayerModel(prism)).rotationX(180).addModel().condition(BlockPrism.PLACED_AGAINST, Direction.UP).end()
@@ -164,7 +164,7 @@ public class AstralBlockStateMappingProvider extends BlockStateProvider {
     }
 
     private <T extends Comparable<T>> void pillarModel(Block b, Property<T> pillarType, T middle, T top, T bottom) {
-        ResourceLocation key = b.getRegistryName();
+        ResourceLocation key = ForgeRegistries.BLOCKS.getKey(b);
         this.getVariantBuilder(b)
                 .partialState().with(pillarType, middle)
                 .addModels(new ConfiguredModel(model(key)))
@@ -175,51 +175,51 @@ public class AstralBlockStateMappingProvider extends BlockStateProvider {
     }
 
     private <T extends Comparable<T>> void allStateSuffixModel(Block b) {
-        Collection<Property<?>> properties = b.getStateContainer().getProperties();
+        Collection<Property<?>> properties = b.getStateDefinition().getProperties();
         if (properties.size() != 1) {
             throw new IllegalArgumentException("Can only make path-suffix enumeration for blockstates with exactly 1 property!");
         }
 
-        ResourceLocation key = b.getRegistryName();
+        ResourceLocation key = ForgeRegistries.BLOCKS.getKey(b);
         Property<T> property = (Property<T>) Iterables.getFirst(properties, null);
         VariantBlockStateBuilder builder = this.getVariantBuilder(b);
-        for (T value : property.getAllowedValues()) {
+        for (T value : property.getPossibleValues()) {
             builder.partialState().with(property, value)
                     .addModels(new ConfiguredModel(model(suffixPath(key, "_" + value.toString()))));
         }
     }
 
     private <T extends Comparable<T>> void allStateSuffixMultiLayerModel(Block b) {
-        Collection<Property<?>> properties = b.getStateContainer().getProperties();
+        Collection<Property<?>> properties = b.getStateDefinition().getProperties();
         if (properties.size() != 1) {
             throw new IllegalArgumentException("Can only make path-suffix enumeration for blockstates with exactly 1 property!");
         }
 
-        ResourceLocation key = b.getRegistryName();
+        ResourceLocation key = ForgeRegistries.BLOCKS.getKey(b);
         Property<T> property = (Property<T>) Iterables.getFirst(properties, null);
         VariantBlockStateBuilder builder = this.getVariantBuilder(b);
-        for (T value : property.getAllowedValues()) {
+        for (T value : property.getPossibleValues()) {
             builder.partialState().with(property, value)
                     .addModels(new ConfiguredModel(multiLayerModel(suffixPath(key, "_" + value.toString()))));
         }
     }
 
     private void simpleSlabs(SlabBlock b, ModelFile doubleSlabModel) {
-        ResourceLocation key = b.getRegistryName();
+        ResourceLocation key = ForgeRegistries.BLOCKS.getKey(b);
         this.slabBlock(b, model(key), model(suffixPath(key, "_top")), doubleSlabModel);
     }
 
-    private void simpleStairs(StairsBlock b) {
-        ResourceLocation key = b.getRegistryName();
+    private void simpleStairs(StairBlock b) {
+        ResourceLocation key = ForgeRegistries.BLOCKS.getKey(b);
         this.stairsBlock(b, model(key), model(suffixPath(key, "_inner")), model(suffixPath(key, "_outer")));
     }
 
     private void multiLayerBlockState(Block b) {
-        this.simpleBlockState(b, multiLayerModel(b.getRegistryName()));
+        this.simpleBlockState(b, multiLayerModel(ForgeRegistries.BLOCKS.getKey(b)));
     }
 
     private void simpleBlockState(Block b) {
-        this.simpleBlockState(b, model(b.getRegistryName()));
+        this.simpleBlockState(b, model(ForgeRegistries.BLOCKS.getKey(b)));
     }
 
     private void simpleBlockState(Block b, ModelFile targetModel) {
@@ -234,8 +234,8 @@ public class AstralBlockStateMappingProvider extends BlockStateProvider {
         return model(AstralSorcery.key(name));
     }
 
-    private ModelFile model(IForgeRegistryEntry<?> entry) {
-        return model(entry.getRegistryName());
+    private ModelFile model(Block b) {
+        return model(ForgeRegistries.BLOCKS.getKey(b));
     }
 
     private ModelFile model(ResourceLocation name) {
