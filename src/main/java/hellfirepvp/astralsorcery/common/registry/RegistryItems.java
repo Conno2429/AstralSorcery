@@ -138,7 +138,7 @@ public class RegistryItems {
         ILLUMINATION_WAND = registerItem(new ItemIlluminationWand());
         ARCHITECT_WAND = registerItem(new ItemArchitectWand());
         EXCHANGE_WAND = registerItem(new ItemExchangeWand());
-        //GRAPPLE_WAND = registerItem(new ItemGrappleWand());
+        GRAPPLE_WAND = registerItem(new ItemGrappleWand());
         BLINK_WAND = registerItem(new ItemBlinkWand());
         HAND_TELESCOPE = registerItem(new ItemHandTelescope());
         INFUSED_GLASS = registerItem(new ItemInfusedGlass());

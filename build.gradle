@@ -1363,6 +1363,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/item/wand/ItemArchitectWand.java'
     include 'hellfirepvp/astralsorcery/common/item/wand/ItemBlinkWand.java'
     include 'hellfirepvp/astralsorcery/common/item/wand/ItemExchangeWand.java'
+    include 'hellfirepvp/astralsorcery/common/item/wand/ItemGrappleWand.java'
     include 'hellfirepvp/astralsorcery/common/item/wand/ItemWand.java'
     include 'hellfirepvp/astralsorcery/common/lib/AltarRecipeEffectsAS.java'
     include 'hellfirepvp/astralsorcery/common/lib/EffectsAS.java'

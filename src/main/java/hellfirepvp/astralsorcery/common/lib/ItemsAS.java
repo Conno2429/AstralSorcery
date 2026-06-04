@@ -68,8 +68,7 @@ public class ItemsAS {
     public static ItemIlluminationWand ILLUMINATION_WAND;
     public static ItemArchitectWand ARCHITECT_WAND;
     public static ItemExchangeWand EXCHANGE_WAND;
-    // PORT (1.20.1): OUT — gated on deps not yet in the build cut (kept out of build.gradle too).
-    //public static ItemGrappleWand GRAPPLE_WAND;
+    public static ItemGrappleWand GRAPPLE_WAND;
     public static ItemBlinkWand BLINK_WAND;
     public static ItemHandTelescope HAND_TELESCOPE;
     public static ItemInfusedGlass INFUSED_GLASS;
