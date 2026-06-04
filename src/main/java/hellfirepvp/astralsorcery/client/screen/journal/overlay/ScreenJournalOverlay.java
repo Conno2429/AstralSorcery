@@ -8,12 +8,12 @@
 
 package hellfirepvp.astralsorcery.client.screen.journal.overlay;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
 import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournal;
 import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournalPerkTree;
 import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournalProgression;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.text.ITextComponent;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -26,7 +26,7 @@ public abstract class ScreenJournalOverlay extends ScreenJournal {
 
     private final ScreenJournal origin;
 
-    protected ScreenJournalOverlay(ITextComponent titleIn, ScreenJournal origin) {
+    protected ScreenJournalOverlay(Component titleIn, ScreenJournal origin) {
         super(titleIn, origin.getGuiHeight(), origin.getGuiWidth(), NO_BOOKMARK);
         this.origin = origin;
     }
@@ -37,17 +37,19 @@ public abstract class ScreenJournalOverlay extends ScreenJournal {
     }
 
     @Override
-    public void init(Minecraft mc, int width, int height) {
-        super.init(mc, width, height);
+    protected void init() {
+        // PORT (1.20.1): Screen#init(Minecraft,int,int) is final now; override the protected init() and
+        // re-init the origin screen (rendered behind the overlay) with the current dimensions.
+        super.init();
 
-        origin.init(mc, width, height);
+        origin.init(Minecraft.getInstance(), this.width, this.height);
     }
 
     @Override
-    public void render(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
-        super.render(renderStack, mouseX, mouseY, pTicks);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
+        super.render(guiGraphics, mouseX, mouseY, pTicks);
 
-        origin.render(renderStack, 0, 0, pTicks);
+        origin.render(guiGraphics, 0, 0, pTicks);
     }
 
     @Override
@@ -56,14 +58,9 @@ public abstract class ScreenJournalOverlay extends ScreenJournal {
     }
 
     @Override
-    public void closeScreen() {
-        Minecraft.getInstance().displayGuiScreen(this.origin);
-    }
-
-    @Override
     public void onClose() {
-        super.onClose();
-
+        // PORT (1.20.1): Screen#closeScreen was removed; the "return to origin" close + the re-init cleanup
+        // both fold into onClose() (WidthHeightScreen calls onClose() for ESC and right-click close).
         if (origin instanceof ScreenJournalProgression) {
             ((ScreenJournalProgression) origin).expectReInit();
         }
@@ -71,6 +68,8 @@ public abstract class ScreenJournalOverlay extends ScreenJournal {
         if (origin instanceof ScreenJournalPerkTree) {
             ((ScreenJournalPerkTree) origin).expectReinit = true;
         }
+
+        Minecraft.getInstance().setScreen(this.origin);
     }
 
     @Override
@@ -79,8 +78,8 @@ public abstract class ScreenJournalOverlay extends ScreenJournal {
             return true;
         }
 
-        if (Minecraft.getInstance().currentScreen != this && Minecraft.getInstance().currentScreen != origin) {
-            Minecraft.getInstance().displayGuiScreen(origin);
+        if (Minecraft.getInstance().screen != this && Minecraft.getInstance().screen != origin) {
+            Minecraft.getInstance().setScreen(origin);
             return true;
         }
         return false;

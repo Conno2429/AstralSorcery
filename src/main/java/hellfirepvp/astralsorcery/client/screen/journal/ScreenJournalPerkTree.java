@@ -10,8 +10,8 @@ package hellfirepvp.astralsorcery.client.screen.journal;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.SpritesAS;
@@ -51,20 +51,27 @@ import hellfirepvp.astralsorcery.common.perk.tree.PerkTreePoint;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
 import hellfirepvp.astralsorcery.common.util.sound.SoundHelper;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.SoundEvents;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Tuple;
-import net.minecraft.util.Util;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.vector.Matrix4f;
-import net.minecraft.util.text.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.fml.LogicalSide;
+import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nullable;
@@ -119,7 +126,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
     private ItemStack foundSeals = ItemStack.EMPTY;
 
     public ScreenJournalPerkTree() {
-        super(new TranslationTextComponent("screen.astralsorcery.tome.perks"), 30);
+        super(Component.translatable("screen.astralsorcery.tome.perks"), 30);
         this.closeWithInventoryKey = false;
         this.searchTextEntry.setChangeCallback(this::updateSearchHighlight);
 
@@ -183,29 +190,30 @@ public class ScreenJournalPerkTree extends ScreenJournal {
             AbstractPerk root = PerkTree.PERK_TREE.getRootPerk(LogicalSide.CLIENT, attunement);
             if (root != null) {
                 Point.Float shift = this.sizeHandler.evRelativePos(root.getOffset());
-                this.moveMouse(MathHelper.floor(shift.x), MathHelper.floor(shift.y));
+                this.moveMouse(Mth.floor(shift.x), Mth.floor(shift.y));
                 shifted = true;
             }
         }
 
         if (!shifted) {
-            this.moveMouse(MathHelper.floor(this.sizeHandler.getTotalWidth() / 2),
-                    MathHelper.floor(this.sizeHandler.getTotalHeight() / 2));
+            this.moveMouse(Mth.floor(this.sizeHandler.getTotalWidth() / 2),
+                    Mth.floor(this.sizeHandler.getTotalHeight() / 2));
         }
 
         this.applyMovedMouseOffset();
     }
 
     @Override
-    public void render(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
+        PoseStack renderStack = guiGraphics.pose();
         initializeDrawBuffer();
 
         this.thisFramePerks.clear();
 
-        double guiFactor = Minecraft.getInstance().getMainWindow().getGuiScaleFactor();
+        double guiFactor = Minecraft.getInstance().getWindow().getGuiScale();
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
-        GL11.glScissor(MathHelper.floor((guiLeft + 39) * guiFactor), MathHelper.floor((guiTop + 44) * guiFactor),
-                MathHelper.floor((guiWidth - 76) * guiFactor), MathHelper.floor((guiHeight - 71) * guiFactor));
+        GL11.glScissor(Mth.floor((guiLeft + 39) * guiFactor), Mth.floor((guiTop + 44) * guiFactor),
+                Mth.floor((guiWidth - 76) * guiFactor), Mth.floor((guiHeight - 71) * guiFactor));
 
         this.setBlitOffset(-50);
         this.drawBackground(renderStack);
@@ -228,10 +236,10 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         this.setBlitOffset(0);
 
         if (!this.mouseSealStack.isEmpty()) {
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(mouseX - 8, mouseY - 8, this.getGuiZLevel());
             RenderingUtils.renderItemStackGUI(renderStack, this.mouseSealStack, null);
-            renderStack.pop();
+            renderStack.popPose();
         }
     }
 
@@ -257,7 +265,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         }
     }
 
-    private void drawSealBox(MatrixStack renderStack) {
+    private void drawSealBox(PoseStack renderStack) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         TexturesAS.TEX_GUI_MENU_SLOT.bindTexture();
@@ -265,27 +273,27 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         RenderSystem.disableBlend();
 
         if (!this.foundSeals.isEmpty()) {
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(guiLeft + rectSealBox.x, guiTop + rectSealBox.y, this.getGuiZLevel());
             RenderingUtils.renderItemStackGUI(renderStack, this.foundSeals, null);
-            renderStack.pop();
+            renderStack.popPose();
         }
     }
 
-    private void drawHoverTooltips(MatrixStack renderStack, int mouseX, int mouseY) {
-        PlayerEntity player = Minecraft.getInstance().player;
+    private void drawHoverTooltips(PoseStack renderStack, int mouseX, int mouseY) {
+        Player player = Minecraft.getInstance().player;
 
         for (Rectangle.Float r : this.slotsSocketMenu.keySet()) {
             if (r.contains(mouseX, mouseY)) {
                 Integer slot = this.slotsSocketMenu.get(r);
-                ItemStack in = player.inventory.getStackInSlot(slot);
+                ItemStack in = player.getInventory().getItem(slot);
                 if (!in.isEmpty()) {
-                    FontRenderer fr = in.getItem().getFontRenderer(in);
+                    Font fr = IClientItemExtensions.of(in).getFont(in, IClientItemExtensions.FontContext.TOOLTIP);
                     if (fr == null) {
-                        fr = Minecraft.getInstance().fontRenderer;
+                        fr = Minecraft.getInstance().font;
                     }
-                    List<ITextProperties> toolTip = new ArrayList<>();
-                    toolTip.addAll(this.getTooltipFromItem(in));
+                    List<FormattedText> toolTip = new ArrayList<>();
+                    toolTip.addAll(this.getTooltipFromItem(Minecraft.getInstance(), in));
                     RenderingDrawUtils.renderBlueTooltipComponents(renderStack, mouseX, mouseY, this.getGuiZLevel(), toolTip, fr, true);
                 }
                 return;
@@ -294,22 +302,22 @@ public class ScreenJournalPerkTree extends ScreenJournal {
 
         if (rStatStar.contains(mouseX, mouseY)) {
             RenderingDrawUtils.renderBlueTooltipComponents(renderStack, rStatStar.x + rStatStar.width / 2F, rStatStar.y + rStatStar.height, this.getGuiZLevel(),
-                    Lists.newArrayList(new TranslationTextComponent("perk.reader.astralsorcery.infostar")), font, false);
+                    Lists.newArrayList(Component.translatable("perk.reader.astralsorcery.infostar")), font, false);
             return;
         }
 
         if (!this.foundSeals.isEmpty() && rectSealBox.contains(mouseX - guiLeft, mouseY - guiTop)) {
-            List<ITextProperties> toolTip = new ArrayList<>();
-            toolTip.addAll(this.foundSeals.getTooltip(Minecraft.getInstance().player,
-                    Minecraft.getInstance().gameSettings.advancedItemTooltips ? ITooltipFlag.TooltipFlags.ADVANCED : ITooltipFlag.TooltipFlags.NORMAL));
-            toolTip.add(StringTextComponent.EMPTY);
-            toolTip.add(new TranslationTextComponent("perk.info.astralsorcery.sealed.usage").mergeStyle(TextFormatting.GRAY));
+            List<FormattedText> toolTip = new ArrayList<>();
+            toolTip.addAll(this.foundSeals.getTooltipLines(Minecraft.getInstance().player,
+                    Minecraft.getInstance().options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL));
+            toolTip.add(Component.empty());
+            toolTip.add(Component.translatable("perk.info.astralsorcery.sealed.usage").withStyle(ChatFormatting.GRAY));
 
             RenderingDrawUtils.renderBlueTooltipComponents(renderStack, mouseX, mouseY, this.getGuiZLevel(), toolTip, font, false);
         } else {
             for (Map.Entry<AbstractPerk, Rectangle.Float> rctPerk : this.thisFramePerks.entrySet()) {
                 if (rctPerk.getValue().contains(mouseX, mouseY) && this.guiBox.isInBox(mouseX - guiLeft, mouseY - guiTop)) {
-                    List<ITextProperties> toolTip = new LinkedList<>();
+                    List<FormattedText> toolTip = new LinkedList<>();
                     AbstractPerk perk = rctPerk.getKey();
                     PlayerProgress prog = ResearchHelper.getClientProgress();
                     PlayerPerkData perkData = prog.getPerkData();
@@ -317,35 +325,35 @@ public class ScreenJournalPerkTree extends ScreenJournal {
                     perk.getLocalizedTooltip().forEach(line -> {
                         Style style = line.getStyle();
                         if (style.getColor() == null) {
-                            line.mergeStyle(TextFormatting.GRAY).mergeStyle(TextFormatting.ITALIC);
+                            line.withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC);
                         }
                         toolTip.add(line);
                     });
 
                     if (perkData.isPerkSealed(perk)) {
-                        toolTip.add(new TranslationTextComponent("perk.info.astralsorcery.sealed").mergeStyle(TextFormatting.RED));
-                        toolTip.add(new TranslationTextComponent("perk.info.astralsorcery.sealed.break").mergeStyle(TextFormatting.RED));
+                        toolTip.add(Component.translatable("perk.info.astralsorcery.sealed").withStyle(ChatFormatting.RED));
+                        toolTip.add(Component.translatable("perk.info.astralsorcery.sealed.break").withStyle(ChatFormatting.RED));
                     } else if (perkData.hasPerkEffect(perk)) {
-                        toolTip.add(new TranslationTextComponent("perk.info.astralsorcery.active").mergeStyle(TextFormatting.GREEN));
+                        toolTip.add(Component.translatable("perk.info.astralsorcery.active").withStyle(ChatFormatting.GREEN));
                     } else if (perk.mayUnlockPerk(prog, player)) {
-                        toolTip.add(new TranslationTextComponent("perk.info.astralsorcery.available").mergeStyle(TextFormatting.BLUE));
+                        toolTip.add(Component.translatable("perk.info.astralsorcery.available").withStyle(ChatFormatting.BLUE));
                     } else {
-                        toolTip.add(new TranslationTextComponent("perk.info.astralsorcery.locked").mergeStyle(TextFormatting.GRAY));
+                        toolTip.add(Component.translatable("perk.info.astralsorcery.locked").withStyle(ChatFormatting.GRAY));
                     }
 
-                    if (Minecraft.getInstance().gameSettings.advancedItemTooltips && perk.getCategory() != AbstractPerk.CATEGORY_BASE) {
-                        toolTip.add(perk.getCategory().getName().mergeStyle(TextFormatting.GRAY).mergeStyle(TextFormatting.ITALIC));
+                    if (Minecraft.getInstance().options.advancedItemTooltips && perk.getCategory() != AbstractPerk.CATEGORY_BASE) {
+                        toolTip.add(perk.getCategory().getName().withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
                     }
-                    Collection<IFormattableTextComponent> modInfo = perk.getSource();
+                    Collection<MutableComponent> modInfo = perk.getSource();
                     if (modInfo != null) {
-                        for (IFormattableTextComponent cmp : modInfo) {
-                            toolTip.add(cmp.mergeStyle(TextFormatting.BLUE).mergeStyle(TextFormatting.ITALIC));
+                        for (MutableComponent cmp : modInfo) {
+                            toolTip.add(cmp.withStyle(ChatFormatting.BLUE).withStyle(ChatFormatting.ITALIC));
                         }
                     }
-                    if (Minecraft.getInstance().gameSettings.showDebugInfo) {
-                        toolTip.add(StringTextComponent.EMPTY);
-                        toolTip.add(new StringTextComponent(perk.getRegistryName().toString()).mergeStyle(TextFormatting.GRAY));
-                        toolTip.add(new TranslationTextComponent("astralsorcery.misc.ctrlcopy").mergeStyle(TextFormatting.GRAY));
+                    if (Minecraft.getInstance().options.renderDebug) {
+                        toolTip.add(Component.empty());
+                        toolTip.add(Component.literal(perk.getRegistryName().toString()).withStyle(ChatFormatting.GRAY));
+                        toolTip.add(Component.translatable("astralsorcery.misc.ctrlcopy").withStyle(ChatFormatting.GRAY));
                     }
                     RenderingDrawUtils.renderBlueTooltipComponents(renderStack, mouseX, mouseY, this.getGuiZLevel(), toolTip, font, true);
                     break;
@@ -354,7 +362,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         }
     }
 
-    private <T extends AbstractPerk & GemSocketPerk> void drawSocketContextMenu(MatrixStack renderStack) {
+    private <T extends AbstractPerk & GemSocketPerk> void drawSocketContextMenu(PoseStack renderStack) {
         this.rSocketMenu = null;
         this.slotsSocketMenu.clear();
 
@@ -373,8 +381,8 @@ public class ScreenJournalPerkTree extends ScreenJournal {
             }
 
             Point.Float offset = this.sizeHandler.scalePointToGui(this, this.mousePosition, sMenuPerk.getPoint().getOffset());
-            float offsetX = MathHelper.floor(offset.x);
-            float offsetY = MathHelper.floor(offset.y);
+            float offsetX = Mth.floor(offset.x);
+            float offsetY = Mth.floor(offset.y);
 
             float scale = this.sizeHandler.getScalingFactor();
             float scaledSlotSize = 18F * scale;
@@ -392,18 +400,20 @@ public class ScreenJournalPerkTree extends ScreenJournal {
                 return;
             }
 
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(offsetX, offsetY, getGuiZLevel());
             renderStack.scale(scale, scale, 1F);
-            RenderingDrawUtils.renderBlueTooltipBox(renderStack, 0, 0, realWidth * 18, realHeight * 18);
-            renderStack.pop();
+            // PORT (1.20.1): renderBlueTooltipBox (box-only tooltip frame) was dropped from RenderingDrawUtils;
+            // approximate the socket-menu backdrop with the same blue gradient fill.
+            RenderingDrawUtils.drawGradientRect(renderStack, getGuiZLevel(), 0, 0, realWidth * 18, realHeight * 18, 0xFF000027, 0xFF000044);
+            renderStack.popPose();
 
             float inventoryOffsetX = offsetX + 12 * scale;
             float inventoryOffsetY = offsetY - 12 * scale;
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             TexturesAS.TEX_GUI_MENU_SLOT_GEM_CONTEXT.bindTexture();
-            RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+            RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
                 for (int index = 0; index < found.size(); index++) {
                     float addedX = (index % 5) * scaledSlotSize;
                     float addedY = (index / 5) * scaledSlotSize;
@@ -422,11 +432,11 @@ public class ScreenJournalPerkTree extends ScreenJournal {
                 float addedY = (index / 5) * scaledSlotSize;
                 Rectangle.Float r = new Rectangle.Float(offsetX + addedX, offsetY + addedY, scaledSlotSize, scaledSlotSize);
 
-                renderStack.push();
+                renderStack.pushPose();
                 renderStack.translate(offsetX + addedX + 1, offsetY + addedY + 1, getGuiZLevel());
                 renderStack.scale(scale, scale, 1F);
                 RenderingUtils.renderItemStackGUI(renderStack, stack, null);
-                renderStack.pop();
+                renderStack.popPose();
 
                 slotsSocketMenu.put(r, slotId);
                 index++;
@@ -434,42 +444,42 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         }
     }
 
-    private void drawMiscInfo(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
+    private void drawMiscInfo(PoseStack renderStack, int mouseX, int mouseY, float pTicks) {
         PlayerProgress prog = ResearchHelper.getClientProgress();
-        PlayerEntity player = Minecraft.getInstance().player;
+        Player player = Minecraft.getInstance().player;
 
         int availablePerks;
         if (prog.isAttuned() && (availablePerks = prog.getPerkData().getAvailablePerkPoints(player, LogicalSide.CLIENT)) > 0) {
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(guiLeft + 50, guiTop + 18, this.getGuiZLevel());
-            ITextProperties points = new TranslationTextComponent("perk.info.astralsorcery.points", availablePerks);
+            FormattedText points = Component.translatable("perk.info.astralsorcery.points", availablePerks);
             RenderingDrawUtils.renderStringAt(points, renderStack, font, 0xCCCCCC, true);
-            renderStack.pop();
+            renderStack.popPose();
         }
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(guiLeft + 288, guiTop + 20, this.getGuiZLevel());
         rStatStar = RenderingDrawUtils.drawInfoStar(renderStack, IDrawRenderTypeBuffer.defaultBuffer(), 16, pTicks);
         rStatStar.translate(guiLeft + 288, guiTop + 20);
-        renderStack.pop();
+        renderStack.popPose();
     }
 
-    private void drawSearchBox(MatrixStack renderStack) {
+    private void drawSearchBox(PoseStack renderStack) {
         TexturesAS.TEX_GUI_TEXT_FIELD.bindTexture();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, guiLeft + 300, guiTop + 16, this.getGuiZLevel(), 88.5F, 15).draw();
         });
         RenderSystem.disableBlend();
 
         String text = this.searchTextEntry.getText();
 
-        int length = font.getStringWidth(text);
+        int length = font.width(text);
         boolean addDots = length > 75;
         while (length > 75) {
             text = text.substring(1);
-            length = font.getStringWidth("..." + text);
+            length = font.width("..." + text);
         }
         if (addDots) {
             text = "..." + text;
@@ -479,14 +489,14 @@ public class ScreenJournalPerkTree extends ScreenJournal {
             text += "_";
         }
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(guiLeft + 304, guiTop + 20, this.getGuiZLevel());
-        RenderingDrawUtils.renderStringAt(font, renderStack, new StringTextComponent(text), 0xCCCCCC);
-        renderStack.pop();
+        RenderingDrawUtils.renderStringAt(font, renderStack, Component.literal(text), 0xCCCCCC);
+        renderStack.popPose();
     }
 
-    private void drawPerkTree(MatrixStack renderStack, float partialTicks) {
-        PlayerEntity player = Minecraft.getInstance().player;
+    private void drawPerkTree(PoseStack renderStack, float partialTicks) {
+        Player player = Minecraft.getInstance().player;
         PlayerProgress progress = ResearchHelper.getClientProgress();
         PlayerPerkData perkData = progress.getPerkData();
 
@@ -494,7 +504,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         RenderSystem.defaultBlendFunc();
 
         TexturesAS.TEX_GUI_LINE_CONNECTION.bindTexture();
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             for (Tuple<AbstractPerk, AbstractPerk> perkConnection : PerkTree.PERK_TREE.getConnections()) {
                 if (!perkConnection.getA().isVisible(progress, player) ||
                         !perkConnection.getB().isVisible(progress, player)) {
@@ -553,7 +563,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         this.breakEffects.keySet().removeIf(perk -> !drawPerkSealBreak(perk, renderStack, this.breakEffects.get(perk), partialTicks));
     }
 
-    private boolean drawPerkSealBreak(AbstractPerk perk, MatrixStack renderStack, long tick, float pTicks) {
+    private boolean drawPerkSealBreak(AbstractPerk perk, PoseStack renderStack, long tick, float pTicks) {
         int count = (int) (ClientScheduler.getClientTick() - tick);
         SpriteSheetResource sealBreakSprite = SpritesAS.SPR_PERK_SEAL_BREAK;
         if (count >= sealBreakSprite.getFrameCount()) {
@@ -573,7 +583,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         RenderSystem.defaultBlendFunc();
 
         SpritesAS.SPR_PERK_SEAL.bindTexture();
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             Point.Float pOffset = perk.getPoint().getOffset();
             drawSeal(buf, renderStack, sealWidth, offset.x, offset.y, ClientScheduler.getClientTick() + (int) pOffset.x + (int) pOffset.y, sealFade * 0.75F);
         });
@@ -583,7 +593,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         Tuple<Float, Float> uv = sealBreakSprite.getUVOffset(count);
 
         sealBreakSprite.bindTexture();
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, offset.x - sealWidth, offset.y - sealWidth, this.getGuiZLevel(), sealWidth * 2, sealWidth * 2)
                     .color(1F, 1F, 1F, 0.85F)
                     .tex(uv.getA(), uv.getB(), uLength, vLength)
@@ -593,7 +603,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         return true;
     }
 
-    private boolean drawPerkUnlock(AbstractPerk perk, MatrixStack renderStack, long tick) {
+    private boolean drawPerkUnlock(AbstractPerk perk, PoseStack renderStack, long tick) {
         int count = (int) (ClientScheduler.getClientTick() - tick);
         SpriteSheetResource spritePerkUnlock = SpritesAS.SPR_PERK_UNLOCK;
         if (count >= spritePerkUnlock.getFrameCount()) {
@@ -616,7 +626,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         RenderSystem.defaultBlendFunc();
 
         spritePerkUnlock.bindTexture();
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, offset.x - unlockWidth, offset.y - unlockWidth, this.getGuiZLevel(), unlockWidth * 2, unlockWidth * 2)
                     .tex(uv.getA(), uv.getB(), uLength, vLength)
                     .draw();
@@ -626,7 +636,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
     }
 
     @Nullable
-    private Rectangle.Float drawPerk(BatchPerkContext ctx, MatrixStack renderStack, PerkTreePoint<?> perkPoint,
+    private Rectangle.Float drawPerk(BatchPerkContext ctx, PoseStack renderStack, PerkTreePoint<?> perkPoint,
                                       float pTicks, long effectTick, boolean renderSeal,
                                       Collection<Runnable> outRenderDynamic) {
         Point.Float offset = this.sizeHandler.scalePointToGui(this, this.mousePosition, perkPoint.getOffset());
@@ -666,12 +676,12 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         return new Rectangle.Float(offset.x - (drawSize.width / 2), offset.y - (drawSize.height / 2), drawSize.width, drawSize.height);
     }
 
-    private void drawSeal(BatchPerkContext ctx, MatrixStack renderStack, double size, double x, double y, long spriteOffsetTick) {
+    private void drawSeal(BatchPerkContext ctx, PoseStack renderStack, double size, double x, double y, long spriteOffsetTick) {
         BufferContext batch = ctx.getContext(sealContext);
         drawSeal(batch, renderStack, size, x, y, spriteOffsetTick, 1F);
     }
 
-    private void drawSeal(BufferBuilder vb, MatrixStack renderStack, double size, double x, double y, long spriteOffsetTick, float alpha) {
+    private void drawSeal(BufferBuilder vb, PoseStack renderStack, double size, double x, double y, long spriteOffsetTick, float alpha) {
         SpriteSheetResource tex = SpritesAS.SPR_PERK_SEAL;
         if (tex == null) {
             return;
@@ -682,7 +692,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         Tuple<Float, Float> frameUV = tex.getUVOffset(spriteOffsetTick);
         Vector3 starVec = new Vector3(x - size, y - size, 0);
 
-        Matrix4f offset = renderStack.getLast().getMatrix();
+        Matrix4f offset = renderStack.last().pose();
         for (int i = 0; i < 4; i++) {
             int u = ((i + 1) & 2) >> 1;
             int v = ((i + 2) & 2) >> 1;
@@ -690,16 +700,16 @@ public class ScreenJournalPerkTree extends ScreenJournal {
             Vector3 pos = starVec.clone().addX(size * u * 2).addY(size * v * 2);
             pos.drawPos(offset, vb)
                     .color(1F, 1F, 1F, alpha)
-                    .tex(frameUV.getA() + uLength * u, frameUV.getB() + vLength * v)
+                    .uv(frameUV.getA() + uLength * u, frameUV.getB() + vLength * v)
                     .endVertex();
         }
     }
 
-    private void drawSearchMarkHalo(BatchPerkContext ctx, MatrixStack renderStack, Rectangle.Float draw, float x, float y) {
+    private void drawSearchMarkHalo(BatchPerkContext ctx, PoseStack renderStack, Rectangle.Float draw, float x, float y) {
         drawSearchHalo(ctx, renderStack, (draw.width + draw.height) / 2F, x, y);
     }
 
-    private void drawSearchHalo(BatchPerkContext ctx, MatrixStack renderStack, float size, float x, float y) {
+    private void drawSearchHalo(BatchPerkContext ctx, PoseStack renderStack, float size, float x, float y) {
         BufferContext batch = ctx.getContext(searchContext);
         SpriteSheetResource searchMark = SpritesAS.SPR_PERK_SEARCH;
 
@@ -709,7 +719,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         float vLength = searchMark.getVWidth();
         Tuple<Float, Float> frameUV = searchMark.getUVOffset();
 
-        Matrix4f offset = renderStack.getLast().getMatrix();
+        Matrix4f offset = renderStack.last().pose();
         for (int i = 0; i < 4; i++) {
             int u = ((i + 1) & 2) >> 1;
             int v = ((i + 2) & 2) >> 1;
@@ -717,12 +727,12 @@ public class ScreenJournalPerkTree extends ScreenJournal {
             Vector3 pos = starVec.clone().addX(size * u * 2).addY(size * v * 2);
             pos.drawPos(offset, batch)
                     .color(0.8F, 0.1F, 0.1F, 1F)
-                    .tex(frameUV.getA() + uLength * u, frameUV.getB() + vLength * v)
+                    .uv(frameUV.getA() + uLength * u, frameUV.getB() + vLength * v)
                     .endVertex();
         }
     }
 
-    private void drawConnection(BufferBuilder vb, MatrixStack renderStack, AllocationStatus status, Point.Float source, Point.Float target, long effectTick) {
+    private void drawConnection(BufferBuilder vb, PoseStack renderStack, AllocationStatus status, Point.Float source, Point.Float target, long effectTick) {
         Point.Float offsetSrc = this.sizeHandler.scalePointToGui(this, this.mousePosition, source);
         Point.Float offsetDst = this.sizeHandler.scalePointToGui(this, this.mousePosition, target);
         Color overlay = status.getPerkConnectionColor();
@@ -745,7 +755,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         Vector3 vec00 = fromStar.clone().add(degLot);
         Vector3 vecV = degLot.clone().multiply(-2);
 
-        Matrix4f offset = renderStack.getLast().getMatrix();
+        Matrix4f offset = renderStack.last().pose();
         for (int i = 0; i < 4; i++) {
             int u = ((i + 1) & 2) >> 1;
             int v = ((i + 2) & 2) >> 1;
@@ -753,7 +763,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
             Vector3 pos = vec00.clone().add(dir.clone().multiply(u)).add(vecV.clone().multiply(v));
             pos.drawPos(offset, vb)
                     .color(rR, rG, rB, rA)
-                    .tex(u, v)
+                    .uv(u, v)
                     .endVertex();
         }
     }
@@ -796,18 +806,16 @@ public class ScreenJournalPerkTree extends ScreenJournal {
                 true);
     }
 
-    private void drawBackground(MatrixStack renderStack) {
+    private void drawBackground(PoseStack renderStack) {
+        // PORT (1.20.1): RenderSystem alpha-test (enable/default/disable) removed; alpha discard is shader-driven.
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.enableAlphaTest();
-        RenderSystem.defaultAlphaFunc();
         TexturesAS.TEX_GUI_BACKGROUND_PERKS.bindTexture();
-        RenderingUtils.draw(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR_TEX, buf -> {
+        RenderingUtils.draw(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_TEX, buf -> {
             RenderingGuiUtils.rect(buf, renderStack, guiLeft - 10, guiTop - 10, this.getGuiZLevel(), guiWidth + 20, guiHeight + 20)
                     .color(0.5F ,0.5F, 0.5F, 1F)
                     .draw();
         });
-        RenderSystem.disableAlphaTest();
     }
 
     private void updateSearchHighlight() {
@@ -823,7 +831,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
             if (perk.getCategory().getName().getString().toLowerCase(Locale.ROOT).contains(matchText)) {
                 this.searchMatches.add(perk);
             } else {
-                for (IFormattableTextComponent tooltip : perk.getLocalizedTooltip()) {
+                for (MutableComponent tooltip : perk.getLocalizedTooltip()) {
                     if (tooltip.getString().toLowerCase(Locale.ROOT).contains(matchText)) {
                         this.searchMatches.add(perk);
                         break;
@@ -831,7 +839,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
                 }
             }
         }
-        IFormattableTextComponent sealedInfo = new TranslationTextComponent("perk.info.astralsorcery.sealed");
+        MutableComponent sealedInfo = Component.translatable("perk.info.astralsorcery.sealed");
         if (sealedInfo.getString().toLowerCase(Locale.ROOT).contains(matchText)) {
             PlayerProgress prog = ResearchHelper.getClientProgress();
             for (AbstractPerk sealed : prog.getPerkData().getSealedPerks()) {
@@ -854,7 +862,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
             return true;
         }
 
-        PlayerEntity player = Minecraft.getInstance().player;
+        Player player = Minecraft.getInstance().player;
 
         if (!this.mouseSealStack.isEmpty()) {
             this.mouseSealStack = ItemStack.EMPTY;
@@ -991,7 +999,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
 
             if (rStatStar.contains(mouseX, mouseY)) {
                 this.expectReinit = true;
-                mc.displayGuiScreen(new ScreenJournalOverlayPerkStatistics(this));
+                mc.setScreen(new ScreenJournalOverlayPerkStatistics(this));
                 return true;
             }
         }
@@ -1001,10 +1009,10 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         for (Map.Entry<AbstractPerk, Rectangle.Float> rctPerk : this.thisFramePerks.entrySet()) {
             if (rctPerk.getValue().contains(mouseX, mouseY) && this.guiBox.isInBox(mouseX - guiLeft, mouseY - guiTop)) {
                 AbstractPerk perk = rctPerk.getKey();
-                if (mouseButton == 0 && mc.gameSettings.showDebugInfo && hasControlDown()) {
+                if (mouseButton == 0 && mc.options.renderDebug && hasControlDown()) {
                     String perkKey = perk.getRegistryName().toString();
-                    Minecraft.getInstance().keyboardListener.setClipboardString(perkKey);
-                    mc.player.sendMessage(new TranslationTextComponent("astralsorcery.misc.ctrlcopy.copied", perkKey), Util.DUMMY_UUID);
+                    Minecraft.getInstance().keyboardHandler.setClipboard(perkKey);
+                    mc.player.displayClientMessage(Component.translatable("astralsorcery.misc.ctrlcopy.copied", perkKey), false);
                     break;
                 }
                 if (mouseButton == 1) {
@@ -1013,11 +1021,11 @@ public class ScreenJournalPerkTree extends ScreenJournal {
                             PktPerkGemModification pkt = PktPerkGemModification.dropItem(perk);
                             PacketChannel.CHANNEL.sendToServer(pkt);
                             AstralSorcery.getProxy().scheduleClientside(() -> {
-                                if (mc.currentScreen == this) { //Only if user hasn't closed
+                                if (mc.screen == this) { //Only if user hasn't closed
                                     updateSearchHighlight();
                                 }
                             }, 10);
-                            SoundHelper.playSoundClient(SoundEvents.BLOCK_GLASS_PLACE, .35F, 9f);
+                            SoundHelper.playSoundClient(SoundEvents.GLASS_PLACE, .35F, 9f);
                         } else {
                             this.socketMenu = (GemSocketPerk) perk;
                         }
@@ -1050,7 +1058,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
         }
         T socketPerk = (T) perk;
 
-        ItemStack potentialStack = minecraft.player.inventory.getStackInSlot(slotId);
+        ItemStack potentialStack = minecraft.player.getInventory().getItem(slotId);
         if (!potentialStack.isEmpty() &&
                 potentialStack.getItem() instanceof GemSocketItem) {
             GemSocketItem gemItem = (GemSocketItem) potentialStack.getItem();
@@ -1059,7 +1067,7 @@ public class ScreenJournalPerkTree extends ScreenJournal {
                 PacketChannel.CHANNEL.sendToServer(pkt);
 
                 closeSocketMenu();
-                SoundHelper.playSoundClient(SoundEvents.BLOCK_GLASS_PLACE, .35F, 9f);
+                SoundHelper.playSoundClient(SoundEvents.GLASS_PLACE, .35F, 9f);
                 return true;
             }
         }

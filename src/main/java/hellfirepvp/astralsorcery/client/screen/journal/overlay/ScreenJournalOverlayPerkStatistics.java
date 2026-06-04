@@ -10,8 +10,8 @@ package hellfirepvp.astralsorcery.client.screen.journal.overlay;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import hellfirepvp.astralsorcery.client.lib.TexturesAS;
 import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournal;
 import hellfirepvp.astralsorcery.client.util.Blending;
@@ -27,13 +27,13 @@ import hellfirepvp.astralsorcery.common.perk.type.ModifierType;
 import hellfirepvp.astralsorcery.common.perk.type.PerkAttributeType;
 import hellfirepvp.astralsorcery.common.perk.type.vanilla.VanillaPerkAttributeType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.IReorderingProcessor;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.ITextProperties;
-import net.minecraft.util.text.StringTextComponent;
-import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.fml.LogicalSide;
 
 import java.awt.*;
@@ -61,7 +61,7 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
     private int suffixStrWidth = -1;
 
     public ScreenJournalOverlayPerkStatistics(ScreenJournal origin) {
-        super(new TranslationTextComponent("screen.astralsorcery.tome.perks.stats"), origin);
+        super(Component.translatable("screen.astralsorcery.tome.perks.stats"), origin);
     }
 
     @Override
@@ -70,7 +70,7 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
 
         statistics.clear();
 
-        PlayerEntity player = Minecraft.getInstance().player;
+        Player player = Minecraft.getInstance().player;
         PerkAttributeInterpreter interpreter = PerkAttributeInterpreter.defaultInterpreter(player);
 
         RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValues()
@@ -87,12 +87,13 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
             }
         }
 
-        statistics.sort(Comparator.comparing(perkStatistic -> I18n.format(perkStatistic.getUnlocPerkTypeName())));
+        statistics.sort(Comparator.comparing(perkStatistic -> I18n.get(perkStatistic.getUnlocPerkTypeName())));
     }
 
     @Override
-    public void render(MatrixStack renderStack, int mouseX, int mouseY, float pTicks) {
-        super.render(renderStack, mouseX, mouseY, pTicks);
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float pTicks) {
+        super.render(guiGraphics, mouseX, mouseY, pTicks);
+        PoseStack renderStack = guiGraphics.pose();
 
         float width = 275;
         float height = 344;
@@ -110,29 +111,29 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
         drawPageText(renderStack, mouseX, mouseY);
     }
 
-    private void drawHeader(MatrixStack renderStack) {
-        ITextProperties title = new TranslationTextComponent("perk.reader.astralsorcery.gui");
-        List<IReorderingProcessor> lines = font.trimStringToWidth(title, MathHelper.floor(HEADER_WIDTH / 1.4F));
+    private void drawHeader(PoseStack renderStack) {
+        FormattedText title = Component.translatable("perk.reader.astralsorcery.gui");
+        List<FormattedCharSequence> lines = font.split(title, Mth.floor(HEADER_WIDTH / 1.4F));
         int step = 14;
         float offsetTop = guiTop + 15 - (lines.size() * step) / 2F;
 
-        renderStack.push();
+        renderStack.pushPose();
         renderStack.translate(0, offsetTop, 0);
 
         for (int i = 0; i < lines.size(); i++) {
-            IReorderingProcessor line = lines.get(i);
-            float offsetLeft = width / 2F - (font.func_243245_a(line) * 1.4F) / 2F;
+            FormattedCharSequence line = lines.get(i);
+            float offsetLeft = width / 2F - (font.width(line) * 1.4F) / 2F;
 
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(offsetLeft, i * step, 0);
             renderStack.scale(1.4F, 1.4F, 1F);
             RenderingDrawUtils.renderStringAt(line, renderStack, font, 0xEE333333, false);
-            renderStack.pop();
+            renderStack.popPose();
         }
-        renderStack.pop();
+        renderStack.popPose();
     }
 
-    private void drawPageText(MatrixStack renderStack, int mouseX, int mouseY) {
+    private void drawPageText(PoseStack renderStack, int mouseX, int mouseY) {
         if (nameStrWidth == -1 || valueStrWidth == -1 || suffixStrWidth == -1) {
             buildDisplayWidth();
         }
@@ -142,36 +143,36 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
         int offsetX = guiLeft + guiWidth / 2 - DEFAULT_WIDTH / 2;
         int line = 0;
         for (PerkStatistic stat : statistics) {
-            ITextProperties statName = new TranslationTextComponent(stat.getUnlocPerkTypeName());
-            List<IReorderingProcessor> statistics = font.trimStringToWidth(statName, MathHelper.floor(HEADER_WIDTH / 1.5F));
+            FormattedText statName = Component.translatable(stat.getUnlocPerkTypeName());
+            List<FormattedCharSequence> statistics = font.split(statName, Mth.floor(HEADER_WIDTH / 1.5F));
             for (int i = 0; i < statistics.size(); i++) {
-                IReorderingProcessor statistic = statistics.get(i);
+                FormattedCharSequence statistic = statistics.get(i);
 
                 int drawX = offsetX;
                 if (i > 0) {
                     drawX += 10;
                 }
-                renderStack.push();
+                renderStack.pushPose();
                 renderStack.translate(drawX, offsetY + ((line + i) * 10), this.getGuiZLevel());
                 RenderingDrawUtils.renderStringAt(statistic, renderStack, font, 0xEE333333, false);
-                renderStack.pop();
+                renderStack.popPose();
             }
 
-            renderStack.push();
+            renderStack.pushPose();
             renderStack.translate(offsetX + nameStrWidth, offsetY + (line * 10), this.getGuiZLevel());
-            RenderingDrawUtils.renderStringAt(new StringTextComponent(stat.getPerkValue()), renderStack, font, 0xEE333333, false);
-            renderStack.pop();
+            RenderingDrawUtils.renderStringAt(Component.literal(stat.getPerkValue()), renderStack, font, 0xEE333333, false);
+            renderStack.popPose();
 
-            int strLength = font.getStringWidth(stat.getPerkValue());
+            int strLength = font.width(stat.getPerkValue());
             Rectangle rctValue = new Rectangle(offsetX + nameStrWidth, offsetY + (line * 10), strLength, 8);
             valueStrMap.put(rctValue, stat);
 
             line += statistics.size();
             if (!stat.getSuffix().isEmpty()) {
-                renderStack.push();
+                renderStack.pushPose();
                 renderStack.translate(offsetX + 25, offsetY + (line * 10), this.getGuiZLevel());
-                RenderingDrawUtils.renderStringAt(new StringTextComponent(stat.getSuffix()), renderStack, font, 0xEE333333, false);
-                renderStack.pop();
+                RenderingDrawUtils.renderStringAt(Component.literal(stat.getSuffix()), renderStack, font, 0xEE333333, false);
+                renderStack.popPose();
 
                 line++;
             }
@@ -185,37 +186,37 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
         }
     }
 
-    private void drawCalculationDescription(MatrixStack renderStack, int x, int y, PerkStatistic stat) {
+    private void drawCalculationDescription(PoseStack renderStack, int x, int y, PerkStatistic stat) {
         PerkAttributeType type = stat.getType();
         PerkAttributeReader reader = type.getReader();
         if (reader == null) {
             return;
         }
 
-        PlayerEntity player = Minecraft.getInstance().player;
+        Player player = Minecraft.getInstance().player;
         PerkAttributeMap attrMap = PerkAttributeHelper.getOrCreateMap(player, LogicalSide.CLIENT);
 
-        List<ITextProperties> information = Lists.newArrayList();
-        information.add(new TranslationTextComponent("perk.reader.astralsorcery.description.head",
+        List<FormattedText> information = Lists.newArrayList();
+        information.add(Component.translatable("perk.reader.astralsorcery.description.head",
                 PerkAttributeReader.formatDecimal(reader.getDefaultValue(attrMap, player, LogicalSide.CLIENT))));
-        information.add(new TranslationTextComponent("perk.reader.astralsorcery.description.addition",
+        information.add(Component.translatable("perk.reader.astralsorcery.description.addition",
                 PerkAttributeReader.formatDecimal(reader.getModifierValueForMode(attrMap, player, LogicalSide.CLIENT,
                         ModifierType.ADDITION) - 1)));
-        information.add(new TranslationTextComponent("perk.reader.astralsorcery.description.increase",
+        information.add(Component.translatable("perk.reader.astralsorcery.description.increase",
                 PerkAttributeReader.formatDecimal(reader.getModifierValueForMode(attrMap, player, LogicalSide.CLIENT,
                         ModifierType.ADDED_MULTIPLY))));
-        information.add(new TranslationTextComponent("perk.reader.astralsorcery.description.moreless",
+        information.add(Component.translatable("perk.reader.astralsorcery.description.moreless",
                 PerkAttributeReader.formatDecimal(reader.getModifierValueForMode(attrMap, player, LogicalSide.CLIENT,
                         ModifierType.STACKING_MULTIPLY))));
 
         if (!stat.getSuffix().isEmpty() || !stat.getPostProcessInfo().isEmpty()) {
-            information.add(StringTextComponent.EMPTY);
+            information.add(Component.empty());
         }
         if (!stat.getSuffix().isEmpty()) {
-            information.add(new StringTextComponent(stat.getSuffix()));
+            information.add(Component.literal(stat.getSuffix()));
         }
         if (!stat.getPostProcessInfo().isEmpty()) {
-            information.add(new StringTextComponent(stat.getPostProcessInfo()));
+            information.add(Component.literal(stat.getPostProcessInfo()));
         }
 
         RenderingDrawUtils.renderBlueTooltipComponents(renderStack, x, y, this.getGuiZLevel(), information, this.font, false);
@@ -227,10 +228,10 @@ public class ScreenJournalOverlayPerkStatistics extends ScreenJournalOverlay {
         suffixStrWidth = -1;
 
         for (PerkStatistic stat : this.statistics) {
-            ITextProperties typeName = new TranslationTextComponent(stat.getUnlocPerkTypeName());
-            int nameWidth = Math.min(font.getStringPropertyWidth(typeName), ((int) (HEADER_WIDTH / 1.5F)));
-            int valueWidth = font.getStringWidth(stat.getPerkValue());
-            int suffixWidth = font.getStringWidth(stat.getSuffix());
+            FormattedText typeName = Component.translatable(stat.getUnlocPerkTypeName());
+            int nameWidth = Math.min(font.width(typeName), ((int) (HEADER_WIDTH / 1.5F)));
+            int valueWidth = font.width(stat.getPerkValue());
+            int suffixWidth = font.width(stat.getSuffix());
 
             if (nameWidth > nameStrWidth) {
                 nameStrWidth = nameWidth;

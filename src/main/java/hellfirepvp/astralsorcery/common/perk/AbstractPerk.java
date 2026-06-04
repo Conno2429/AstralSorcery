@@ -309,8 +309,11 @@ public class AbstractPerk implements ModifierSource {
         return Objects.hash(getRegistryName());
     }
 
-    // PORT: handleMouseClick(ScreenJournalPerkTree, double, double) dropped with the journal
-    // perk-tree screen. Re-add when ScreenJournalPerkTree lands.
+    // Client-only per-perk click hook in the journal perk-tree screen; default does nothing.
+    @OnlyIn(Dist.CLIENT)
+    public boolean handleMouseClick(hellfirepvp.astralsorcery.client.screen.journal.ScreenJournalPerkTree screen, double mouseX, double mouseY) {
+        return false;
+    }
 
     /**
      * Deserialize data from Json to the perk.
