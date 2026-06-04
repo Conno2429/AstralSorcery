@@ -26,8 +26,7 @@ public class RegistryAdvancements {
         register(DISCOVER_CONSTELLATION = new DiscoverConstellationTrigger());
         register(ATTUNE_SELF = new AttuneSelfTrigger());
         register(ATTUNE_CRYSTAL = new AttuneCrystalTrigger());
-        // PORT (1.20.1): ALTAR_CRAFT reduced out — AltarCraftTrigger is gated on the altar-recipe
-        // subsystem (SimpleAltarRecipe, not yet in build). Re-add with AdvancementsAS.ALTAR_CRAFT.
+        register(ALTAR_CRAFT = new AltarCraftTrigger());
         register(PERK_LEVEL = new PerkLevelTrigger());
     }
 
