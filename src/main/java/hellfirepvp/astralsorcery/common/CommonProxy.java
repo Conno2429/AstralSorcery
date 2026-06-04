@@ -166,10 +166,14 @@ public class CommonProxy {
         PerkTypeHandler.init();
         ModifierManager.init();
         RegistryConstellations.init();
-        // PORT (1.20.1): RegistryResearch (churned to ItemLike, on disk) is GATED on the ItemsAS/BlocksAS
-        // holder block (ItemsAS lines ~52-102) — those item classes are in-build but not yet registered
-        // in RegistryItems, so their holders are commented. Re-add RegistryResearch.init() + its build
-        // include once RegistryItems registration is completed and those holders are uncommented.
+        // PORT (1.20.1): RegistryResearch now COMPILES and is in the build include set (all ItemsAS
+        // item holders are registered, and the 3 BlocksAS holders it needs are hoisted). The init()
+        // CALL stays gated: it dereferences ~30 tile-backed BlocksAS holders (altars, OBSERVATORY,
+        // LENS, PRISM, RITUAL_PEDESTAL, COLLECTOR_CRYSTAL, CELESTIAL_CRYSTAL_CLUSTER, ILLUMINATOR,
+        // REFRACTION_TABLE, TREE_BEACON, FOUNTAIN*, CHALICE, WELL, INFUSER, ...) which are still
+        // declared-but-NULL because RegistryBlocks#registerBlocks gates their registration on the
+        // tile-entity subsystem (RegistryBlocks lines ~122-156). Calling init() now would NPE.
+        // Uncomment once those block registrations are re-enabled.
         //RegistryResearch.init();
         //RegistryArgumentTypes.init(); // PORT (1.20.1): migrated to RegistryArgumentTypes.register(modEventBus).
 

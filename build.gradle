@@ -983,6 +983,7 @@ sourceSets.main.java {
     // items + fluid/client/tile-dependent registration methods reduced out — see PORT notes)
     include 'hellfirepvp/astralsorcery/common/lib/ItemsAS.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryItems.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryResearch.java'
     // pure color-constant holder (java.awt only) — unblocks effect/render color refs
     include 'hellfirepvp/astralsorcery/common/lib/ColorsAS.java'
     // BlockEntityType registry (RegisterEvent on BLOCK_ENTITY_TYPES; registers the 3 in-build tiles,
