@@ -19,13 +19,17 @@ import net.minecraftforge.eventbus.api.IEventBus;
  */
 public class IntegrationCraftTweaker {
 
-    // PORT (1.20.1): CraftTweaker integration STUBBED. The original registered two /ct dump
-    // commands (astralConstellations / astralAltarTypes) through CraftTweaker's 1.16-era
-    // CTCommandCollectionEvent + CraftTweakerAPI.logDump API, both of which were removed/rewritten
-    // in CraftTweaker 14.x for 1.20.1. The dump commands are a non-essential dev convenience;
-    // attachListeners is runtime-gated by Mods.CRAFTTWEAKER.executeIfPresent in CommonProxy.
-    // Re-implement against the CraftTweaker 14.x command API in the integration phase.
+    // The core CraftTweaker integration — the recipe managers exposing AltarManager / InfusionManager
+    // / WellManager / BlockTransmutationManager / LiquidInteractionManager to ZenScript — is live (the
+    // crt/* @ZenRegister classes, auto-discovered by CraftTweaker; no wiring needed here).
+    //
+    // attachListeners only ever registered two OPTIONAL /ct dump dev-commands (astralConstellations /
+    // astralAltarTypes) via CraftTweaker's 1.16-era CTCommandCollectionEvent + CraftTweakerAPI.logDump.
+    // Both were removed in CraftTweaker 14.x; the replacement requires a full @CraftTweakerPlugin with
+    // manageCommands(ICommandRegistrationHandler) building raw Brigadier commands — disproportionate for
+    // two log dumps. Left as a no-op (runtime-gated by Mods.CRAFTTWEAKER.executeIfPresent in CommonProxy);
+    // re-add via a CraftTweaker plugin only if the dump commands are wanted.
     public static void attachListeners(IEventBus eventBus) {
-        // no-op until the CraftTweaker dependency is wired in (see class note)
+        // no-op: dump commands deferred (see class note); the recipe managers are the live integration
     }
 }

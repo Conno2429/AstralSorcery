@@ -9,17 +9,17 @@
 package hellfirepvp.astralsorcery.common.integration.crt;
 
 import com.blamejared.crafttweaker.api.CraftTweakerAPI;
-import com.blamejared.crafttweaker.api.annotations.ZenRegister;
-import com.blamejared.crafttweaker.api.item.IIngredient;
+import com.blamejared.crafttweaker.api.action.recipe.ActionAddRecipe;
+import com.blamejared.crafttweaker.api.annotation.ZenRegister;
+import com.blamejared.crafttweaker.api.ingredient.IIngredient;
 import com.blamejared.crafttweaker.api.item.IItemStack;
-import com.blamejared.crafttweaker.api.managers.IRecipeManager;
-import com.blamejared.crafttweaker.impl.actions.recipes.ActionAddRecipe;
+import com.blamejared.crafttweaker.api.recipe.manager.base.IRecipeManager;
 import hellfirepvp.astralsorcery.common.block.tile.altar.AltarType;
 import hellfirepvp.astralsorcery.common.crafting.recipe.SimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeGrid;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
-import net.minecraft.item.crafting.IRecipeType;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeType;
 import org.openzen.zencode.java.ZenCodeType;
 
 import java.util.Arrays;
@@ -34,7 +34,7 @@ import java.util.Map;
  */
 @ZenRegister
 @ZenCodeType.Name("mods.astralsorcery.AltarManager")
-public class AltarManager implements IRecipeManager {
+public class AltarManager implements IRecipeManager<SimpleAltarRecipe> {
 
     @ZenCodeType.Method
     public void addRecipe(String name, String altarType, IItemStack output, IIngredient[][] ingredients, int duration, int starlightRequired) {
@@ -93,13 +93,13 @@ public class AltarManager implements IRecipeManager {
     }
 
     @Override
-    public void removeRecipe(IItemStack output) {
+    public void remove(IIngredient output) {
         // Not all recipes return an output, and they all require a TileAltar, which we don't have.
         throw new UnsupportedOperationException("Cannot remove Altar recipes by their output, remove them by their name instead!");
     }
 
     @Override
-    public IRecipeType<SimpleAltarRecipe> getRecipeType() {
+    public RecipeType<SimpleAltarRecipe> getRecipeType() {
         return RecipeTypesAS.TYPE_ALTAR.getType();
     }
 }

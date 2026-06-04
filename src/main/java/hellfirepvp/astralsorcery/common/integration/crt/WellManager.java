@@ -9,19 +9,20 @@
 package hellfirepvp.astralsorcery.common.integration.crt;
 
 import com.blamejared.crafttweaker.api.CraftTweakerAPI;
-import com.blamejared.crafttweaker.api.annotations.ZenRegister;
-import com.blamejared.crafttweaker.api.item.*;
-import com.blamejared.crafttweaker.api.managers.IRecipeManager;
-import com.blamejared.crafttweaker.impl.actions.recipes.*;
-import com.blamejared.crafttweaker.impl_native.fluid.ExpandFluid;
+import com.blamejared.crafttweaker.api.action.recipe.ActionAddRecipe;
+import com.blamejared.crafttweaker.api.action.recipe.ActionRemoveRecipe;
+import com.blamejared.crafttweaker.api.annotation.ZenRegister;
+import com.blamejared.crafttweaker.api.ingredient.IIngredient;
+import com.blamejared.crafttweaker.api.recipe.manager.base.IRecipeManager;
+import com.blamejared.crafttweaker.natives.fluid.ExpandFluid;
 import hellfirepvp.astralsorcery.common.crafting.recipe.WellLiquefaction;
 import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.item.crafting.IRecipeType;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.material.Fluid;
 import org.openzen.zencode.java.ZenCodeType;
 
-import java.awt.*;
+import java.awt.Color;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -32,40 +33,25 @@ import java.awt.*;
  */
 @ZenRegister
 @ZenCodeType.Name("mods.astralsorcery.WellManager")
-public class WellManager implements IRecipeManager {
-    
+public class WellManager implements IRecipeManager<WellLiquefaction> {
+
     @ZenCodeType.Method
     public void addRecipe(String name, Fluid output, IIngredient input, float productionMultiplier, float shatterMultiplier, @ZenCodeType.OptionalInt(0x00FF55FF) int color) {
         name = fixRecipeName(name);
         ResourceLocation recipeId = new ResourceLocation(name);
         WellLiquefaction recipe = new WellLiquefaction(recipeId, input.asVanillaIngredient(), output, new Color(color, true), productionMultiplier, shatterMultiplier);
-        CraftTweakerAPI.apply(new ActionAddRecipe(this, recipe));
+        CraftTweakerAPI.apply(new ActionAddRecipe<>(this, recipe));
     }
-    
-    @Override
-    public void removeRecipe(IItemStack output) {
-        
-        throw new UnsupportedOperationException("Cannot remove Astral Sorcery Well Liquefaction recipes by IItemStacks, use the Fluid method instead!");
-    }
-    
+
     @ZenCodeType.Method
     public void removeRecipe(Fluid output) {
-        
-        CraftTweakerAPI.apply(new ActionRemoveRecipe(this, iRecipe -> {
-            
-            if(iRecipe instanceof WellLiquefaction) {
-                WellLiquefaction recipe = (WellLiquefaction) iRecipe;
-                
-                return output == recipe.getFluidOutput();
-            }
-            return false;
-        }, action -> "Removing Well Liquefaction recipes that output " + ExpandFluid.getCommandString(output)));
+        CraftTweakerAPI.apply(new ActionRemoveRecipe<>(this, recipe -> output == recipe.getFluidOutput(),
+                action -> "Removing Well Liquefaction recipes that output " + ExpandFluid.getCommandString(output)));
     }
-    
+
     @Override
-    public IRecipeType<WellLiquefaction> getRecipeType() {
-        
+    public RecipeType<WellLiquefaction> getRecipeType() {
         return RecipeTypesAS.TYPE_WELL.getType();
     }
-    
+
 }
