@@ -166,6 +166,11 @@ public class CommonProxy {
         PerkTypeHandler.init();
         ModifierManager.init();
         RegistryConstellations.init();
+        // PORT (1.20.1): RegistryResearch (churned to ItemLike, on disk) is GATED on the ItemsAS/BlocksAS
+        // holder block (ItemsAS lines ~52-102) — those item classes are in-build but not yet registered
+        // in RegistryItems, so their holders are commented. Re-add RegistryResearch.init() + its build
+        // include once RegistryItems registration is completed and those holders are uncommented.
+        //RegistryResearch.init();
         //RegistryArgumentTypes.init(); // PORT (1.20.1): migrated to RegistryArgumentTypes.register(modEventBus).
 
         this.initializeConfigurations();
