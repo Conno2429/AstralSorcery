@@ -955,6 +955,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/resource/AssetPreLoader.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/manager/PatreonManagerClient.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/manager/PatreonManager.java'
+    include 'hellfirepvp/astralsorcery/client/render/entity/layer/StarryLayerRenderer.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/ChancePlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/WorldFilteredPlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/RiverbedPlacement.java'
