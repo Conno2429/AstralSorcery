@@ -16,7 +16,10 @@ import hellfirepvp.astralsorcery.client.util.RenderStateUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import org.lwjgl.opengl.GL11;
+
+import java.util.function.Supplier;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -116,6 +119,14 @@ public class RenderStateBuilder {
 
     public RenderStateBuilder particleShaderTarget() {
         this.builder.setOutputState(ParticleTarget.INSTANCE);
+        return this;
+    }
+
+    // PORT (1.20.1): every CompositeState needs a core shader — the default NO_SHADER yields a null
+    // ShaderInstance and crashes in VertexBuffer#_drawWithShader. RegistryRenderTypes#createType sets this
+    // by vertex format.
+    public RenderStateBuilder shader(Supplier<ShaderInstance> shaderSupplier) {
+        this.builder.setShaderState(new RenderStateShard.ShaderStateShard(shaderSupplier));
         return this;
     }
 
