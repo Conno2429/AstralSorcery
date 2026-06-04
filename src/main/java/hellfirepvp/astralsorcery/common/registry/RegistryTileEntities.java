@@ -9,9 +9,8 @@
 package hellfirepvp.astralsorcery.common.registry;
 
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
-import hellfirepvp.astralsorcery.common.tile.TileRitualLink;
-import hellfirepvp.astralsorcery.common.tile.TileTelescope;
-import hellfirepvp.astralsorcery.common.tile.TileTranslucentBlock;
+import hellfirepvp.astralsorcery.common.tile.*;
+import hellfirepvp.astralsorcery.common.tile.altar.*;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -58,16 +57,11 @@ public class RegistryTileEntities {
 
     public static void registerTiles() {
         RITUAL_LINK = registerTile(TileRitualLink.class, TileRitualLink::new, BlocksAS.RITUAL_LINK);
-        // PORT (1.20.1): BlockTelescope / BlockTranslucentBlock are not yet in the build, so these
-        // BlockEntityTypes register with no valid blocks for now (nothing places them in-world). Add
-        // the block argument once the block ports.
-        TELESCOPE = registerTile(TileTelescope.class, TileTelescope::new);
-        TRANSLUCENT_BLOCK = registerTile(TileTranslucentBlock.class, TileTranslucentBlock::new);
+        // PORT (1.20.1): BlockTelescope + BlockTranslucentBlock are now registered, so both tiles bind
+        // to their valid blocks (previously valid-block-less while the blocks were gated).
+        TELESCOPE = registerTile(TileTelescope.class, TileTelescope::new, BlocksAS.TELESCOPE);
+        TRANSLUCENT_BLOCK = registerTile(TileTranslucentBlock.class, TileTranslucentBlock::new, BlocksAS.TRANSLUCENT_BLOCK);
 
-        // PORT (1.20.1): the tiles below are gated on the starlight-network / recipe / ResearchManager
-        // subsystems (their tile classes + blocks are not yet in the build). Uncomment each (+ its
-        // TileEntityTypesAS holder field + its block argument) as that tile + block land.
-        /*
         SPECTRAL_RELAY = registerTile(TileSpectralRelay.class, TileSpectralRelay::new, BlocksAS.SPECTRAL_RELAY);
         ALTAR = registerTile(TileAltar.class, TileAltar::new, BlocksAS.ALTAR_DISCOVERY, BlocksAS.ALTAR_ATTUNEMENT, BlocksAS.ALTAR_CONSTELLATION, BlocksAS.ALTAR_RADIANCE);
         ATTUNEMENT_ALTAR = registerTile(TileAttunementAltar.class, TileAttunementAltar::new, BlocksAS.ATTUNEMENT_ALTAR);
@@ -88,7 +82,6 @@ public class RegistryTileEntities {
         TREE_BEACON_COMPONENT = registerTile(TileTreeBeaconComponent.class, TileTreeBeaconComponent::new, BlocksAS.TREE_BEACON_COMPONENT);
         VANISHING = registerTile(TileVanishing.class, TileVanishing::new, BlocksAS.VANISHING);
         WELL = registerTile(TileWell.class, TileWell::new, BlocksAS.WELL);
-        */
     }
 
     // PORT (1.20.1): client renderer binding moved from ClientRegistry.bindTileEntityRenderer to
