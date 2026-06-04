@@ -11,15 +11,17 @@ package hellfirepvp.astralsorcery.datagen.data.tags;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.lib.ItemsAS;
-import net.minecraft.data.BlockTagsProvider;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.ItemTagsProvider;
-import net.minecraft.data.TagsProvider;
-import net.minecraft.item.Item;
-import net.minecraft.tags.ITag;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.common.data.ExistingFileHelper;
+
+import javax.annotation.Nullable;
+import java.util.concurrent.CompletableFuture;
 
 import static hellfirepvp.astralsorcery.common.lib.TagsAS.Items.*;
 
@@ -32,12 +34,13 @@ import static hellfirepvp.astralsorcery.common.lib.TagsAS.Items.*;
  */
 public class AstralItemTagsProvider extends ItemTagsProvider {
 
-    public AstralItemTagsProvider(DataGenerator dataGenerator, BlockTagsProvider blockTagsProvider, ExistingFileHelper fileHelper) {
-        super(dataGenerator, blockTagsProvider, AstralSorcery.MODID, fileHelper);
+    public AstralItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider,
+                                  CompletableFuture<TagsProvider.TagLookup<Block>> blockTags, @Nullable ExistingFileHelper fileHelper) {
+        super(output, lookupProvider, blockTags, AstralSorcery.MODID, fileHelper);
     }
 
     @Override
-    protected void registerTags() {
+    protected void addTags(HolderLookup.Provider provider) {
         this.tag(ItemTags.LECTERN_BOOKS)
                 .add(ItemsAS.TOME);
 
@@ -64,9 +67,5 @@ public class AstralItemTagsProvider extends ItemTagsProvider {
                 .add(BlocksAS.STARMETAL_ORE.asItem())
                 .add(BlocksAS.AQUAMARINE_SAND_ORE.asItem())
                 .add(BlocksAS.ROCK_CRYSTAL_ORE.asItem());
-    }
-
-    private TagsProvider.Builder<Item> tag(ITag.INamedTag<Item> tag) {
-        return this.getOrCreateBuilder(tag);
     }
 }

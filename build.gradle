@@ -853,6 +853,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/transmutation/BlockTransmutationRecipeProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/vanilla/VanillaTypedRecipeProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/well/LightwellRecipeProvider.java'
+    include 'hellfirepvp/astralsorcery/datagen/data/tags/AstralBlockTagsProvider.java'
+    include 'hellfirepvp/astralsorcery/datagen/data/tags/AstralItemTagsProvider.java'
     include 'hellfirepvp/astralsorcery/common/entity/item/EntityCustomItemReplacement.java'
     include 'hellfirepvp/astralsorcery/common/base/TreeType.java'
     include 'hellfirepvp/astralsorcery/common/structure/types/StructureType.java'
