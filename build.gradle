@@ -1405,6 +1405,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/integration/IntegrationCraftTweaker.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinCooldownTracker.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinEnchantmentHelper.java'
+    include 'hellfirepvp/astralsorcery/mixin/MixinItemPredicate.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinLivingEntity.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinItemStack.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinWorld.java'
