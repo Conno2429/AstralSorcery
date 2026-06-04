@@ -947,6 +947,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/event/effect/LightbeamRenderHelper.java'
     include 'hellfirepvp/astralsorcery/client/event/effect/GatewayUIRenderHandler.java'
     include 'hellfirepvp/astralsorcery/client/event/GatewayInteractionHandler.java'
+    include 'hellfirepvp/astralsorcery/client/event/effect/ClientMiscEventHandler.java'
+    include 'hellfirepvp/astralsorcery/client/event/effect/EffectRenderEventHandler.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/ChancePlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/WorldFilteredPlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/RiverbedPlacement.java'

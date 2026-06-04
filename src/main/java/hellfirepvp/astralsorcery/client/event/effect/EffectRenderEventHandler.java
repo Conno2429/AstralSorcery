@@ -10,9 +10,9 @@ package hellfirepvp.astralsorcery.client.event.effect;
 
 import hellfirepvp.astralsorcery.client.effect.handler.EffectHandler;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 
@@ -45,12 +45,12 @@ public class EffectRenderEventHandler {
         registrar.accept(GatewayUIRenderHandler.getInstance());
     }
 
-    private void onDebugText(RenderGameOverlayEvent.Text event) {
-        if (Minecraft.getInstance().gameSettings.showDebugInfo) {
+    private void onDebugText(CustomizeGuiOverlayEvent.DebugText event) {
+        if (Minecraft.getInstance().options.renderDebug) {
             event.getLeft().add("");
-            //event.getLeft().add(TextFormatting.BLUE + "[AstralSorcery]" + TextFormatting.RESET + " Use Local persistent data: " + PersistentDataManager.INSTANCE.usePersistent());
-            event.getLeft().add(TextFormatting.BLUE + "[AstralSorcery]" + TextFormatting.RESET + " EffectHandler:");
-            event.getLeft().add(TextFormatting.BLUE + "[AstralSorcery]" + TextFormatting.RESET + " > Complex effects: " + EffectHandler.getInstance().getEffectCount());
+            //event.getLeft().add(ChatFormatting.BLUE + "[AstralSorcery]" + ChatFormatting.RESET + " Use Local persistent data: " + PersistentDataManager.INSTANCE.usePersistent());
+            event.getLeft().add(ChatFormatting.BLUE + "[AstralSorcery]" + ChatFormatting.RESET + " EffectHandler:");
+            event.getLeft().add(ChatFormatting.BLUE + "[AstralSorcery]" + ChatFormatting.RESET + " > Complex effects: " + EffectHandler.getInstance().getEffectCount());
         }
     }
 
