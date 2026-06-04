@@ -73,6 +73,9 @@ public class BlockGemCrystalCluster extends BaseEntityBlock implements CustomIte
                 .strength(3, 3)
                 .sound(SoundType.GLASS)
                 .lightLevel((state) -> 6)
+                // 1.20.1: a block with an offset type AND a collision shape must declare dynamicShape()
+                // or Block#<init> validation throws.
+                .dynamicShape()
                 .offsetType(BlockBehaviour.OffsetType.XZ));
     }
 

@@ -11,6 +11,7 @@ package hellfirepvp.astralsorcery.common.perk.modifier;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.perk.source.AttributeModifierProvider;
@@ -103,14 +104,20 @@ public class AttributeModifierPerk extends AttributeConverterPerk implements Att
                     String customKey = GsonHelper.getAsString(serializedModifier, "custom");
                     PerkAttributeModifier customModifier = RegistriesAS.REGISTRY_PERK_CUSTOM_MODIFIERS.getValue(new ResourceLocation(customKey));
                     if (customModifier == null) {
-                        throw new IllegalArgumentException("Unknown specified modifier: " + customKey);
+                        // PORT (1.20.1): skip gated/unregistered custom modifiers rather than hard-failing.
+                        AstralSorcery.log.warn("Skipping unregistered custom perk modifier: " + customKey);
+                        continue;
                     }
                     this.addModifier(customModifier);
                 } else {
                     String typeKey = GsonHelper.getAsString(serializedModifier, "type");
                     PerkAttributeType type = RegistriesAS.REGISTRY_PERK_ATTRIBUTE_TYPES.getValue(new ResourceLocation(typeKey));
                     if (type == null) {
-                        throw new IllegalArgumentException("Unknown modifier type: " + typeKey);
+                        // PORT (1.20.1): some attribute types are still gated out of the build (e.g.
+                        // miningsize -> removed ToolType API). Skip the modifier with a warning rather than
+                        // hard-failing perk-tree load. Re-tighten to a throw once all types are ported.
+                        AstralSorcery.log.warn("Skipping perk modifier with unregistered attribute type: " + typeKey);
+                        continue;
                     }
                     String modeKey = GsonHelper.getAsString(serializedModifier, "mode");
                     ModifierType mode;

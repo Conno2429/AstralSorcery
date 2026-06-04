@@ -44,10 +44,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.LogicalSide;
@@ -84,19 +84,6 @@ public class ClientProxy extends CommonProxy {
     public void initialize() {
         this.clientScheduler = new ClientScheduler();
 
-        if (!AstralSorcery.isDoingDataGeneration()) {
-            ReloadableResourceManager resMgr = (ReloadableResourceManager) Minecraft.getInstance().getResourceManager();
-            // PORT (1.20.1): AssetLibrary's resource-reload listener was dropped (ISelectiveResourceReloadListener
-            // + VanillaResourceType removed; cached textures not re-resolved on pack reload) — re-register here
-            // once a 1.20.1 reload hook lands. See AssetLibrary's PORT note.
-            resMgr.registerReloadListener(AssetPreLoader.INSTANCE);
-            resMgr.registerReloadListener(ColorizationHelper.onReload());
-            resMgr.registerReloadListener((ResourceManagerReloadListener) resourceManager ->
-                    PerkTree.PERK_TREE.getPerkPoints(LogicalSide.CLIENT).stream()
-                            .map(PerkTreePoint::getPerk)
-                            .forEach(AbstractPerk::clearClientTextCaches));
-        }
-
         this.clientConfig = new ClientConfig();
 
         super.initialize();
@@ -105,6 +92,21 @@ public class ClientProxy extends CommonProxy {
         RandomWordGenerator.init();
 
         this.clientConfig.buildConfiguration();
+    }
+
+    // PORT (1.20.1): client reload listeners must register via this mod-bus event (fired on the main
+    // thread before the initial resource reload). The old approach — casting Minecraft#getResourceManager
+    // to ReloadableResourceManager and calling registerReloadListener from initialize() — ran on the
+    // parallel common_setup thread and raced the main thread's first createReload (ConcurrentModification).
+    // AssetLibrary's listener stays dropped (ISelectiveResourceReloadListener + VanillaResourceType
+    // removed); re-add when a 1.20.1 reload hook for it lands. See AssetLibrary's PORT note.
+    private void onRegisterClientReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(AssetPreLoader.INSTANCE);
+        event.registerReloadListener(ColorizationHelper.onReload());
+        event.registerReloadListener((ResourceManagerReloadListener) resourceManager ->
+                PerkTree.PERK_TREE.getPerkPoints(LogicalSide.CLIENT).stream()
+                        .map(PerkTreePoint::getPerk)
+                        .forEach(AbstractPerk::clearClientTextCaches));
     }
 
     @Override
@@ -130,6 +132,7 @@ public class ClientProxy extends CommonProxy {
         // are out of build) — re-add this listener once the tile-render subsystem lands.
         //modEventBus.addListener(RegistryTileEntities::initClient);
         modEventBus.addListener(this::onAddLayers);
+        modEventBus.addListener(this::onRegisterClientReloadListeners);
         modEventBus.addListener(this::onClientSetup);
     }
 

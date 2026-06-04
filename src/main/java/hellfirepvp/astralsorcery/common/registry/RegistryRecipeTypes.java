@@ -52,6 +52,11 @@ public class RegistryRecipeTypes {
     private static void onRegister(RegisterEvent event) {
         if (Registries.RECIPE_TYPE.equals(event.getRegistryKey())) {
             init();
+            // PORT (1.20.1): bind the recipe types created in init() via the RegisterHelper instead of a
+            // direct Registry.register (which hits the frozen RECIPE_TYPE registry).
+            for (ResolvingRecipeType<?, ?, ?> recipeType : ResolvingRecipeType.getCreated()) {
+                event.register(Registries.RECIPE_TYPE, recipeType.getRegistryName(), recipeType::getType);
+            }
         }
 
         ResourceKey<Registry<AltarRecipeEffect>> altarKey =

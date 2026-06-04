@@ -16,8 +16,6 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraftforge.items.IItemHandler;
 
 import javax.annotation.Nonnull;
@@ -39,6 +37,16 @@ import java.util.stream.Collectors;
  */
 public class ResolvingRecipeType<C extends IItemHandler, T extends IHandlerRecipe<C>, R extends RecipeCraftingContext<T, C>> {
 
+    // PORT (1.20.1): instances no longer self-register in the ctor via Registry.register(BuiltInRegistries
+    // .RECIPE_TYPE, ..) — that registry is frozen by the time RegisterEvent fires, throwing "Can not
+    // register to a locked registry". Instead each instance records itself here, and RegistryRecipeTypes
+    // binds them all via RegisterEvent#register during the RECIPE_TYPE event.
+    private static final List<ResolvingRecipeType<?, ?, ?>> CREATED = new ArrayList<>();
+
+    public static List<ResolvingRecipeType<?, ?, ?>> getCreated() {
+        return CREATED;
+    }
+
     private final ResourceLocation id;
     private final Class<T> baseClass;
     private final BiPredicate<T, R> matchFct;
@@ -58,7 +66,7 @@ public class ResolvingRecipeType<C extends IItemHandler, T extends IHandlerRecip
                 return ResolvingRecipeType.this.id.getPath();
             }
         };
-        Registry.register(BuiltInRegistries.RECIPE_TYPE, this.getRegistryName(), this.getType());
+        CREATED.add(this);
     }
 
     @Nonnull

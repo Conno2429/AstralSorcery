@@ -43,6 +43,9 @@ public class RegistryMantleEffects {
         ResourceKey<Registry<MantleEffect>> key =
                 ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_MANTLE_EFFECTS);
         event.register(key, helper -> {
+            // PORT (1.20.1): Forge fires RegisterEvents alphabetically -> mantle_effect may fire before
+            // constellations; ensure the ConstellationsAS holders are built first.
+            RegistryConstellations.init();
             activeHelper = helper;
             try {
                 init();

@@ -36,7 +36,12 @@ public class RegistryPerkAttributeTypes {
     // RegistryManager.ACTIVE.registries). The imperative init() body is kept intact (object
     // creation, holder-field assignment, then PerkAttributeLimiter calls run synchronously in
     // registry order); register(..) routes the entry through the active RegisterHelper instead.
-    private static RegisterEvent.RegisterHelper<PerkAttributeType> activeHelper;
+    // PORT (1.20.1): Forge fires modded RegisterEvents ALPHABETICALLY, so perk_attribute_readers fires
+    // BEFORE perk_attribute_types. RegistryPerkAttributeReaders calls init() to guarantee the
+    // PerkAttributeTypesAS.ATTR_TYPE_* holders are non-null; binding is deferred to onRegister (the
+    // `pending` list) since a RegisterHelper is only valid during its own event. init() is idempotent.
+    private static boolean built = false;
+    private static final java.util.List<PerkAttributeType> pending = new java.util.ArrayList<>();
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(RegistryPerkAttributeTypes::onRegister);
@@ -46,16 +51,19 @@ public class RegistryPerkAttributeTypes {
         ResourceKey<Registry<PerkAttributeType>> key =
                 ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_PERK_ATTRIBUTE_TYPES);
         event.register(key, helper -> {
-            activeHelper = helper;
-            try {
-                init();
-            } finally {
-                activeHelper = null;
+            init();
+            for (PerkAttributeType type : pending) {
+                helper.register(type.getRegistryName(), type);
             }
         });
     }
 
     public static void init() {
+        if (built) {
+            return;
+        }
+        built = true;
+
         ATTR_TYPE_INC_ALL_ELEMENTAL_RESIST = register(new AttributeTypeAllElementalResist());
         ATTR_TYPE_ARMOR = register(new AttributeTypeArmor());
         ATTR_TYPE_ARMOR_TOUGHNESS = register(new AttributeTypeArmorToughness());
@@ -103,7 +111,7 @@ public class RegistryPerkAttributeTypes {
     }
 
     private static <T extends PerkAttributeType> T register(T type) {
-        activeHelper.register(type.getRegistryName(), type);
+        pending.add(type);
         return type;
     }
 }

@@ -48,6 +48,9 @@ public class RegistryPerkAttributeReaders {
         ResourceKey<Registry<PerkAttributeReader>> key =
                 ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_PERK_ATTRIBUTE_READERS);
         event.register(key, helper -> {
+            // PORT (1.20.1): Forge fires RegisterEvents alphabetically -> perk_attribute_readers fires
+            // before perk_attribute_types; ensure the ATTR_TYPE_* holders are built first.
+            RegistryPerkAttributeTypes.init();
             activeHelper = helper;
             try {
                 init();

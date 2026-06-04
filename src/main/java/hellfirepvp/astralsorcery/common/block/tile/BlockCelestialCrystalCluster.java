@@ -71,6 +71,9 @@ public class BlockCelestialCrystalCluster extends BlockCrystalContainer implemen
                 .strength(3F, 3F)
                 .sound(SoundType.GLASS)
                 .lightLevel((state) -> 8)
+                // 1.20.1: a block with an offset type AND a collision shape must declare dynamicShape()
+                // or Block#<init> validation throws.
+                .dynamicShape()
                 .offsetType(BlockBehaviour.OffsetType.XZ));
     }
 

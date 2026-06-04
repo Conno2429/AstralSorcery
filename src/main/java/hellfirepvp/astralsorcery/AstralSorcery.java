@@ -17,6 +17,12 @@ import hellfirepvp.astralsorcery.common.registry.RegistryRecipeSerializers;
 import hellfirepvp.astralsorcery.common.registry.RegistryRecipeTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryMantleEffects;
 import hellfirepvp.astralsorcery.common.registry.RegistryConstellationEffects;
+import hellfirepvp.astralsorcery.common.registry.RegistryConstellations;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalProperties;
+import hellfirepvp.astralsorcery.common.registry.RegistryCrystalPropertyUsages;
+import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
+import hellfirepvp.astralsorcery.common.registry.RegistryEngravingEffects;
+import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.registry.RegistryDataSerializers;
 import hellfirepvp.astralsorcery.common.registry.RegistryEnchantments;
@@ -101,6 +107,16 @@ public class AstralSorcery {
         RegistryEntities.register(modEventBus);
         modEventBus.addListener(RegistryEntities::initAttributes);
         RegistryLoot.register(modEventBus);
+        // PORT (1.20.1): these custom AS registries also populate via RegisterEvent but were missing from
+        // the bootstrap. RegistryConstellations is critical (ConstellationsAS.* holders read by the
+        // constellation/mantle effect registries). StructureTypes was previously (wrongly) registered from
+        // initialize() at common_setup, when its registry is already frozen.
+        RegistryConstellations.register(modEventBus);
+        RegistryStructureTypes.register(modEventBus);
+        RegistryCrystalProperties.register(modEventBus);
+        RegistryCrystalPropertyUsages.register(modEventBus);
+        RegistryEffects.register(modEventBus);
+        RegistryEngravingEffects.register(modEventBus);
 
         // PORT (1.20.1): DistExecutor ClientProxy/CommonProxy split restored now that ClientProxy ports.
         // attachLifecycle wires the mod-bus setup listeners (incl. RegistryRegistries::buildRegistries and

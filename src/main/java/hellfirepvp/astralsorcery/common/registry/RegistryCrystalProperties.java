@@ -55,6 +55,9 @@ public class RegistryCrystalProperties {
         ResourceKey<Registry<CrystalProperty>> key =
                 ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_CRYSTAL_PROPERTIES);
         event.register(key, helper -> {
+            // PORT (1.20.1): Forge fires RegisterEvents alphabetically; PropertyConstellation reads
+            // ConstellationsAS holders, so ensure the constellations are built first regardless of order.
+            RegistryConstellations.init();
             activeHelper = helper;
             try {
                 init();

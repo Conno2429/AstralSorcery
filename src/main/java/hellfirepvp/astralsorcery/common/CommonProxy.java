@@ -143,7 +143,11 @@ public class CommonProxy {
     public static final ArmorMaterial ARMOR_MATERIAL_IMBUED_LEATHER = new ArmorMaterialImbuedLeather();
 
     private CommonScheduler commonScheduler;
-    private TickManager tickManager;
+    // PORT (1.20.1): created eagerly (not in initialize()). MantleEffect (and other content built during
+    // RegisterEvent, before initialize() runs at common_setup) calls getTickManager()::register in its
+    // ctor, so the TickManager must already exist. Handlers it collects are wired to the bus later by
+    // attachEventHandlers -> tickManager.attachListeners.
+    private TickManager tickManager = new TickManager();
     private final List<ServerLifecycleListener> serverLifecycleListeners = Lists.newArrayList();
 
     private CommonConfig commonConfig;
@@ -158,14 +162,18 @@ public class CommonProxy {
         RegistryData.init();
         //RegistryMaterials.init(); // PORT (1.20.1): obsolete — net.minecraft Material class removed; consumers are Properties-only.
         RegistryGameRules.init();
-        RegistryStructureTypes.init();
+        // PORT (1.20.1): RegistryStructureTypes now registers via RegisterEvent (AstralSorcery bootstrap);
+        // calling init() here at common_setup would hit the frozen structure-type registry.
+        //RegistryStructureTypes.init();
         PacketChannel.registerPackets();
         RegistryIngredientTypes.init();
         RegistryAdvancements.init();
         AltarRecipeTypeHandler.init();
         PerkTypeHandler.init();
         ModifierManager.init();
-        RegistryConstellations.init();
+        // PORT (1.20.1): RegistryConstellations now registers via RegisterEvent (AstralSorcery bootstrap);
+        // its init() is idempotent so this is harmless, but the registration belongs on the mod bus.
+        //RegistryConstellations.init();
         // PORT (1.20.1): RegistryResearch.init() is now safe — all item + tile-backed block holders it
         // dereferences are registered via RegisterEvent (RegistryItems/RegistryBlocks), which fires
         // before this initialize() runs at common-setup time. (initialize() itself is still gated at
@@ -176,7 +184,6 @@ public class CommonProxy {
         this.initializeConfigurations();
         ConfigRegistries.getRegistries().buildDataRegistries(this.serverConfig);
 
-        this.tickManager = new TickManager();
         this.attachTickListeners(tickManager::register);
 
         this.serverLifecycleListeners.add(ResearchIOThread.getInstance());

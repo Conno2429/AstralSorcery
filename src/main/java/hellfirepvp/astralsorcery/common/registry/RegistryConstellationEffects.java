@@ -50,6 +50,9 @@ public class RegistryConstellationEffects {
         ResourceKey<Registry<ConstellationEffectProvider>> key =
                 ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_CONSTELLATION_EFFECTS);
         event.register(key, helper -> {
+            // PORT (1.20.1): Forge fires RegisterEvents alphabetically -> constellation_effect fires
+            // before constellations; ensure the ConstellationsAS holders are built first.
+            RegistryConstellations.init();
             activeHelper = helper;
             try {
                 init();

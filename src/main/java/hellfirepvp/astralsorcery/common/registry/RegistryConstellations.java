@@ -47,7 +47,13 @@ public class RegistryConstellations {
     // populated through RegisterEvent on the mod bus. The imperative init() body (constellation
     // construction + signature-item wiring) is kept intact; register(..) routes each constellation
     // through the active RegisterHelper instead of the primer.
-    private static RegisterEvent.RegisterHelper<IConstellation> activeHelper;
+    // PORT (1.20.1): Forge fires modded RegisterEvents ALPHABETICALLY by registry name, so the
+    // constellation_effect / mantle_effect events fire BEFORE this constellations event. Those
+    // dependents call init() to guarantee the ConstellationsAS holders are non-null; binding to the
+    // registry is deferred to onRegister (the `pending` list) since a RegisterHelper is only valid
+    // during its own event. init() is idempotent (the `built` guard).
+    private static boolean built = false;
+    private static final java.util.List<IConstellation> pending = new java.util.ArrayList<>();
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(RegistryConstellations::onRegister);
@@ -57,19 +63,23 @@ public class RegistryConstellations {
         ResourceKey<Registry<IConstellation>> key =
                 ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_CONSTELLATIONS);
         event.register(key, helper -> {
-            activeHelper = helper;
-            try {
-                init();
-            } finally {
-                activeHelper = null;
+            init();
+            for (IConstellation cst : pending) {
+                helper.register(cst.getRegistryName(), cst);
             }
         });
     }
 
     public static void init() {
+        if (built) {
+            return;
+        }
+
         buildConstellations();
 
         registerSignatureItems();
+
+        built = true;
     }
 
     private static void registerSignatureItems() {
@@ -502,7 +512,7 @@ public class RegistryConstellations {
     }
 
     private static void register(IConstellation cst) {
-        activeHelper.register(cst.getRegistryName(), cst);
+        pending.add(cst);
     }
 }
 

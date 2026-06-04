@@ -52,12 +52,13 @@ public class RegistryRegistries {
     //   onAdd(IForgeRegistryInternal, RegistryManager, int, ResourceKey<V>, V oldObj, V newObj);
     //   re-wire the constellation add-callback when ConstellationRegistry is ported.
     public static void buildRegistries(NewRegistryEvent event) {
-        // PORT (1.20.1): AddCallback#onAdd reordered to (owner, stage, id, key, oldObj, newObj) —
-        // the newly-added object is now the LAST param (was 5th pre-1.19). Bind newObj.
+        // PORT (1.20.1): AddCallback#onAdd(owner, stage, id, key, V obj, V oldObj) — the newly-added
+        // object is the 5th param; the 6th is the (nullable) PREVIOUS value. Bind the 5th (obj); binding
+        // the last param passed oldObj (null on a fresh add) -> addConstellation(null) NPE.
         event.create(new RegistryBuilder<IConstellation>()
                 .setName(REGISTRY_NAME_CONSTELLATIONS)
-                .add((IForgeRegistry.AddCallback<IConstellation>) (owner, stage, id, key, oldObj, newObj) ->
-                        ConstellationRegistry.addConstellation(newObj))
+                .add((IForgeRegistry.AddCallback<IConstellation>) (owner, stage, id, key, obj, oldObj) ->
+                        ConstellationRegistry.addConstellation(obj))
                 .disableSaving()
                 .disableOverrides(),
             reg -> REGISTRY_CONSTELLATIONS = reg);
