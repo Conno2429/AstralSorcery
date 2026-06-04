@@ -8,9 +8,13 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
-import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.constellation.mantle.effect.*;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 import static hellfirepvp.astralsorcery.common.lib.MantleEffectsAS.*;
 
@@ -24,6 +28,29 @@ import static hellfirepvp.astralsorcery.common.lib.MantleEffectsAS.*;
 public class RegistryMantleEffects {
 
     private RegistryMantleEffects() {}
+
+    // PORT (1.20.1): RegistryPrimer flow removed; the custom registry
+    // (RegistriesAS.REGISTRY_MANTLE_EFFECT, built in RegistryRegistries#buildRegistries) is
+    // populated through RegisterEvent. MantleEffect self-sets its name (from its constellation)
+    // via the ForgeRegistryEntry shim.
+    private static RegisterEvent.RegisterHelper<MantleEffect> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryMantleEffects::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        ResourceKey<Registry<MantleEffect>> key =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_MANTLE_EFFECTS);
+        event.register(key, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
 
     public static void init() {
         AEVITAS = register(new MantleEffectAevitas());
@@ -41,7 +68,7 @@ public class RegistryMantleEffects {
     }
 
     private static <T extends MantleEffect> T register(T effect) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(effect);
+        activeHelper.register(effect.getRegistryName(), effect);
         return effect;
     }
 }

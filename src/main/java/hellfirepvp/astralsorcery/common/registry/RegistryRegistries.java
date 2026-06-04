@@ -12,9 +12,9 @@ package hellfirepvp.astralsorcery.common.registry;
 // re-added one-by-one as each subsystem lands. Only PropertyUsage is ported so far.
 import hellfirepvp.astralsorcery.common.constellation.ConstellationRegistry;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
-//import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
+import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
 import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
-//import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
+import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
 import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
@@ -62,17 +62,17 @@ public class RegistryRegistries {
                 .disableOverrides(),
             reg -> REGISTRY_CONSTELLATIONS = reg);
 
-        //event.create(new RegistryBuilder<ConstellationEffectProvider>()
-        //        .setName(REGISTRY_NAME_CONSTELLATION_EFFECTS)
-        //        .disableSaving()
-        //        .disableOverrides(),
-        //    reg -> REGISTRY_CONSTELLATION_EFFECT = reg);
+        event.create(new RegistryBuilder<ConstellationEffectProvider>()
+                .setName(REGISTRY_NAME_CONSTELLATION_EFFECTS)
+                .disableSaving()
+                .disableOverrides(),
+            reg -> REGISTRY_CONSTELLATION_EFFECT = reg);
 
-        //event.create(new RegistryBuilder<MantleEffect>()
-        //        .setName(REGISTRY_NAME_MANTLE_EFFECTS)
-        //        .disableSaving()
-        //        .disableOverrides(),
-        //    reg -> REGISTRY_MANTLE_EFFECT = reg);
+        event.create(new RegistryBuilder<MantleEffect>()
+                .setName(REGISTRY_NAME_MANTLE_EFFECTS)
+                .disableSaving()
+                .disableOverrides(),
+            reg -> REGISTRY_MANTLE_EFFECT = reg);
 
         event.create(new RegistryBuilder<EngravingEffect>()
                 .setName(REGISTRY_NAME_ENGRAVING_EFFECT)

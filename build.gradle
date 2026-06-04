@@ -493,6 +493,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/registry/RegistryCrystalProperties.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryEngravingEffects.java'
     include 'hellfirepvp/astralsorcery/common/lib/EngravingEffectsAS.java'
+    include 'hellfirepvp/astralsorcery/common/lib/MantleEffectsAS.java'
+    include 'hellfirepvp/astralsorcery/common/lib/ConstellationEffectsAS.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryStructureTypes.java'
     include 'hellfirepvp/astralsorcery/common/GuiType.java'
     include 'hellfirepvp/astralsorcery/common/network/play/server/PktOpenGui.java'
@@ -694,6 +696,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/registry/RegistryContainerTypes.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryRecipeSerializers.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryRecipeTypes.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryMantleEffects.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryConstellationEffects.java'
     include 'hellfirepvp/astralsorcery/common/block/base/BlockStarlightRecipient.java'
 
     // block-base templates (stairs/slab/flower); harvest-tool overrides dropped (tag-driven now)

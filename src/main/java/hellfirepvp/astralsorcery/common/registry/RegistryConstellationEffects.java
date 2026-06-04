@@ -8,13 +8,17 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
-import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffect;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
 import hellfirepvp.astralsorcery.common.constellation.effect.aoe.*;
 import hellfirepvp.astralsorcery.common.lib.ConstellationsAS;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.util.block.ILocatable;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 import javax.annotation.Nullable;
 import java.util.function.Function;
@@ -31,6 +35,29 @@ import static hellfirepvp.astralsorcery.common.lib.ConstellationEffectsAS.*;
 public class RegistryConstellationEffects {
 
     private RegistryConstellationEffects() {}
+
+    // PORT (1.20.1): RegistryPrimer flow removed; the custom registry
+    // (RegistriesAS.REGISTRY_CONSTELLATION_EFFECT, built in RegistryRegistries#buildRegistries) is
+    // populated through RegisterEvent. ConstellationEffectProvider self-sets its name (from its
+    // constellation) via the ForgeRegistryEntry shim.
+    private static RegisterEvent.RegisterHelper<ConstellationEffectProvider> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryConstellationEffects::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        ResourceKey<Registry<ConstellationEffectProvider>> key =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_CONSTELLATION_EFFECTS);
+        event.register(key, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
 
     public static void init() {
         AEVITAS    = register(makeProvider(ConstellationsAS.aevitas,    CEffectAevitas::new));
@@ -57,7 +84,7 @@ public class RegistryConstellationEffects {
     }
 
     private static <T extends ConstellationEffectProvider> T register(T effectProvider) {
-        AstralSorcery.getProxy().getRegistryPrimer().register(effectProvider);
+        activeHelper.register(effectProvider.getRegistryName(), effectProvider);
         return effectProvider;
     }
 }
