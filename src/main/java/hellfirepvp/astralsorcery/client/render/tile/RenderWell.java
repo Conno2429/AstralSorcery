@@ -10,6 +10,7 @@ package hellfirepvp.astralsorcery.client.render.tile;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import hellfirepvp.astralsorcery.client.ClientScheduler;
 import hellfirepvp.astralsorcery.client.lib.RenderTypesAS;
 import hellfirepvp.astralsorcery.client.util.RenderingDrawUtils;
 import hellfirepvp.astralsorcery.client.util.RenderingUtils;
@@ -56,7 +57,10 @@ public class RenderWell extends CustomTileEntityRenderer<TileWell> {
 
         ItemStack catalyst = tile.getInventory().getStackInSlot(0);
         if (!catalyst.isEmpty()) {
-            RenderingUtils.renderItemAsEntity(catalyst, renderStack, renderTypeBuffer, 0.5F, 0.75F, 0.5F, combinedLight, pTicks, tile.getTicksExisted());
+            // PORT (1.20.1): drive the floating-crystal spin off the client tick, not tile.getTicksExisted()
+            // — the well does not tick client-side, so getTicksExisted() is frozen and the item only
+            // wiggled with the partial-tick. ClientScheduler.getClientTick() increments smoothly every frame-tick.
+            RenderingUtils.renderItemAsEntity(catalyst, renderStack, renderTypeBuffer, 0.5F, 0.75F, 0.5F, combinedLight, pTicks, (int) ClientScheduler.getClientTick());
         }
     }
 }

@@ -1,7 +1,7 @@
 {
   "sources": [
     {
-      "type": "minecraft:directory",
+      "type": "directory",
       "source": "fluid",
       "prefix": "fluid/"
     }
