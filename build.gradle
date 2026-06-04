@@ -939,6 +939,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/world/feature/ReplaceBlockFeature.java'
     include 'hellfirepvp/astralsorcery/common/world/feature/RockCrystalFeature.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryLoot.java'
+    include 'hellfirepvp/astralsorcery/common/world/marker/MarkerManagerAS.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/ChancePlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/WorldFilteredPlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/RiverbedPlacement.java'
