@@ -18,7 +18,7 @@ import hellfirepvp.astralsorcery.common.auxiliary.link.LinkHandler;
 import hellfirepvp.astralsorcery.common.base.Mods;
 // PORT (1.20.1): patreon subsystem not yet in build -> references stubbed below.
 //import hellfirepvp.astralsorcery.common.base.patreon.PatreonDataManager;
-//import hellfirepvp.astralsorcery.common.base.patreon.manager.PatreonManager;
+import hellfirepvp.astralsorcery.common.base.patreon.manager.PatreonManager;
 import hellfirepvp.astralsorcery.common.cmd.CommandAstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.SkyHandler;
 import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectRegistry;
@@ -244,7 +244,7 @@ public class CommonProxy {
         registrar.accept(SkyHandler.getInstance());
         //registrar.accept(PlayerAmuletHandler.INSTANCE); // PORT: amulet arm out of build.
         registrar.accept(PerkTickHelper.INSTANCE);
-        //registrar.accept(PatreonManager.INSTANCE); // PORT: patreon arm out of build.
+        registrar.accept(PatreonManager.INSTANCE);
         registrar.accept(TimeStopController.INSTANCE);
         registrar.accept(AlignmentChargeHandler.INSTANCE);
         registrar.accept(ModifierManager.INSTANCE);
