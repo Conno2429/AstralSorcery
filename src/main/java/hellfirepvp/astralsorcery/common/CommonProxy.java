@@ -166,15 +166,11 @@ public class CommonProxy {
         PerkTypeHandler.init();
         ModifierManager.init();
         RegistryConstellations.init();
-        // PORT (1.20.1): RegistryResearch now COMPILES and is in the build include set (all ItemsAS
-        // item holders are registered, and the 3 BlocksAS holders it needs are hoisted). The init()
-        // CALL stays gated: it dereferences ~30 tile-backed BlocksAS holders (altars, OBSERVATORY,
-        // LENS, PRISM, RITUAL_PEDESTAL, COLLECTOR_CRYSTAL, CELESTIAL_CRYSTAL_CLUSTER, ILLUMINATOR,
-        // REFRACTION_TABLE, TREE_BEACON, FOUNTAIN*, CHALICE, WELL, INFUSER, ...) which are still
-        // declared-but-NULL because RegistryBlocks#registerBlocks gates their registration on the
-        // tile-entity subsystem (RegistryBlocks lines ~122-156). Calling init() now would NPE.
-        // Uncomment once those block registrations are re-enabled.
-        //RegistryResearch.init();
+        // PORT (1.20.1): RegistryResearch.init() is now safe — all item + tile-backed block holders it
+        // dereferences are registered via RegisterEvent (RegistryItems/RegistryBlocks), which fires
+        // before this initialize() runs at common-setup time. (initialize() itself is still gated at
+        // the call site in AstralSorcery#<init> until the CommonProxy stubs are resolved.)
+        RegistryResearch.init();
         //RegistryArgumentTypes.init(); // PORT (1.20.1): migrated to RegistryArgumentTypes.register(modEventBus).
 
         this.initializeConfigurations();
