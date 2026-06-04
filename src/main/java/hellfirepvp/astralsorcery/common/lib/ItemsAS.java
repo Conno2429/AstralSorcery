@@ -8,21 +8,19 @@
 
 package hellfirepvp.astralsorcery.common.lib;
 
-import hellfirepvp.astralsorcery.common.item.*;
-// PORT (1.20.1): every holder below whose item class is not yet in the build is commented out
-// together with the single-type import it needs (wildcard imports stay — they never force
-// compilation of excluded classes). Uncomment each field + its import as that item ports.
+// PORT (1.20.1): subpackage wildcard imports — they never force compilation of excluded classes,
+// so the 3 OUT items (ItemStarmetalIngot/ItemEnchantmentAmulet/ItemGrappleWand) stay un-built even
+// though they live under these packages. Their holders below are commented out until they port.
 //import hellfirepvp.astralsorcery.common.fluid.ItemLiquidStarlightBucket;
-import hellfirepvp.astralsorcery.common.item.armor.ItemMantle;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedCelestialCrystal;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemAttunedRockCrystal;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemCelestialCrystal;
-import hellfirepvp.astralsorcery.common.item.crystal.ItemRockCrystal;
-//import hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder;
-//import hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder;
-//import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemDay;
-//import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemNight;
-//import hellfirepvp.astralsorcery.common.item.gem.ItemPerkGemSky;
+import hellfirepvp.astralsorcery.common.item.*;
+import hellfirepvp.astralsorcery.common.item.armor.*;
+import hellfirepvp.astralsorcery.common.item.crystal.*;
+import hellfirepvp.astralsorcery.common.item.dust.*;
+import hellfirepvp.astralsorcery.common.item.gem.*;
+import hellfirepvp.astralsorcery.common.item.lens.*;
+import hellfirepvp.astralsorcery.common.item.tool.*;
+import hellfirepvp.astralsorcery.common.item.useables.*;
+import hellfirepvp.astralsorcery.common.item.wand.*;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -37,7 +35,6 @@ public class ItemsAS {
 
     //public static ItemLiquidStarlightBucket BUCKET_LIQUID_STARLIGHT;
 
-    // In-build items (registered by RegistryItems#registerItems):
     public static ItemAquamarine AQUAMARINE;
     public static ItemResonatingGem RESONATING_GEM;
     public static ItemGlassLens GLASS_LENS;
@@ -45,12 +42,8 @@ public class ItemsAS {
     public static ItemStardust STARDUST;
     public static ItemChisel CHISEL;
 
-    // PORT (1.20.1): the holders below are gated on their item classes porting (tools/ToolType,
-    // crystals/CrystalProperties, wands, mantle/armor, perk gems/sockets, effect dusts, lenses,
-    // shifting stars, tome/resonator/etc.). Uncomment each (+ its ItemsAS import + its
-    // RegistryItems#registerItems line + the build.gradle include) as that item lands.
-    /*
-    public static ItemStarmetalIngot STARMETAL_INGOT;
+    // PORT (1.20.1): OUT — gated on deps not yet in the build cut (kept out of build.gradle too).
+    //public static ItemStarmetalIngot STARMETAL_INGOT;
 
     public static ItemPerkGemSky PERK_GEM_SKY;
     public static ItemPerkGemDay PERK_GEM_DAY;
@@ -66,16 +59,17 @@ public class ItemsAS {
 
     public static ItemTome TOME;
     public static ItemConstellationPaper CONSTELLATION_PAPER;
-    public static ItemEnchantmentAmulet ENCHANTMENT_AMULET;
+    // PORT (1.20.1): OUT — gated on deps not yet in the build cut (kept out of build.gradle too).
+    //public static ItemEnchantmentAmulet ENCHANTMENT_AMULET;
     public static ItemKnowledgeShare KNOWLEDGE_SHARE;
     public static ItemWand WAND;
-    public static ItemChisel CHISEL;
     public static ItemResonator RESONATOR;
     public static ItemLinkingTool LINKING_TOOL;
     public static ItemIlluminationWand ILLUMINATION_WAND;
     public static ItemArchitectWand ARCHITECT_WAND;
     public static ItemExchangeWand EXCHANGE_WAND;
-    public static ItemGrappleWand GRAPPLE_WAND;
+    // PORT (1.20.1): OUT — gated on deps not yet in the build cut (kept out of build.gradle too).
+    //public static ItemGrappleWand GRAPPLE_WAND;
     public static ItemBlinkWand BLINK_WAND;
     public static ItemHandTelescope HAND_TELESCOPE;
     public static ItemInfusedGlass INFUSED_GLASS;
@@ -99,27 +93,10 @@ public class ItemsAS {
     public static ItemColoredLensRegeneration COLORED_LENS_REGENERATION;
     public static ItemColoredLensPush         COLORED_LENS_PUSH;
     public static ItemColoredLensSpectral     COLORED_LENS_SPECTRAL;
-    */
 
-    // PORT (1.20.1): hoisted out of the gated block — these item classes are in the build cut.
     public static ItemRockCrystal ROCK_CRYSTAL;
     public static ItemAttunedRockCrystal ATTUNED_ROCK_CRYSTAL;
     public static ItemCelestialCrystal CELESTIAL_CRYSTAL;
     public static ItemAttunedCelestialCrystal ATTUNED_CELESTIAL_CRYSTAL;
-    public static hellfirepvp.astralsorcery.common.item.wand.ItemIlluminationWand ILLUMINATION_WAND;
-    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensFire COLORED_LENS_FIRE;
-    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensBreak COLORED_LENS_BREAK;
-    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensGrowth COLORED_LENS_GROWTH;
-    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensPush COLORED_LENS_PUSH;
-    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensSpectral COLORED_LENS_SPECTRAL;
-    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensDamage COLORED_LENS_DAMAGE;
-    public static hellfirepvp.astralsorcery.common.item.lens.ItemColoredLensRegeneration COLORED_LENS_REGENERATION;
-    public static hellfirepvp.astralsorcery.common.item.useables.ItemPerkSeal PERK_SEAL;
-    public static hellfirepvp.astralsorcery.common.item.wand.ItemArchitectWand ARCHITECT_WAND;
-    public static hellfirepvp.astralsorcery.common.item.wand.ItemExchangeWand EXCHANGE_WAND;
-    public static hellfirepvp.astralsorcery.common.item.dust.ItemIlluminationPowder ILLUMINATION_POWDER;
-    public static hellfirepvp.astralsorcery.common.item.dust.ItemNocturnalPowder NOCTURNAL_POWDER;
-    public static ItemMantle MANTLE;
-    public static hellfirepvp.astralsorcery.common.item.ItemConstellationPaper CONSTELLATION_PAPER;
 
 }

@@ -12,6 +12,14 @@ import com.google.common.collect.Lists;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.block.base.CustomItemBlock;
 import hellfirepvp.astralsorcery.common.item.*;
+import hellfirepvp.astralsorcery.common.item.armor.*;
+import hellfirepvp.astralsorcery.common.item.crystal.*;
+import hellfirepvp.astralsorcery.common.item.dust.*;
+import hellfirepvp.astralsorcery.common.item.gem.*;
+import hellfirepvp.astralsorcery.common.item.lens.*;
+import hellfirepvp.astralsorcery.common.item.tool.*;
+import hellfirepvp.astralsorcery.common.item.useables.*;
+import hellfirepvp.astralsorcery.common.item.wand.*;
 import hellfirepvp.astralsorcery.common.item.base.client.ItemDynamicColor;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
 import net.minecraft.core.registries.Registries;
@@ -103,12 +111,10 @@ public class RegistryItems {
         STARDUST = registerItem(new ItemStardust());
         CHISEL = registerItem(new ItemChisel());
 
-        // PORT (1.20.1): every item below is gated on its class porting (tools/ToolType,
-        // crystals/CrystalProperties, wands, mantle/armor, perk gems/sockets, effect dusts,
-        // colored lenses, shifting stars, tome/resonator/knowledge-share/etc.). Uncomment each
-        // line (+ its ItemsAS holder field + the build.gradle include) as that item lands.
-        /*
-        STARMETAL_INGOT = registerItem(new ItemStarmetalIngot());
+        // PORT (1.20.1): the 3 items still gated on un-ported deps (kept out of build.gradle) are
+        // left commented inline below; everything else registers through RegisterEvent on the
+        // vanilla ITEM registry now.
+        //STARMETAL_INGOT = registerItem(new ItemStarmetalIngot());
 
         PERK_GEM_SKY = registerItem(new ItemPerkGemSky());
         PERK_GEM_DAY = registerItem(new ItemPerkGemDay());
@@ -124,7 +130,7 @@ public class RegistryItems {
 
         TOME = registerItem(new ItemTome());
         CONSTELLATION_PAPER = registerItem(new ItemConstellationPaper());
-        ENCHANTMENT_AMULET = registerItem(new ItemEnchantmentAmulet());
+        //ENCHANTMENT_AMULET = registerItem(new ItemEnchantmentAmulet());
         KNOWLEDGE_SHARE = registerItem(new ItemKnowledgeShare());
         WAND = registerItem(new ItemWand());
         RESONATOR = registerItem(new ItemResonator());
@@ -132,7 +138,7 @@ public class RegistryItems {
         ILLUMINATION_WAND = registerItem(new ItemIlluminationWand());
         ARCHITECT_WAND = registerItem(new ItemArchitectWand());
         EXCHANGE_WAND = registerItem(new ItemExchangeWand());
-        GRAPPLE_WAND = registerItem(new ItemGrappleWand());
+        //GRAPPLE_WAND = registerItem(new ItemGrappleWand());
         BLINK_WAND = registerItem(new ItemBlinkWand());
         HAND_TELESCOPE = registerItem(new ItemHandTelescope());
         INFUSED_GLASS = registerItem(new ItemInfusedGlass());
@@ -161,7 +167,6 @@ public class RegistryItems {
         ATTUNED_ROCK_CRYSTAL = registerItem(new ItemAttunedRockCrystal());
         CELESTIAL_CRYSTAL = registerItem(new ItemCelestialCrystal());
         ATTUNED_CELESTIAL_CRYSTAL = registerItem(new ItemAttunedCelestialCrystal());
-        */
     }
 
     public static void registerItemBlocks() {
