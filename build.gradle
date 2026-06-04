@@ -942,6 +942,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/world/marker/MarkerManagerAS.java'
     include 'hellfirepvp/astralsorcery/common/world/TemplateStructure.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryBlockRenderTypes.java'
+    include 'hellfirepvp/astralsorcery/client/util/BatchedVertexList.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/ChancePlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/WorldFilteredPlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/RiverbedPlacement.java'

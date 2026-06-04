@@ -8,12 +8,14 @@
 
 package hellfirepvp.astralsorcery.client.util;
 
-import com.mojang.blaze3d.matrix.MatrixStack;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.VertexBuffer;
-import net.minecraft.client.renderer.vertex.VertexFormat;
-import org.lwjgl.opengl.GL11;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ShaderInstance;
 
 import java.util.function.Consumer;
 
@@ -39,25 +41,35 @@ public class BatchedVertexList {
             return;
         }
 
-        BufferBuilder buf = Tessellator.getInstance().getBuffer();
-        this.vbo = new VertexBuffer(this.vFormat);
+        // PORT (1.20.1): the batch consumer no longer issues begin()/end() itself - the VBO owns the
+        // draw-state lifecycle now that BufferBuilder#end returns an immutable RenderedBuffer.
+        BufferBuilder buf = Tesselator.getInstance().getBuilder();
+        buf.begin(VertexFormat.Mode.QUADS, this.vFormat);
         batchFn.accept(buf);
-        buf.finishDrawing();
-        this.vbo.upload(buf);
+        BufferBuilder.RenderedBuffer rendered = buf.end();
+
+        this.vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
+        this.vbo.bind();
+        this.vbo.upload(rendered);
+        VertexBuffer.unbind();
 
         this.initialized = true;
     }
 
-    public void render(MatrixStack renderStack) {
+    public void render(PoseStack renderStack) {
         if (!this.initialized) {
             return;
         }
 
-        this.vbo.bindBuffer();
-        this.vFormat.setupBufferState(0L);
-        this.vbo.draw(renderStack.getLast().getMatrix(), GL11.GL_QUADS);
-        this.vFormat.clearBufferState();
-        VertexBuffer.unbindBuffer();
+        this.vbo.bind();
+        this.vbo.drawWithShader(renderStack.last().pose(), RenderSystem.getProjectionMatrix(), selectShader());
+        VertexBuffer.unbind();
+    }
+
+    // PORT (1.20.1): the fixed-function pipeline is gone; VBO rendering binds an explicit core shader.
+    // Only DefaultVertexFormat.POSITION is batched here (AstralSkyRenderer); extend if other formats appear.
+    private ShaderInstance selectShader() {
+        return GameRenderer.getPositionShader();
     }
 
     public void reset() {
