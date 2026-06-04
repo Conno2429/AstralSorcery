@@ -8,16 +8,20 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
+import com.mojang.serialization.Codec;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.loot.*;
 import hellfirepvp.astralsorcery.common.loot.global.LootModifierPerkVoidTrash;
 import hellfirepvp.astralsorcery.common.loot.global.LootModifierScorchingHeat;
-import net.minecraft.loot.LootFunction;
-import net.minecraft.loot.LootFunctionType;
-import net.minecraft.loot.functions.LootFunctionManager;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.common.loot.GlobalLootModifierSerializer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.Serializer;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraftforge.common.loot.IGlobalLootModifier;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegisterEvent;
 
 import static hellfirepvp.astralsorcery.common.lib.LootAS.*;
 
@@ -32,24 +36,32 @@ public class RegistryLoot {
 
     private RegistryLoot() {}
 
-    public static void init() {
-        registerGlobalModifier(new LootModifierScorchingHeat.Serializer(), AstralSorcery.key("scorching_heat"));
-        registerGlobalModifier(new LootModifierPerkVoidTrash.Serializer(), AstralSorcery.key("perk_void_trash"));
-
-        Functions.LINEAR_LUCK_BONUS = registerFunction(new LinearLuckBonus.Serializer(), AstralSorcery.key("linear_luck_bonus"));
-        Functions.RANDOM_CRYSTAL_PROPERTIES = registerFunction(new RandomCrystalProperty.Serializer(), AstralSorcery.key("random_crystal_property"));
-        Functions.COPY_CRYSTAL_PROPERTIES = registerFunction(new CopyCrystalProperties.Serializer(), AstralSorcery.key("copy_crystal_properties"));
-        Functions.COPY_CONSTELLATION = registerFunction(new CopyConstellation.Serializer(), AstralSorcery.key("copy_constellation"));
-        Functions.COPY_GATEWAY_COLOR = registerFunction(new CopyGatewayColor.Serializer(), AstralSorcery.key("copy_gateway_color"));
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryLoot::onRegisterFunctions);
+        modEventBus.addListener(RegistryLoot::onRegisterModifiers);
     }
 
-    private static <T extends LootFunction> LootFunctionType registerFunction(LootFunction.Serializer<T> serializer, ResourceLocation key) {
-        return LootFunctionManager.func_237451_a_(key.toString(), serializer);
+    private static void onRegisterFunctions(RegisterEvent event) {
+        event.register(Registries.LOOT_FUNCTION_TYPE, helper -> {
+            Functions.LINEAR_LUCK_BONUS = registerFunction(helper, new LinearLuckBonus.Serializer(), AstralSorcery.key("linear_luck_bonus"));
+            Functions.RANDOM_CRYSTAL_PROPERTIES = registerFunction(helper, new RandomCrystalProperty.Serializer(), AstralSorcery.key("random_crystal_property"));
+            Functions.COPY_CRYSTAL_PROPERTIES = registerFunction(helper, new CopyCrystalProperties.Serializer(), AstralSorcery.key("copy_crystal_properties"));
+            Functions.COPY_CONSTELLATION = registerFunction(helper, new CopyConstellation.Serializer(), AstralSorcery.key("copy_constellation"));
+            Functions.COPY_GATEWAY_COLOR = registerFunction(helper, new CopyGatewayColor.Serializer(), AstralSorcery.key("copy_gateway_color"));
+        });
     }
 
-    private static <T extends IGlobalLootModifier> void registerGlobalModifier(GlobalLootModifierSerializer<T> modifier, ResourceLocation key) {
-        modifier.setRegistryName(key);
-        AstralSorcery.getProxy().getRegistryPrimer().register(modifier);
+    private static void onRegisterModifiers(RegisterEvent event) {
+        event.register(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, helper -> {
+            helper.register(AstralSorcery.key("scorching_heat"), LootModifierScorchingHeat.CODEC);
+            helper.register(AstralSorcery.key("perk_void_trash"), LootModifierPerkVoidTrash.CODEC);
+        });
     }
 
+    private static LootItemFunctionType registerFunction(RegisterEvent.RegisterHelper<LootItemFunctionType> helper,
+                                                         Serializer<? extends LootItemFunction> serializer, ResourceLocation key) {
+        LootItemFunctionType type = new LootItemFunctionType(serializer);
+        helper.register(key, type);
+        return type;
+    }
 }
