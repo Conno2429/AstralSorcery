@@ -10,6 +10,9 @@ package hellfirepvp.astralsorcery;
 
 import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.registry.RegistryArgumentTypes;
+import hellfirepvp.astralsorcery.common.registry.RegistryContainerTypes;
+import hellfirepvp.astralsorcery.common.registry.RegistryRecipeSerializers;
+import hellfirepvp.astralsorcery.common.registry.RegistryRecipeTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryDataSerializers;
 import hellfirepvp.astralsorcery.common.registry.RegistryEnchantments;
 import hellfirepvp.astralsorcery.common.registry.RegistryBlocks;
@@ -80,6 +83,9 @@ public class AstralSorcery {
         RegistryPerkCustomModifiers.register(modEventBus);
         RegistryPerkAttributeReaders.register(modEventBus);
         RegistryArgumentTypes.register(modEventBus);
+        RegistryContainerTypes.register(modEventBus);
+        RegistryRecipeSerializers.register(modEventBus);
+        RegistryRecipeTypes.register(modEventBus);
 
         // PORT (1.20.1): restore the DistExecutor ClientProxy/CommonProxy split + lifecycle wiring once
         // ClientProxy ports and CommonProxy's stubbed subsystems land.

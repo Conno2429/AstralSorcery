@@ -13,15 +13,17 @@ import hellfirepvp.astralsorcery.client.screen.ScreenObservatory;
 import hellfirepvp.astralsorcery.client.screen.container.*;
 import hellfirepvp.astralsorcery.common.container.ContainerObservatory;
 import hellfirepvp.astralsorcery.common.container.factory.*;
-import net.minecraft.client.gui.ScreenManager;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.container.Container;
-import net.minecraft.inventory.container.ContainerType;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.ITextComponent;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.network.IContainerFactory;
+import net.minecraftforge.common.extensions.IForgeMenuType;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.network.IContainerFactory;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegisterEvent;
 
 import static hellfirepvp.astralsorcery.common.lib.ContainerTypesAS.*;
 
@@ -36,6 +38,26 @@ public class RegistryContainerTypes {
 
     private RegistryContainerTypes() {}
 
+    // PORT (1.20.1): ScreenManager -> MenuScreens; ContainerType -> MenuType; the legacy
+    // new ContainerType<>(factory) + setRegistryName + RegistryPrimer flow is replaced by
+    // IForgeMenuType.create(factory) registered via RegisterEvent on the MENU_TYPES registry.
+    private static RegisterEvent.RegisterHelper<MenuType<?>> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryContainerTypes::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        event.register(ForgeRegistries.Keys.MENU_TYPES, helper -> {
+            activeHelper = helper;
+            try {
+                init();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
+
     public static void init() {
         TOME = register("tome", new ContainerTomeProvider.Factory());
         OBSERVATORY = register("observatory", new ContainerObservatoryProvider.Factory());
@@ -48,27 +70,24 @@ public class RegistryContainerTypes {
 
     @OnlyIn(Dist.CLIENT)
     public static void initClient() {
-        ScreenManager.registerFactory(TOME, ScreenContainerTome::new);
-        ScreenManager.registerFactory(OBSERVATORY, new ScreenManager.IScreenFactory<ContainerObservatory, ScreenObservatory>() {
-            @Override
-            public ScreenObservatory create(ContainerObservatory observatory, PlayerInventory playerInventory, ITextComponent name) {
-                return new ScreenObservatory(observatory);
-            }
-        });
-        ScreenManager.registerFactory(ALTAR_DISCOVERY, ScreenContainerAltarDiscovery::new);
-        ScreenManager.registerFactory(ALTAR_ATTUNEMENT, ScreenContainerAltarAttunement::new);
-        ScreenManager.registerFactory(ALTAR_CONSTELLATION, ScreenContainerAltarConstellation::new);
-        ScreenManager.registerFactory(ALTAR_RADIANCE, ScreenContainerAltarRadiance::new);
+        MenuScreens.register(TOME, ScreenContainerTome::new);
+        MenuScreens.register(OBSERVATORY,
+                (MenuScreens.ScreenConstructor<ContainerObservatory, ScreenObservatory>)
+                        (observatory, playerInventory, name) -> new ScreenObservatory(observatory));
+        MenuScreens.register(ALTAR_DISCOVERY, ScreenContainerAltarDiscovery::new);
+        MenuScreens.register(ALTAR_ATTUNEMENT, ScreenContainerAltarAttunement::new);
+        MenuScreens.register(ALTAR_CONSTELLATION, ScreenContainerAltarConstellation::new);
+        MenuScreens.register(ALTAR_RADIANCE, ScreenContainerAltarRadiance::new);
     }
 
-    private static <C extends Container, T extends ContainerType<C>> T register(String name, IContainerFactory<C> containerFactory) {
+    private static <C extends AbstractContainerMenu, T extends MenuType<C>> T register(String name, IContainerFactory<C> containerFactory) {
         return register(AstralSorcery.key(name), containerFactory);
     }
 
-    private static <C extends Container, T extends ContainerType<C>> T register(ResourceLocation name, IContainerFactory<C> containerFactory) {
-        ContainerType<C> type = new ContainerType<>(containerFactory);
-        type.setRegistryName(name);
-        AstralSorcery.getProxy().getRegistryPrimer().register(type);
+    @SuppressWarnings("unchecked")
+    private static <C extends AbstractContainerMenu, T extends MenuType<C>> T register(ResourceLocation name, IContainerFactory<C> containerFactory) {
+        MenuType<C> type = IForgeMenuType.create(containerFactory);
+        activeHelper.register(name, type);
         return (T) type;
     }
 }

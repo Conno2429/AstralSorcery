@@ -8,19 +8,20 @@
 
 package hellfirepvp.astralsorcery.common.registry;
 
-import hellfirepvp.astralsorcery.AstralSorcery;
-import hellfirepvp.astralsorcery.common.crafting.helper.IHandlerRecipe;
-import hellfirepvp.astralsorcery.common.crafting.helper.RecipeCraftingContext;
+import hellfirepvp.astralsorcery.common.crafting.recipe.*;
+import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.*;
 import hellfirepvp.astralsorcery.common.crafting.helper.ResolvingRecipeType;
 import hellfirepvp.astralsorcery.common.crafting.nojson.AttunementCraftingRegistry;
 import hellfirepvp.astralsorcery.common.crafting.nojson.LiquidStarlightCraftingRegistry;
 import hellfirepvp.astralsorcery.common.crafting.nojson.WorldFreezingRegistry;
 import hellfirepvp.astralsorcery.common.crafting.nojson.WorldMeltableRegistry;
-import hellfirepvp.astralsorcery.common.crafting.recipe.*;
-import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.*;
+import hellfirepvp.astralsorcery.common.lib.RegistriesAS;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
-import net.minecraft.util.registry.Registry;
-import net.minecraftforge.items.IItemHandler;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.RegisterEvent;
 
 import static hellfirepvp.astralsorcery.common.lib.AltarRecipeEffectsAS.*;
 import static hellfirepvp.astralsorcery.common.lib.RecipeTypesAS.*;
@@ -35,6 +36,35 @@ import static hellfirepvp.astralsorcery.common.lib.RecipeTypesAS.*;
 public class RegistryRecipeTypes {
 
     private RegistryRecipeTypes() {}
+
+    // PORT (1.20.1): two registries are populated here via RegisterEvent on the mod bus —
+    // (1) the vanilla RECIPE_TYPE registry: ResolvingRecipeType self-registers in its ctor
+    //     (Registry.register(BuiltInRegistries.RECIPE_TYPE, ..)), so init() just instantiates the
+    //     types while that registry is unfrozen; and
+    // (2) the custom AS altar-effect registry (RegistriesAS.REGISTRY_ALTAR_EFFECTS, created in
+    //     RegistryRegistries#buildRegistries) — populated through the RegisterHelper.
+    private static RegisterEvent.RegisterHelper<AltarRecipeEffect> activeHelper;
+
+    public static void register(IEventBus modEventBus) {
+        modEventBus.addListener(RegistryRecipeTypes::onRegister);
+    }
+
+    private static void onRegister(RegisterEvent event) {
+        if (Registries.RECIPE_TYPE.equals(event.getRegistryKey())) {
+            init();
+        }
+
+        ResourceKey<Registry<AltarRecipeEffect>> altarKey =
+                ResourceKey.createRegistryKey(RegistriesAS.REGISTRY_NAME_ALTAR_EFFECTS);
+        event.register(altarKey, helper -> {
+            activeHelper = helper;
+            try {
+                initAltarEffects();
+            } finally {
+                activeHelper = null;
+            }
+        });
+    }
 
     public static void init() {
         TYPE_WELL = new ResolvingRecipeType<>("well", WellLiquefaction.class, (recipe, context) -> recipe.matches(context.getInput()));
@@ -80,13 +110,8 @@ public class RegistryRecipeTypes {
 
     private static <T extends AltarRecipeEffect> T registerEffect(T recipeEffect) {
         recipeEffect.setRegistryName(NameUtil.fromClass(recipeEffect, "Effect"));
-        AstralSorcery.getProxy().getRegistryPrimer().register(recipeEffect);
+        activeHelper.register(recipeEffect.getRegistryName(), recipeEffect);
         return recipeEffect;
-    }
-
-    private static <C extends IItemHandler, T extends IHandlerRecipe<C>, R extends RecipeCraftingContext<T, C>, S extends ResolvingRecipeType<C, T, R>> S register(S recipeType) {
-        Registry.register(Registry.RECIPE_TYPE, recipeType.getRegistryName(), recipeType.getType());
-        return recipeType;
     }
 
 }

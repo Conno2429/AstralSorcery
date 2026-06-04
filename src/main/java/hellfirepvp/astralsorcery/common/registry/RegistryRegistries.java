@@ -15,7 +15,7 @@ import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 //import hellfirepvp.astralsorcery.common.constellation.effect.ConstellationEffectProvider;
 import hellfirepvp.astralsorcery.common.constellation.engraving.EngravingEffect;
 //import hellfirepvp.astralsorcery.common.constellation.mantle.MantleEffect;
-//import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
+import hellfirepvp.astralsorcery.common.crafting.recipe.altar.effect.AltarRecipeEffect;
 import hellfirepvp.astralsorcery.common.crystal.CrystalProperty;
 import hellfirepvp.astralsorcery.common.crystal.calc.PropertyUsage;
 import hellfirepvp.astralsorcery.common.perk.PerkConverter;
@@ -124,11 +124,11 @@ public class RegistryRegistries {
                 .disableOverrides(),
             reg -> REGISTRY_CRYSTAL_USAGES = reg);
 
-        //event.create(new RegistryBuilder<AltarRecipeEffect>()
-        //        .setName(REGISTRY_NAME_ALTAR_EFFECTS)
-        //        .disableSaving()
-        //        .disableOverrides(),
-        //    reg -> REGISTRY_ALTAR_EFFECTS = reg);
+        event.create(new RegistryBuilder<AltarRecipeEffect>()
+                .setName(REGISTRY_NAME_ALTAR_EFFECTS)
+                .disableSaving()
+                .disableOverrides(),
+            reg -> REGISTRY_ALTAR_EFFECTS = reg);
     }
 
 }
