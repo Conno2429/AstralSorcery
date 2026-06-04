@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery;
 
+import hellfirepvp.astralsorcery.client.ClientProxy;
 import hellfirepvp.astralsorcery.common.CommonProxy;
 import hellfirepvp.astralsorcery.common.registry.RegistryArgumentTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryLoot;
@@ -30,8 +31,10 @@ import hellfirepvp.astralsorcery.common.registry.RegistryPerkCustomModifiers;
 import hellfirepvp.astralsorcery.common.registry.RegistryRegistries;
 import hellfirepvp.astralsorcery.common.registry.RegistrySounds;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.data.loading.DatagenModLoader;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -76,7 +79,8 @@ public class AstralSorcery {
         // independent of CommonProxy. Add further RegistryX.register(modEventBus) calls here
         // as each registry migrates off the removed RegistryPrimer/setRegistryName flow.
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        modEventBus.addListener(RegistryRegistries::buildRegistries);
+        // PORT (1.20.1): RegistryRegistries::buildRegistries is now registered by proxy.attachLifecycle
+        // (below) — the standalone listener was dropped to avoid double-registration.
         RegistryDataSerializers.register(modEventBus);
         RegistryEnchantments.register(modEventBus);
         RegistrySounds.register(modEventBus);
@@ -98,12 +102,13 @@ public class AstralSorcery {
         modEventBus.addListener(RegistryEntities::initAttributes);
         RegistryLoot.register(modEventBus);
 
-        // PORT (1.20.1): restore the DistExecutor ClientProxy/CommonProxy split + lifecycle wiring once
-        // ClientProxy ports and CommonProxy's stubbed subsystems land.
-        // this.proxy = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
-        this.proxy = new CommonProxy();
-        // this.proxy.initialize();
-        // this.proxy.attachEventHandlers(MinecraftForge.EVENT_BUS);
+        // PORT (1.20.1): DistExecutor ClientProxy/CommonProxy split restored now that ClientProxy ports.
+        // attachLifecycle wires the mod-bus setup listeners (incl. RegistryRegistries::buildRegistries and
+        // onCommonSetup/onClientSetup). proxy.initialize() + attachEventHandlers() are NOT called here:
+        // initialize() dereferences registry holders (RegistryResearch.init etc.) that are only populated
+        // at RegisterEvent — i.e. AFTER this constructor — so they run from CommonProxy#onCommonSetup.
+        this.proxy = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
+        this.proxy.attachLifecycle(modEventBus);
     }
 
     public static AstralSorcery getInstance() {

@@ -346,6 +346,13 @@ public class CommonProxy {
     // Mod events
 
     private void onCommonSetup(FMLCommonSetupEvent event) {
+        // PORT (1.20.1): initialize() + attachEventHandlers() run here, not in AstralSorcery#<init>:
+        // initialize() dereferences registry holders that are only populated at RegisterEvent (after the
+        // mod constructor). attachEventHandlers() needs the tickManager that initialize() creates, so it
+        // must follow. Both run once (onCommonSetup fires once).
+        this.initialize();
+        this.attachEventHandlers(MinecraftForge.EVENT_BUS);
+
         this.serverConfig.buildConfiguration();
 
         RegistryCapabilities.init(MinecraftForge.EVENT_BUS);

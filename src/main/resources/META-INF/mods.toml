@@ -15,52 +15,52 @@ description='''${mod_description}'''
 
 [[dependencies.${mod_id}]]
     modId="forge"
-    type="required"
+    mandatory=true
     versionRange="${forge_version_range}"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="minecraft"
-    type="required"
+    mandatory=true
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="observerlib"
-    type="required"
+    mandatory=true
     versionRange="[1.8,)"
     ordering="NONE"
     side="BOTH"
 
-# Integration dependencies (SOFT / optional). type="optional" means AstralSorcery
+# Integration dependencies (SOFT / optional). mandatory=false means AstralSorcery
 # loads fine whether or not these are installed; the integration code is additionally
 # runtime-gated by Mods.executeIfPresent. corail-tombstone is re-added if/when ported.
 [[dependencies.${mod_id}]]
     modId="curios"
-    type="optional"
+    mandatory=false
     versionRange="*"
     ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="jei"
-    type="optional"
+    mandatory=false
     versionRange="*"
     ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="botania"
-    type="optional"
+    mandatory=false
     versionRange="*"
     ordering="AFTER"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="crafttweaker"
-    type="optional"
+    mandatory=false
     versionRange="*"
     ordering="AFTER"
     side="BOTH"
