@@ -16,12 +16,15 @@ import hellfirepvp.astralsorcery.datagen.data.perks.AstralPerkTreeProvider;
 import hellfirepvp.astralsorcery.datagen.data.recipes.AstralRecipeProvider;
 import hellfirepvp.astralsorcery.datagen.data.tags.AstralBlockTagsProvider;
 import hellfirepvp.astralsorcery.datagen.data.tags.AstralItemTagsProvider;
-import net.minecraft.data.BlockTagsProvider;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
+import net.minecraft.data.PackOutput;
 import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.GatherDataEvent;
+
+import java.util.concurrent.CompletableFuture;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -41,20 +44,18 @@ public class AstralDataGenerator {
         }
 
         DataGenerator gen = event.getGenerator();
+        PackOutput output = gen.getPackOutput();
         ExistingFileHelper fileHelper = event.getExistingFileHelper();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
-        if (event.includeServer()) {
-            gen.addProvider(new AstralAdvancementProvider(gen));
-            BlockTagsProvider blockTagGen = new AstralBlockTagsProvider(gen, fileHelper);
-            gen.addProvider(blockTagGen);
-            gen.addProvider(new AstralItemTagsProvider(gen, blockTagGen, fileHelper));
-            gen.addProvider(new AstralLootTableProvider(gen));
-            gen.addProvider(new AstralRecipeProvider(gen));
-            gen.addProvider(new AstralPerkTreeProvider(gen));
-        }
+        gen.addProvider(event.includeServer(), new AstralAdvancementProvider(output));
+        AstralBlockTagsProvider blockTagGen = new AstralBlockTagsProvider(output, lookupProvider, fileHelper);
+        gen.addProvider(event.includeServer(), blockTagGen);
+        gen.addProvider(event.includeServer(), new AstralItemTagsProvider(output, lookupProvider, blockTagGen.contentsGetter(), fileHelper));
+        gen.addProvider(event.includeServer(), new AstralLootTableProvider(output));
+        gen.addProvider(event.includeServer(), new AstralRecipeProvider(output));
+        gen.addProvider(event.includeServer(), new AstralPerkTreeProvider(output));
 
-        if (event.includeClient()) {
-            gen.addProvider(new AstralBlockStateMappingProvider(gen, fileHelper));
-        }
+        gen.addProvider(event.includeClient(), new AstralBlockStateMappingProvider(output, fileHelper));
     }
 }

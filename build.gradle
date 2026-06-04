@@ -868,6 +868,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/datagen/assets/AstralBlockStateMappingProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/advancements/AstralAdvancementProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/perks/AstralPerkTreeProvider.java'
+    include 'hellfirepvp/astralsorcery/datagen/AstralDataGenerator.java'
     include 'hellfirepvp/astralsorcery/common/entity/item/EntityCustomItemReplacement.java'
     include 'hellfirepvp/astralsorcery/common/base/TreeType.java'
     include 'hellfirepvp/astralsorcery/common/structure/types/StructureType.java'
