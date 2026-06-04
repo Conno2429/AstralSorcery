@@ -11,18 +11,16 @@ package hellfirepvp.astralsorcery.common.perk.data.builder;
 import com.google.gson.*;
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.perk.AbstractPerk;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.DirectoryCache;
-import net.minecraft.data.IDataProvider;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
 
 import java.awt.*;
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 /**
@@ -32,20 +30,19 @@ import java.util.function.Consumer;
  * Created by HellFirePvP
  * Date: 14.08.2020 / 19:09
  */
-public abstract class PerkDataProvider implements IDataProvider {
+public abstract class PerkDataProvider implements DataProvider {
 
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    protected final DataGenerator generator;
+    private final PackOutput.PathProvider pathProvider;
 
-    public PerkDataProvider(DataGenerator generator) {
-        this.generator = generator;
+    public PerkDataProvider(PackOutput output) {
+        this.pathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "perks");
     }
 
     public abstract void registerPerks(Consumer<FinishedPerk> registrar);
 
     @Override
-    public void act(DirectoryCache cache) throws IOException {
-        Path path = this.generator.getOutputFolder();
+    public CompletableFuture<?> run(CachedOutput cache) {
+        List<CompletableFuture<?>> futures = new ArrayList<>();
 
         List<FinishedPerk> builtPerks = new ArrayList<>();
         this.registerPerks(finishedPerk -> {
@@ -58,31 +55,15 @@ public abstract class PerkDataProvider implements IDataProvider {
                 throw new IllegalArgumentException("Duplicate perk registry name: " + perkName);
             }
             builtPerks.add(finishedPerk);
-            this.savePerkFile(cache, finishedPerk.serialize(), path.resolve(String.format("data/%s/perks/%s.json", perkName.getNamespace(), perkName.getPath())));
+            futures.add(DataProvider.saveStable(cache, finishedPerk.serialize(), this.pathProvider.json(perkName)));
         });
 
         JsonObject allPerks = new JsonObject();
         builtPerks.sort(Comparator.naturalOrder());
         builtPerks.forEach(perk -> allPerks.add(perk.perk.getRegistryName().toString(), perk.serialize()));
-        this.savePerkFile(cache, allPerks, path.resolve("data/astralsorcery/perks/_full_tree.json"));
-    }
+        futures.add(DataProvider.saveStable(cache, allPerks, this.pathProvider.json(new ResourceLocation(AstralSorcery.MODID, "_full_tree"))));
 
-    private void savePerkFile(DirectoryCache cache, JsonElement perk, Path filePath) {
-        try {
-            String perkJson = GSON.toJson(perk);
-            String perkHash = HASH_FUNCTION.hashUnencodedChars(perkJson).toString();
-            if (!Objects.equals(cache.getPreviousHash(filePath), perkHash) || !Files.exists(filePath)) {
-                Files.createDirectories(filePath.getParent());
-
-                try (BufferedWriter bufferedwriter = Files.newBufferedWriter(filePath)) {
-                    bufferedwriter.write(perkJson);
-                }
-            }
-
-            cache.recordHash(filePath, perkHash);
-        } catch (IOException exc) {
-            AstralSorcery.log.error("Couldn't save perk {}", filePath, exc);
-        }
+        return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
     }
 
     @Override

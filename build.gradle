@@ -1052,6 +1052,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/perk/data/LoadedPerkData.java'
     include 'hellfirepvp/astralsorcery/common/perk/data/PerkTreeData.java'
     include 'hellfirepvp/astralsorcery/common/perk/data/PreparedPerkTreeData.java'
+    // perk/data/builder datagen arm (PerkDataProvider -> 1.20.1 PackOutput/CachedOutput; AstralPerkTreeProvider still OUT)
+    include 'hellfirepvp/astralsorcery/common/perk/data/builder/PerkDataBuilder.java'
+    include 'hellfirepvp/astralsorcery/common/perk/data/builder/PerkDataProvider.java'
     // perk/source (ModifierManager reduced: equipment provider deferred; ModifierSourceProvider reduced: updateSource dropped)
     include 'hellfirepvp/astralsorcery/common/perk/source/ModifierManager.java'
     include 'hellfirepvp/astralsorcery/common/perk/source/ModifierSourceProvider.java'
