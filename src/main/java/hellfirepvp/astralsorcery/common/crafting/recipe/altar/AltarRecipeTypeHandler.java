@@ -10,10 +10,7 @@ package hellfirepvp.astralsorcery.common.crafting.recipe.altar;
 
 import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.recipe.SimpleAltarRecipe;
-// PORT (1.20.1): builtin altar-recipe subtypes (attunement/constellation/trait upgrades,
-// crystal stat recipes) are not yet in the build cut. Their Type<> fields + converter
-// registrations are commented below; restore with the builtin recipe cluster.
-//import hellfirepvp.astralsorcery.common.crafting.recipe.altar.builtin.*;
+import hellfirepvp.astralsorcery.common.crafting.recipe.altar.builtin.*;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashMap;
@@ -29,7 +26,6 @@ import java.util.function.Function;
  */
 public class AltarRecipeTypeHandler {
 
-    /* PORT (1.20.1): restore with the builtin altar-recipe cluster.
     public static final Type<AttunementUpgradeRecipe> ALTAR_UPGRADE_ATTUNEMENT = new Type<>(AstralSorcery.key("attunement_upgrade"));
     public static final Type<ConstellationUpgradeRecipe> ALTAR_UPGRADE_CONSTELLATION = new Type<>(AstralSorcery.key("constellation_upgrade"));
     public static final Type<TraitUpgradeRecipe> ALTAR_UPGRADE_TRAIT = new Type<>(AstralSorcery.key("trait_upgrade"));
@@ -42,7 +38,7 @@ public class AltarRecipeTypeHandler {
     public static final Type<ConstellationBaseNBTCopyRecipe> CONSTELLATION_BASE_NBT_COPY = new Type<>(AstralSorcery.key("constellation_base_nbt_copy"));
     public static final Type<ConstellationCopyStatsRecipe> CONSTELLATION_COPY_CRYSTAL = new Type<>(AstralSorcery.key("constellation_copy_stats"));
     public static final Type<NBTCopyRecipe> NBT_COPY = new Type<>(AstralSorcery.key("nbt_copy"));
-    */
+
     public static final Type<SimpleAltarRecipe> DEFAULT = new Type<>(AstralSorcery.key("default"));
 
     private static final Map<ResourceLocation, Type<?>> CONVERTER_MAP = new HashMap<>();
@@ -63,8 +59,20 @@ public class AltarRecipeTypeHandler {
     }
 
     public static void init() {
-        // PORT (1.20.1): builtin-recipe converters restored with their cluster.
         registerInternal(DEFAULT, Function.identity());
+
+        registerInternal(ALTAR_UPGRADE_ATTUNEMENT, AttunementUpgradeRecipe::convertToThis);
+        registerInternal(ALTAR_UPGRADE_CONSTELLATION, ConstellationUpgradeRecipe::convertToThis);
+        registerInternal(ALTAR_UPGRADE_TRAIT, TraitUpgradeRecipe::convertToThis);
+
+        registerInternal(CONSTELLATION_CRYSTAL_AVERAGE, ConstellationBaseAverageStatsRecipe::convertToThis);
+        registerInternal(CONSTELLATION_CRYSTAL_MERGE, ConstellationBaseMergeStatsRecipe::convertToThis);
+        registerInternal(CONSTELLATION_ITEM_BASE, ConstellationBaseItemRecipe::convertToThis);
+        registerInternal(CONSTELLATION_ITEM, ConstellationItemRecipe::convertToThis);
+        registerInternal(CRYSTAL_SET_COUNT, CrystalCountRecipe::convertToThis);
+        registerInternal(CONSTELLATION_BASE_NBT_COPY, ConstellationBaseNBTCopyRecipe::convertToThis);
+        registerInternal(CONSTELLATION_COPY_CRYSTAL, ConstellationCopyStatsRecipe::convertToThis);
+        registerInternal(NBT_COPY, NBTCopyRecipe::convertToThis);
     }
 
     public static class Type<T extends SimpleAltarRecipe> {

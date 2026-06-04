@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.crafting.builder;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.crafting.helper.CustomRecipeBuilder;
 import hellfirepvp.astralsorcery.common.crafting.helper.CustomRecipeSerializer;
 import hellfirepvp.astralsorcery.common.crafting.recipe.LiquidInfusion;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nonnull;
 
@@ -47,8 +49,11 @@ public class LiquidInfusionBuilder extends CustomRecipeBuilder<LiquidInfusion> {
         this.id = id;
     }
 
-    // PORT (1.20.1): builder(ForgeRegistryEntry<?>) reduction-cut — ForgeRegistryEntry +
-    // getRegistryName() removed in 1.19+; callers use the ResourceLocation form.
+    // PORT (1.20.1): builder(ForgeRegistryEntry<?>) → builder(ItemLike) — ForgeRegistryEntry +
+    // getRegistryName() removed in 1.19+; derive the recipe id from the item registry key.
+    public static LiquidInfusionBuilder builder(ItemLike nameProvider) {
+        return new LiquidInfusionBuilder(AstralSorcery.key(ForgeRegistries.ITEMS.getKey(nameProvider.asItem()).getPath()));
+    }
 
     public static LiquidInfusionBuilder builder(ResourceLocation id) {
         return new LiquidInfusionBuilder(id);

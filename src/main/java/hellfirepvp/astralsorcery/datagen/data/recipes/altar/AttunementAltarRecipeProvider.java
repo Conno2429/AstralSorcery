@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.datagen.data.recipes.altar;
 
+import net.minecraftforge.registries.ForgeRegistries;
 import hellfirepvp.astralsorcery.common.block.tile.altar.AltarType;
 import hellfirepvp.astralsorcery.common.crafting.builder.SimpleAltarRecipeBuilder;
 import hellfirepvp.astralsorcery.common.crafting.helper.ingredient.CrystalIngredient;
@@ -16,8 +17,8 @@ import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeTypeHan
 import hellfirepvp.astralsorcery.common.item.ItemResonator;
 import hellfirepvp.astralsorcery.common.lib.*;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
-import net.minecraft.data.IFinishedRecipe;
-import net.minecraft.item.ItemStack;
+import net.minecraft.data.recipes.FinishedRecipe;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.tags.ItemTags;
 import net.minecraftforge.common.Tags;
 
@@ -32,11 +33,11 @@ import java.util.function.Consumer;
  */
 public class AttunementAltarRecipeProvider {
 
-    public static void registerAltarRecipes(Consumer<IFinishedRecipe> registrar) {
+    public static void registerAltarRecipes(Consumer<FinishedRecipe> registrar) {
         registerRecipes(registrar);
     }
 
-    private static void registerRecipes(Consumer<IFinishedRecipe> registrar) {
+    private static void registerRecipes(Consumer<FinishedRecipe> registrar) {
         SimpleAltarRecipeBuilder.ofType(AltarRecipeTypeHandler.ALTAR_UPGRADE_CONSTELLATION)
                 .createRecipe(BlocksAS.ALTAR_CONSTELLATION, AltarType.ATTUNEMENT)
                 .setStarlightRequirement(0.7F)
@@ -57,7 +58,7 @@ public class AttunementAltarRecipeProvider {
                 .build(registrar);
 
         SimpleAltarRecipeBuilder.ofType(AltarRecipeTypeHandler.NBT_COPY)
-                .createRecipe(NameUtil.suffixPath(ItemsAS.RESONATOR.getRegistryName(), "_upgrade_domic"), AltarType.ATTUNEMENT)
+                .createRecipe(NameUtil.suffixPath(ForgeRegistries.ITEMS.getKey(ItemsAS.RESONATOR), "_upgrade_domic"), AltarType.ATTUNEMENT)
                 .modify(recipe -> recipe.addNBTCopyMatchIngredient(ItemsAS.RESONATOR))
                 .setStarlightRequirement(0.4F)
                 .setInputs(AltarRecipeGrid.builder()

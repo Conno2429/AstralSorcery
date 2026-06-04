@@ -8,6 +8,7 @@
 
 package hellfirepvp.astralsorcery.common.crafting.builder;
 
+import hellfirepvp.astralsorcery.AstralSorcery;
 import hellfirepvp.astralsorcery.common.block.tile.altar.AltarType;
 import hellfirepvp.astralsorcery.common.constellation.IConstellation;
 import hellfirepvp.astralsorcery.common.crafting.helper.CustomRecipeBuilder;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -151,6 +153,10 @@ public class SimpleAltarRecipeBuilder<T extends SimpleAltarRecipe> extends Custo
 
         private TypedRecipeBuilder(@Nullable AltarRecipeTypeHandler.Type<T> type) {
             this.type = type;
+        }
+
+        public SimpleAltarRecipeBuilder<T> createRecipe(ItemLike nameProvider, AltarType altarType) {
+            return this.createRecipe(AstralSorcery.key(ForgeRegistries.ITEMS.getKey(nameProvider.asItem()).getPath()), altarType);
         }
 
         public SimpleAltarRecipeBuilder<T> createRecipe(ResourceLocation recipeId, AltarType altarType) {
