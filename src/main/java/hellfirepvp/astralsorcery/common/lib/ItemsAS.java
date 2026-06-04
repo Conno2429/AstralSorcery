@@ -59,8 +59,7 @@ public class ItemsAS {
 
     public static ItemTome TOME;
     public static ItemConstellationPaper CONSTELLATION_PAPER;
-    // PORT (1.20.1): OUT — gated on deps not yet in the build cut (kept out of build.gradle too).
-    //public static ItemEnchantmentAmulet ENCHANTMENT_AMULET;
+    public static ItemEnchantmentAmulet ENCHANTMENT_AMULET;
     public static ItemKnowledgeShare KNOWLEDGE_SHARE;
     public static ItemWand WAND;
     public static ItemResonator RESONATOR;

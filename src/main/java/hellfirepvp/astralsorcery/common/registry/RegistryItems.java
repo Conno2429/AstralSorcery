@@ -130,7 +130,7 @@ public class RegistryItems {
 
         TOME = registerItem(new ItemTome());
         CONSTELLATION_PAPER = registerItem(new ItemConstellationPaper());
-        //ENCHANTMENT_AMULET = registerItem(new ItemEnchantmentAmulet());
+        ENCHANTMENT_AMULET = registerItem(new ItemEnchantmentAmulet());
         KNOWLEDGE_SHARE = registerItem(new ItemKnowledgeShare());
         WAND = registerItem(new ItemWand());
         RESONATOR = registerItem(new ItemResonator());
