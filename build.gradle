@@ -1525,7 +1525,10 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
-    // Hard dependency (ported, published to mavenLocal in Phase 0)
+    // Hard dependency (ported). PORT (1.20.1): the mavenLocal artifact must be a DEV/named-mapped jar (built
+    // with `gradlew jar`, NOT the reobf production jar `gradlew build` puts in build/libs) — AS dev runs in
+    // Mojmap, so a reobf/SRG ObserverLib throws NoSuchFieldError (e.g. f_50016_) at runtime. For SHIPPING,
+    // use ObserverLib's reobf production jar (build/libs after `gradlew build`) in the mods/ folder.
     compileOnly "hellfirepvp.observerlib:ObserverLib:${observerlib_version}"
     runtimeOnly "hellfirepvp.observerlib:ObserverLib:${observerlib_version}"
 
