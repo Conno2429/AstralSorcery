@@ -88,43 +88,12 @@ public class BlocksAS {
     // live so EntityObservatoryHelper#getPickResult resolves; runtime registration still pending.
     public static BlockObservatory       OBSERVATORY;
 
-    // PORT (1.20.1): hoisted out of the gated block — block classes are in-build; holders stay null
-    // until the registration monolith wires them, but render/journal code references them at compile time.
+    // PORT (1.20.1): registered by RegistryBlocks#registerBlocks via RegisterEvent.
     public static BlockRockCollectorCrystal      ROCK_COLLECTOR_CRYSTAL;
     public static BlockCelestialCollectorCrystal CELESTIAL_COLLECTOR_CRYSTAL;
 
-    // PORT (1.20.1): tile-entity-backed block holders — gated on the BlockEntity subsystem.
-    // Re-enable together with the imports above once that subsystem lands.
-    /*
-    public static BlockAltarDiscovery            ALTAR_DISCOVERY;
-    public static BlockAltarAttunement           ALTAR_ATTUNEMENT;
-    public static BlockAltarConstellation        ALTAR_CONSTELLATION;
-    public static BlockAltarRadiance             ALTAR_RADIANCE;
-    public static BlockAttunementAltar           ATTUNEMENT_ALTAR;
-    public static BlockCelestialCrystalCluster   CELESTIAL_CRYSTAL_CLUSTER;
-    public static BlockLens                      LENS;
-    public static BlockPrism                     PRISM;
-    public static BlockRitualLink                RITUAL_LINK;
-    public static BlockRitualPedestal            RITUAL_PEDESTAL;
-    public static BlockInfuser                   INFUSER;
-    public static BlockChalice                   CHALICE;
-    public static BlockWell                      WELL;
-    public static BlockIlluminator               ILLUMINATOR;
-    public static BlockTelescope                 TELESCOPE;
-    public static BlockRefractionTable           REFRACTION_TABLE;
-    public static BlockTreeBeacon                TREE_BEACON;
-    public static BlockTreeBeaconComponent       TREE_BEACON_COMPONENT;
-    public static BlockCelestialGateway          GATEWAY;
-    public static BlockFountain                  FOUNTAIN;
-    public static BlockFountainPrime             FOUNTAIN_PRIME_LIQUID;
-    public static BlockFountainPrime             FOUNTAIN_PRIME_VORTEX;
-    public static BlockFountainPrime             FOUNTAIN_PRIME_ORE;
-
-    public static BlockVanishing                 VANISHING;
-    public static BlockStructural                STRUCTURAL;
-    */
-
-    // PORT (1.20.1): hoisted out of the gated block — their block classes are in the build cut.
+    // PORT (1.20.1): tile-entity-backed block holders — registered by RegistryBlocks#registerBlocks
+    // via RegisterEvent (same pattern as RITUAL_LINK). FQN-typed; their block classes are in build.
     public static hellfirepvp.astralsorcery.common.block.tile.BlockCelestialGateway  GATEWAY;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockGemCrystalCluster GEM_CRYSTAL_CLUSTER;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockSpectralRelay    SPECTRAL_RELAY;
@@ -151,6 +120,8 @@ public class BlocksAS {
     public static hellfirepvp.astralsorcery.common.block.tile.BlockIlluminator           ILLUMINATOR;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockRefractionTable       REFRACTION_TABLE;
     public static hellfirepvp.astralsorcery.common.block.tile.BlockTreeBeacon            TREE_BEACON;
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockTreeBeaconComponent   TREE_BEACON_COMPONENT;
+    public static hellfirepvp.astralsorcery.common.block.tile.BlockVanishing             VANISHING;
     public static hellfirepvp.astralsorcery.common.fluid.BlockLiquidStarlight            FLUID_LIQUID_STARLIGHT;
 
 }

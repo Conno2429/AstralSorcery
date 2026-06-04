@@ -22,7 +22,10 @@ import hellfirepvp.astralsorcery.common.block.ore.BlockAquamarineSandOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockRockCrystalOre;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetal;
 import hellfirepvp.astralsorcery.common.block.ore.BlockStarmetalOre;
-import hellfirepvp.astralsorcery.common.block.tile.BlockRitualLink;
+import hellfirepvp.astralsorcery.common.block.tile.*;
+import hellfirepvp.astralsorcery.common.block.tile.altar.*;
+import hellfirepvp.astralsorcery.common.block.tile.crystal.*;
+import hellfirepvp.astralsorcery.common.block.tile.fountain.*;
 import hellfirepvp.astralsorcery.common.util.NameUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -115,11 +118,9 @@ public class RegistryBlocks {
         // RegistryTileEntities; the rest of the tile blocks stay reduced below.
         RITUAL_LINK           = registerBlock(new BlockRitualLink());
 
-        // PORT (1.20.1): tile-entity-backed blocks (altars, crystals, lenses, prisms, fountains,
-        // structural/light blocks, ...) are gated on the BlockEntity subsystem and are not yet in
-        // the build. Their registrations + the BlocksAS holder fields are commented out together;
-        // re-enable this whole block once the tile-entity subsystem lands.
-        /*
+        // PORT (1.20.1): tile-entity-backed blocks. RITUAL_LINK above is the first; the rest register
+        // here through the same RegisterEvent helper. Their BlockEntityTypes are wired separately by
+        // RegistryTileEntities (still partially gated — see its PORT notes).
         SPECTRAL_RELAY              = registerBlock(new BlockSpectralRelay());
         ALTAR_DISCOVERY             = registerBlock(new BlockAltarDiscovery());
         ALTAR_ATTUNEMENT            = registerBlock(new BlockAltarAttunement());
@@ -132,7 +133,6 @@ public class RegistryBlocks {
         CELESTIAL_COLLECTOR_CRYSTAL = registerBlock(new BlockCelestialCollectorCrystal());
         LENS                        = registerBlock(new BlockLens());
         PRISM                       = registerBlock(new BlockPrism());
-        RITUAL_LINK                 = registerBlock(new BlockRitualLink());
         RITUAL_PEDESTAL             = registerBlock(new BlockRitualPedestal());
         INFUSER                     = registerBlock(new BlockInfuser());
         CHALICE                     = registerBlock(new BlockChalice());
@@ -153,7 +153,6 @@ public class RegistryBlocks {
         TRANSLUCENT_BLOCK   = registerBlock(new BlockTranslucentBlock());
         VANISHING           = registerBlock(new BlockVanishing());
         STRUCTURAL          = registerBlock(new BlockStructural());
-        */
     }
 
     // PORT (1.20.1): the fluid subsystem (RegistryFluids) is not yet in the build; fluid block
