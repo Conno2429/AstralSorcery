@@ -43,20 +43,20 @@ public class PerkTypeHandler {
     public static final Type<AbstractPerk> DEFAULT = new Type<>(AstralSorcery.key("default"), AbstractPerk::new);
 
     public static final Type<KeyAddEnchantment> KEY_ADD_ENCHANTMENT = registerConverter(AstralSorcery.key("key_add_enchantment"), KeyAddEnchantment::new);
-    //PORT public static final Type<KeyAreaOfEffect> KEY_AOE = registerConverter(AstralSorcery.key("key_area_of_effect"), KeyAreaOfEffect::new);
-    //PORT public static final Type<KeyBleed> KEY_BLEED = registerConverter(AstralSorcery.key("key_bleed"), KeyBleed::new);
+    public static final Type<KeyAreaOfEffect> KEY_AOE = registerConverter(AstralSorcery.key("key_area_of_effect"), KeyAreaOfEffect::new);
+    public static final Type<KeyBleed> KEY_BLEED = registerConverter(AstralSorcery.key("key_bleed"), KeyBleed::new);
     public static final Type<KeyChargeBalancing> KEY_CHARGE_BALANCING = registerConverter(AstralSorcery.key("key_charge_balancing"), KeyChargeBalancing::new);
-    //PORT public static final Type<KeyCheatDeath> KEY_CHEATDEATH = registerConverter(AstralSorcery.key("key_cheatdeath"), KeyCheatDeath::new);
+    public static final Type<KeyCheatDeath> KEY_CHEATDEATH = registerConverter(AstralSorcery.key("key_cheatdeath"), KeyCheatDeath::new);
     public static final Type<KeyCleanseBadPotions> KEY_REMOVE_BAD_POTIONS = registerConverter(AstralSorcery.key("key_remove_bad_potions"), KeyCleanseBadPotions::new);
     public static final Type<KeyCullingAttack> KEY_CULLING = registerConverter(AstralSorcery.key("key_culling"), KeyCullingAttack::new);
     public static final Type<KeyDamageArmor> KEY_DAMAGE_ARMOR = registerConverter(AstralSorcery.key("key_damage_armor"), KeyDamageArmor::new);
     public static final Type<KeyDamageEffects> KEY_ON_HIT_POTIONS = registerConverter(AstralSorcery.key("key_on_hit_potions"), KeyDamageEffects::new);
-    //PORT public static final Type<KeyDigTypes> KEY_DIG_TYPES = registerConverter(AstralSorcery.key("key_dig_types"), KeyDigTypes::new);
+    public static final Type<KeyDigTypes> KEY_DIG_TYPES = registerConverter(AstralSorcery.key("key_dig_types"), KeyDigTypes::new);
     public static final Type<KeyDisarm> KEY_DISARM = registerConverter(AstralSorcery.key("key_disarm"), KeyDisarm::new);
     public static final Type<KeyEntityReach> KEY_ENTITY_REACH = registerConverter(AstralSorcery.key("key_entity_reach"), KeyEntityReach::new);
-    //PORT public static final Type<KeyGrowables> KEY_GROWABLES = registerConverter(AstralSorcery.key("key_growables"), KeyGrowables::new);
+    public static final Type<KeyGrowables> KEY_GROWABLES = registerConverter(AstralSorcery.key("key_growables"), KeyGrowables::new);
     public static final Type<KeyLastBreath> KEY_LOW_LIFE = registerConverter(AstralSorcery.key("key_low_life"), KeyLastBreath::new);
-    //PORT public static final Type<KeyLightningArc> KEY_LIGHTNING_ARC = registerConverter(AstralSorcery.key("key_lightning_arc"), KeyLightningArc::new);
+    public static final Type<KeyLightningArc> KEY_LIGHTNING_ARC = registerConverter(AstralSorcery.key("key_lightning_arc"), KeyLightningArc::new);
     public static final Type<KeyMagnetDrops> KEY_MAGNET_DROPS = registerConverter(AstralSorcery.key("key_magnet_drops"), KeyMagnetDrops::new);
     public static final Type<KeyMantleFlight> KEY_MANTLE_CREATIVE_FLIGHT = registerConverter(AstralSorcery.key("key_vicio_mantle_creative_flight"), KeyMantleFlight::new);
     public static final Type<KeyMending> KEY_ARMOR_MENDING = registerConverter(AstralSorcery.key("key_armor_mending"), KeyMending::new);
@@ -66,7 +66,7 @@ public class PerkTypeHandler {
     public static final Type<KeyProjectileProximity> KEY_PROJ_PROXIMITY = registerConverter(AstralSorcery.key("key_proj_proximity"), KeyProjectileProximity::new);
     public static final Type<KeyRampage> KEY_RAMPAGE = registerConverter(AstralSorcery.key("key_rampage"), KeyRampage::new);
     public static final Type<KeyReducedFood> KEY_REDUCED_FOOD = registerConverter(AstralSorcery.key("key_reduced_food_need"), KeyReducedFood::new);
-    //PORT public static final Type<KeySpawnLights> KEY_SPAWN_LIGHTS = registerConverter(AstralSorcery.key("key_spawn_lights"), KeySpawnLights::new);
+    public static final Type<KeySpawnLights> KEY_SPAWN_LIGHTS = registerConverter(AstralSorcery.key("key_spawn_lights"), KeySpawnLights::new);
     public static final Type<KeyStepAssist> KEY_STEP_ASSIST = registerConverter(AstralSorcery.key("key_step_assist"), KeyStepAssist::new);
     public static final Type<KeyStoneEnrichment> KEY_STONE_ENRICHMENT = registerConverter(AstralSorcery.key("key_stone_enrichment"), KeyStoneEnrichment::new);
     public static final Type<KeyVoidTrash> KEY_VOID_TRASH = registerConverter(AstralSorcery.key("key_void_trash"), KeyVoidTrash::new);
