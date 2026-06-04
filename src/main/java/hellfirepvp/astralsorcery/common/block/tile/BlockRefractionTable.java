@@ -57,7 +57,13 @@ import javax.annotation.Nullable;
  */
 public class BlockRefractionTable extends BaseEntityBlock implements CustomItemBlock, LargeBlock {
 
-    private static final VoxelShape REFRACTION_TABLE = Block.box(-6, 0, -4, 22, 24, 20);
+    // PORT (1.20.1): the 1.16 shape spanned outside the block cell (Block.box(-6,0,-4, 22,24,20)),
+    // relying on AS's VoxelShapeSpliterator collision mixins to collide oversized shapes across neighbour
+    // cells. Those mixins are not yet in this build, so the vanilla per-cell collision only checks a shape
+    // within its own cell -> the overhang produced gaps depending on approach direction. Clamped to the
+    // block cell so collision is consistent; the decorative overhang is now visual-only (no collision).
+    // Restore the full oversized shape once the collision mixin cluster lands.
+    private static final VoxelShape REFRACTION_TABLE = Block.box(0, 0, 0, 16, 16, 16);
     private static final AABB PLACEMENT_BOX = new AABB(-1, 0, -1, 1, 1, 1);
 
     public BlockRefractionTable() {
