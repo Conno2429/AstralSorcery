@@ -1159,6 +1159,7 @@ sourceSets.main.java {
     // key perks (import-closure-clean subset):
     include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyAddEnchantment.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyAreaOfEffect.java'
+    include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyDigTypes.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyBleed.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyCheatDeath.java'
     include 'hellfirepvp/astralsorcery/common/perk/node/key/KeyGrowables.java'
