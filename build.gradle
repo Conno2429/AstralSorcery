@@ -451,6 +451,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/util/SphereBuilder.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightBlockEndpoints.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientLightConnections.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/client/ClientPatreonFlares.java'
+    include 'hellfirepvp/astralsorcery/common/data/sync/server/DataPatreonFlares.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/server/DataLightBlockEndpoints.java'
     include 'hellfirepvp/astralsorcery/common/data/sync/server/DataTimeFreezeEntities.java'
     include 'hellfirepvp/astralsorcery/common/util/ASMHookEndpoint.java'
