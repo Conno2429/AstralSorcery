@@ -9,9 +9,7 @@
 package hellfirepvp.astralsorcery.common.util.item;
 
 import hellfirepvp.astralsorcery.common.base.Mods;
-//PORT: IntegrationBotania is not yet ported (Botania mod integration); the two
-//Mods.BOTANIA.isPresent()-guarded calls below are commented until it lands.
-//import hellfirepvp.astralsorcery.common.integration.IntegrationBotania;
+import hellfirepvp.astralsorcery.common.integration.IntegrationBotania;
 import hellfirepvp.astralsorcery.common.util.tile.TileInventory;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -207,10 +205,9 @@ public class ItemUtils {
         IItemHandler handler = player.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(EMPTY_INVENTORY);
         Collection<ItemStack> results = findItemsInInventory(handler, match, strict);
 
-        //PORT: Botania integration deferred until IntegrationBotania lands.
-        //if (Mods.BOTANIA.isPresent()) {
-        //    results.addAll(IntegrationBotania.findProvidersProvidingItems(player, match));
-        //}
+        if (Mods.BOTANIA.isPresent()) {
+            results.addAll(IntegrationBotania.findProvidersProvidingItems(player, match));
+        }
 
         return results;
     }
@@ -263,12 +260,11 @@ public class ItemUtils {
             return true;
         }
 
-        //PORT: Botania integration deferred until IntegrationBotania lands.
-        //if (Mods.BOTANIA.isPresent()) {
-        //    if (IntegrationBotania.consumeFromPlayerInventory(player, requestingItemStack, toConsume, simulate)) {
-        //        return true;
-        //    }
-        //}
+        if (Mods.BOTANIA.isPresent()) {
+            if (IntegrationBotania.consumeFromPlayerInventory(player, requestingItemStack, toConsume, simulate)) {
+                return true;
+            }
+        }
 
         return false;
     }
