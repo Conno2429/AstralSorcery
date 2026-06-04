@@ -8,20 +8,20 @@
 
 package hellfirepvp.astralsorcery.common.world.placement;
 
+import com.mojang.serialization.Codec;
 import hellfirepvp.astralsorcery.common.util.MiscUtils;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.fluid.Fluid;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Direction;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.gen.Heightmap;
-import net.minecraft.world.gen.feature.WorldDecoratingHelper;
-import net.minecraft.world.gen.placement.NoPlacementConfig;
-import net.minecraft.world.gen.placement.Placement;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.placement.PlacementContext;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+import net.minecraft.world.level.material.Fluid;
 
-import java.util.Random;
 import java.util.stream.Stream;
 
 /**
@@ -31,17 +31,19 @@ import java.util.stream.Stream;
  * Created by HellFirePvP
  * Date: 20.11.2020 / 17:10
  */
-public class RiverbedPlacement extends Placement<NoPlacementConfig> {
+public class RiverbedPlacement extends PlacementModifier {
 
-    public RiverbedPlacement() {
-        super(NoPlacementConfig.CODEC);
-    }
+    public static final RiverbedPlacement INSTANCE = new RiverbedPlacement();
+    public static final Codec<RiverbedPlacement> CODEC = Codec.unit(() -> INSTANCE);
+
+    // Registered into BuiltInRegistries.PLACEMENT_MODIFIER_TYPE by RegistryWorldGeneration.
+    public static PlacementModifierType<RiverbedPlacement> TYPE = () -> CODEC;
 
     @Override
-    public Stream<BlockPos> getPositions(WorldDecoratingHelper helper, Random rand, NoPlacementConfig config, BlockPos pos) {
+    public Stream<BlockPos> getPositions(PlacementContext context, RandomSource rand, BlockPos pos) {
         int x = rand.nextInt(16) + pos.getX();
         int z = rand.nextInt(16) + pos.getZ();
-        int y = helper.func_242893_a(Heightmap.Type.OCEAN_FLOOR_WG, x, z);
+        int y = context.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
         if (y <= 0) {
             return Stream.of();
         }
@@ -50,19 +52,23 @@ public class RiverbedPlacement extends Placement<NoPlacementConfig> {
 
         boolean foundWater = false;
         for (int yy = 0; yy < 5; yy++) {
-            BlockPos check = floor.offset(Direction.UP, yy);
-            BlockState state = helper.func_242894_a(check);
-            Block block = state.getBlock();
+            BlockPos check = floor.relative(Direction.UP, yy);
+            BlockState state = context.getBlockState(check);
             Fluid f;
-            if ((f = MiscUtils.tryGetFuild(state)) != null && f.isIn(FluidTags.WATER) || block.isIn(BlockTags.ICE)) {
+            if ((f = MiscUtils.tryGetFuild(state)) != null && f.is(FluidTags.WATER) || state.is(BlockTags.ICE)) {
                 foundWater = true;
-                floor = check.down();
+                floor = check.below();
                 break;
             }
         }
-        if (foundWater && BlockTags.SAND.contains(helper.func_242894_a(floor).getBlock())) {
+        if (foundWater && context.getBlockState(floor).is(BlockTags.SAND)) {
             return Stream.of(floor);
         }
         return Stream.of();
+    }
+
+    @Override
+    public PlacementModifierType<?> type() {
+        return TYPE;
     }
 }

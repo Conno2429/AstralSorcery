@@ -8,12 +8,14 @@
 
 package hellfirepvp.astralsorcery.common.world.placement;
 
+import com.mojang.serialization.Codec;
 import hellfirepvp.astralsorcery.common.world.placement.config.ChanceConfig;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.gen.placement.ConfiguredPlacement;
-import net.minecraft.world.gen.placement.SimplePlacement;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.placement.PlacementContext;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 
-import java.util.Random;
 import java.util.stream.Stream;
 
 /**
@@ -23,18 +25,30 @@ import java.util.stream.Stream;
  * Created by HellFirePvP
  * Date: 19.11.2020 / 22:45
  */
-public class ChancePlacement extends SimplePlacement<ChanceConfig> {
+public class ChancePlacement extends PlacementModifier {
 
-    public ChancePlacement() {
-        super(ChanceConfig.CODEC);
+    public static final Codec<ChancePlacement> CODEC = ChanceConfig.CODEC.xmap(ChancePlacement::new, placement -> placement.config);
+
+    // Registered into BuiltInRegistries.PLACEMENT_MODIFIER_TYPE by RegistryWorldGeneration.
+    public static PlacementModifierType<ChancePlacement> TYPE = () -> CODEC;
+
+    private final ChanceConfig config;
+
+    public ChancePlacement(ChanceConfig config) {
+        this.config = config;
     }
 
-    public ConfiguredPlacement<ChanceConfig> withChance(float chance) {
-        return this.configure(new ChanceConfig(chance));
+    public static ChancePlacement withChance(float chance) {
+        return new ChancePlacement(new ChanceConfig(chance));
     }
 
     @Override
-    protected Stream<BlockPos> getPositions(Random random, ChanceConfig config, BlockPos pos) {
-        return config.test(random) ? Stream.of(pos) : Stream.empty();
+    public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
+        return this.config.test(random) ? Stream.of(pos) : Stream.empty();
+    }
+
+    @Override
+    public PlacementModifierType<?> type() {
+        return TYPE;
     }
 }

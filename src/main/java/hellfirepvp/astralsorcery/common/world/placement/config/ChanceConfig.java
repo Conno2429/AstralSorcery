@@ -11,8 +11,7 @@ package hellfirepvp.astralsorcery.common.world.placement.config;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Mth;
-
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -35,7 +34,7 @@ public class ChanceConfig {
         this.chance = Mth.clamp(chance, 0F, 1F);
     }
 
-    public boolean test(Random rand) {
+    public boolean test(RandomSource rand) {
         return rand.nextFloat() < this.chance;
     }
 }
