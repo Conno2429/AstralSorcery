@@ -698,6 +698,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/registry/RegistryRecipeTypes.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryMantleEffects.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryConstellationEffects.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryEntities.java'
     include 'hellfirepvp/astralsorcery/common/block/base/BlockStarlightRecipient.java'
 
     // block-base templates (stairs/slab/flower); harvest-tool overrides dropped (tag-driven now)

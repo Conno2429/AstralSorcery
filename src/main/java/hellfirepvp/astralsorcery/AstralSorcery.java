@@ -15,6 +15,7 @@ import hellfirepvp.astralsorcery.common.registry.RegistryRecipeSerializers;
 import hellfirepvp.astralsorcery.common.registry.RegistryRecipeTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryMantleEffects;
 import hellfirepvp.astralsorcery.common.registry.RegistryConstellationEffects;
+import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.registry.RegistryDataSerializers;
 import hellfirepvp.astralsorcery.common.registry.RegistryEnchantments;
 import hellfirepvp.astralsorcery.common.registry.RegistryBlocks;
@@ -90,6 +91,8 @@ public class AstralSorcery {
         RegistryRecipeTypes.register(modEventBus);
         RegistryMantleEffects.register(modEventBus);
         RegistryConstellationEffects.register(modEventBus);
+        RegistryEntities.register(modEventBus);
+        modEventBus.addListener(RegistryEntities::initAttributes);
 
         // PORT (1.20.1): restore the DistExecutor ClientProxy/CommonProxy split + lifecycle wiring once
         // ClientProxy ports and CommonProxy's stubbed subsystems land.
