@@ -12,6 +12,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import hellfirepvp.astralsorcery.common.util.data.Vector3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 
 /**
  * HellFirePvP@Admin
@@ -59,6 +61,40 @@ public class Face {
                     .color(255, 255, 255, 255)
                     .uv(textureCoordinates[i].u + offsetU, textureCoordinates[i].v + offsetV)
                     .normal(faceNormal.x, faceNormal.y, faceNormal.z)
+                    .endVertex();
+        }
+    }
+
+    // PORT (1.20.1): the legacy GL matrix stack (RenderSystem.multMatrix) is gone — bake the
+    // PoseStack matrix into each vertex via vertex(Matrix4f,..)/normal(Matrix3f,..).
+    @OnlyIn(Dist.CLIENT)
+    void addFaceForRender(VertexConsumer vb, Matrix4f matrix, Matrix3f normalMatrix, float textureOffset) {
+        float averageU = 0F;
+        float averageV = 0F;
+
+        for (TextureCoordinate textureCoordinate : textureCoordinates) {
+            averageU += textureCoordinate.u;
+            averageV += textureCoordinate.v;
+        }
+
+        averageU = averageU / textureCoordinates.length;
+        averageV = averageV / textureCoordinates.length;
+
+        for (int i = 0; i < vertices.length; ++i) {
+            float offsetU = textureOffset;
+            float offsetV = textureOffset;
+
+            if (textureCoordinates[i].u > averageU) {
+                offsetU = -offsetU;
+            }
+            if (textureCoordinates[i].v > averageV) {
+                offsetV = -offsetV;
+            }
+
+            vb.vertex(matrix, vertices[i].x, vertices[i].y, vertices[i].z)
+                    .color(255, 255, 255, 255)
+                    .uv(textureCoordinates[i].u + offsetU, textureCoordinates[i].v + offsetV)
+                    .normal(normalMatrix, faceNormal.x, faceNormal.y, faceNormal.z)
                     .endVertex();
         }
     }

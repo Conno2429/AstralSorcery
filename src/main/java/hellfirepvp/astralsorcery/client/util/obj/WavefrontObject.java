@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.client.util.obj;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -195,6 +196,13 @@ public class WavefrontObject {
     public void render(VertexConsumer vb) {
         for (GroupObject groupObject : groupObjects) {
             groupObject.render(vb);
+        }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public void render(PoseStack.Pose pose, VertexConsumer vb) {
+        for (GroupObject groupObject : groupObjects) {
+            groupObject.render(vb, pose.pose(), pose.normal());
         }
     }
 

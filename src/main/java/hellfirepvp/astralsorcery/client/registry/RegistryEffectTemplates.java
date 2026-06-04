@@ -43,8 +43,7 @@ public class RegistryEffectTemplates {
         CRYSTAL_BURST_1         = register(new RenderContextBurst(SPR_CRYSTAL_EFFECT_1));
         CRYSTAL_BURST_2         = register(new RenderContextBurst(SPR_CRYSTAL_EFFECT_2));
         CRYSTAL_BURST_3         = register(new RenderContextBurst(SPR_CRYSTAL_EFFECT_3));
-        // 1.20.1 port note: CRYSTAL reduced — RenderContextCrystal/FXCrystal still blocked (ObjModelRender/TextureQuery). Re-add when it lands.
-        //CRYSTAL                 = register(new RenderContextCrystal(TEX_MODEL_CRYSTAL_WHITE));
+        CRYSTAL                 = register(new RenderContextCrystal(TEX_MODEL_CRYSTAL_WHITE));
         COLLECTOR_BURST         = register(new RenderContextBurst(SPR_COLLECTOR_EFFECT));
         GEM_CRYSTAL_BURST       = register(new RenderContextBurst(SPR_GEM_CRYSTAL_BURST));
         GEM_CRYSTAL_BURST_SKY   = register(new RenderContextBurst(SPR_GEM_CRYSTAL_BURST_SKY));
