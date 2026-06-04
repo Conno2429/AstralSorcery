@@ -97,6 +97,7 @@ public class RegistryItems {
             try {
                 registerItems();
                 registerItemBlocks();
+                registerFluidContainerItems();
             } finally {
                 activeHelper = null;
             }
@@ -170,12 +171,9 @@ public class RegistryItems {
         RegistryBlocks.ITEM_BLOCKS.forEach(RegistryItems::registerItemBlock);
     }
 
-    // PORT (1.20.1): RegistryFluids is not yet in the build.
-    /*
     public static void registerFluidContainerItems() {
         RegistryFluids.FLUID_HOLDER_ITEMS.forEach(RegistryItems::registerItem);
     }
-    */
 
     @OnlyIn(Dist.CLIENT)
     public static void registerColors(RegisterColorHandlersEvent.Item itemColorEvent) {

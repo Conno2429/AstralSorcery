@@ -73,6 +73,7 @@ public class RegistryBlocks {
             activeHelper = helper;
             try {
                 registerBlocks();
+                registerFluidBlocks();
             } finally {
                 activeHelper = null;
             }
@@ -155,13 +156,9 @@ public class RegistryBlocks {
         STRUCTURAL          = registerBlock(new BlockStructural());
     }
 
-    // PORT (1.20.1): the fluid subsystem (RegistryFluids) is not yet in the build; fluid block
-    // registration is disabled until it lands.
-    /*
     public static void registerFluidBlocks() {
         RegistryFluids.FLUID_BLOCKS.forEach(RegistryBlocks::registerBlock);
     }
-    */
 
     @OnlyIn(Dist.CLIENT)
     public static void registerColors(RegisterColorHandlersEvent.Block blockColorEvent) {

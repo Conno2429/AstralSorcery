@@ -1013,6 +1013,7 @@ sourceSets.main.java {
     // until the BlockEntity/fluid subsystems land — see RegistryBlocks/BlocksAS PORT notes)
     include 'hellfirepvp/astralsorcery/common/lib/BlocksAS.java'
     include 'hellfirepvp/astralsorcery/common/registry/RegistryBlocks.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryFluids.java'
     // item holder + registry (RegisterEvent on the ITEM registry; registers the 6 in-build items +
     // a BlockItem per simple block, plus the AS CreativeModeTab via DeferredRegister; ~44 blocked
     // items + fluid/client/tile-dependent registration methods reduced out — see PORT notes)

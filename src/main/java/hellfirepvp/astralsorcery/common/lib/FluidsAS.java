@@ -9,6 +9,7 @@
 package hellfirepvp.astralsorcery.common.lib;
 
 import hellfirepvp.astralsorcery.common.fluid.FluidLiquidStarlight;
+import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
 
 /**
@@ -23,6 +24,7 @@ public class FluidsAS {
     private FluidsAS() {}
 
     public static ForgeFlowingFluid.Properties LIQUID_STARLIGHT_PROPERTIES;
+    public static FluidType LIQUID_STARLIGHT_FLUID_TYPE;
 
     public static FluidLiquidStarlight.Flowing LIQUID_STARLIGHT_FLOWING;
     public static FluidLiquidStarlight.Source LIQUID_STARLIGHT_SOURCE;

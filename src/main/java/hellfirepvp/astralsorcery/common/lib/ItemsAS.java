@@ -11,7 +11,7 @@ package hellfirepvp.astralsorcery.common.lib;
 // PORT (1.20.1): subpackage wildcard imports — they never force compilation of excluded classes,
 // so the 3 OUT items (ItemStarmetalIngot/ItemEnchantmentAmulet/ItemGrappleWand) stay un-built even
 // though they live under these packages. Their holders below are commented out until they port.
-//import hellfirepvp.astralsorcery.common.fluid.ItemLiquidStarlightBucket;
+import hellfirepvp.astralsorcery.common.fluid.ItemLiquidStarlightBucket;
 import hellfirepvp.astralsorcery.common.item.*;
 import hellfirepvp.astralsorcery.common.item.armor.*;
 import hellfirepvp.astralsorcery.common.item.crystal.*;
@@ -33,7 +33,7 @@ public class ItemsAS {
 
     private ItemsAS() {}
 
-    //public static ItemLiquidStarlightBucket BUCKET_LIQUID_STARLIGHT;
+    public static ItemLiquidStarlightBucket BUCKET_LIQUID_STARLIGHT;
 
     public static ItemAquamarine AQUAMARINE;
     public static ItemResonatingGem RESONATING_GEM;
