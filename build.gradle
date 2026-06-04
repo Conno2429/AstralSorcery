@@ -736,6 +736,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/base/patreon/types/TypeStarHalo.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/types/TypeBlockRing.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/types/TypeHelmetRender.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderBlockRing.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderHelmetRender.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderFlare.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderTreeBeaconColor.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderNebulaCloud.java'

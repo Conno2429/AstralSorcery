@@ -15,10 +15,10 @@ import com.google.gson.JsonParser;
 import hellfirepvp.astralsorcery.common.base.patreon.FlareColor;
 import hellfirepvp.astralsorcery.common.base.patreon.PatreonEffectProvider;
 import hellfirepvp.astralsorcery.common.base.patreon.types.TypeBlockRing;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
@@ -34,8 +34,6 @@ import java.util.UUID;
  */
 public class ProviderBlockRing implements PatreonEffectProvider<TypeBlockRing> {
 
-    private static final JsonParser PARSER = new JsonParser();
-
     @Override
     public TypeBlockRing buildEffect(UUID playerUUID, List<String> effectParameters) throws Exception {
         UUID effectUniqueId = UUID.fromString(effectParameters.get(0));
@@ -48,7 +46,7 @@ public class ProviderBlockRing implements PatreonEffectProvider<TypeBlockRing> {
         float rotationAngle = Float.parseFloat(effectParameters.get(3));
         int repeats = Integer.parseInt(effectParameters.get(4));
         int tickRotationSpeed = Integer.parseInt(effectParameters.get(5));
-        JsonArray jo = (JsonArray) PARSER.parse(effectParameters.get(6));
+        JsonArray jo = (JsonArray) JsonParser.parseString(effectParameters.get(6));
         HashMap<BlockPos, BlockState> pattern = new HashMap<>();
         for (JsonElement patternElement : jo) {
             JsonObject obj = (JsonObject) patternElement;
@@ -57,7 +55,7 @@ public class ProviderBlockRing implements PatreonEffectProvider<TypeBlockRing> {
                     obj.getAsJsonPrimitive("posY").getAsInt(),
                     obj.getAsJsonPrimitive("posZ").getAsInt());
             Block b = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(obj.getAsJsonPrimitive("block").getAsString()));
-            pattern.put(pos, b.getDefaultState());
+            pattern.put(pos, b.defaultBlockState());
         }
         return new TypeBlockRing(effectUniqueId,
                 fc, playerUUID,
