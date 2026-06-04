@@ -17,7 +17,6 @@ import hellfirepvp.astralsorcery.client.event.effect.EffectRenderEventHandler;
 import hellfirepvp.astralsorcery.client.event.effect.LightbeamRenderHelper;
 import hellfirepvp.astralsorcery.client.registry.RegistryKeyBindings;
 import hellfirepvp.astralsorcery.client.render.entity.layer.StarryLayerRenderer;
-import hellfirepvp.astralsorcery.client.resource.AssetLibrary;
 import hellfirepvp.astralsorcery.client.resource.AssetPreLoader;
 import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournal;
 import hellfirepvp.astralsorcery.client.screen.journal.ScreenJournalConstellationOverview;
@@ -41,21 +40,19 @@ import hellfirepvp.astralsorcery.common.perk.tree.PerkTreePoint;
 import hellfirepvp.astralsorcery.common.registry.*;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.entity.player.AbstractClientPlayerEntity;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.renderer.entity.PlayerRenderer;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.CompoundNBT;
-import net.minecraft.resources.IReloadableResourceManager;
-import net.minecraft.util.Unit;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.packs.resources.ReloadableResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.resource.SelectiveReloadStateHandler;
-import net.minecraftforge.resource.VanillaResourceType;
 
-import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -64,6 +61,18 @@ import java.util.function.Consumer;
  * Class: ClientProxy
  * Created by HellFirePvP
  * Date: 19.04.2019 / 18:38
+ *
+ * PORT (1.20.1): client entrypoint. The 1.16 onClientSetup did all client registration inline off the
+ * (since-removed) ClientRegistry/render-manager APIs. In 1.20.1 these are mod-bus events:
+ *  - entity/tile renderers -> {@link EntityRenderersEvent.RegisterRenderers}
+ *  - block/item colours     -> RegisterColorHandlersEvent.Block/.Item
+ *  - key mappings           -> RegisterKeyMappingsEvent
+ *  - player render layers   -> {@link EntityRenderersEvent.AddLayers} (getSkin replaces getSkinMap)
+ * Only the non-thread-safe one-shot setup (menu screens, render layers per block/fluid, item properties)
+ * stays in FMLClientSetupEvent#enqueueWork. Reload listeners register via the ReloadableResourceManager
+ * (ISelectiveResourceReloadListener + SelectiveReloadStateHandler/VanillaResourceType were removed, so the
+ * language-gated perk-text-cache clear is now a plain ResourceManagerReloadListener that always clears).
+ * The sky hooks moved to RenderLevelStageEvent (onRenderLevelStage) + ViewportEvent.ComputeFogColor (onFog).
  */
 public class ClientProxy extends CommonProxy {
 
@@ -76,19 +85,16 @@ public class ClientProxy extends CommonProxy {
         this.clientScheduler = new ClientScheduler();
 
         if (!AstralSorcery.isDoingDataGeneration()) {
-            IReloadableResourceManager resMgr = (IReloadableResourceManager) Minecraft.getInstance().getResourceManager();
-            resMgr.addReloadListener(AssetLibrary.INSTANCE);
-            resMgr.addReloadListener(AssetPreLoader.INSTANCE);
-            resMgr.addReloadListener(ColorizationHelper.onReload());
-            resMgr.addReloadListener((stage, resourceManager, preparationsProfiler, reloadProfiler, backgroundExecutor, gameExecutor) ->
-                    stage.markCompleteAwaitingOthers(Unit.INSTANCE).thenRunAsync(() -> {
-                        if (!SelectiveReloadStateHandler.INSTANCE.get().test(VanillaResourceType.LANGUAGES)) {
-                            return;
-                        }
-                        PerkTree.PERK_TREE.getPerkPoints(LogicalSide.CLIENT).stream()
-                                .map(PerkTreePoint::getPerk)
-                                .forEach(AbstractPerk::clearClientTextCaches);
-                    }));
+            ReloadableResourceManager resMgr = (ReloadableResourceManager) Minecraft.getInstance().getResourceManager();
+            // PORT (1.20.1): AssetLibrary's resource-reload listener was dropped (ISelectiveResourceReloadListener
+            // + VanillaResourceType removed; cached textures not re-resolved on pack reload) — re-register here
+            // once a 1.20.1 reload hook lands. See AssetLibrary's PORT note.
+            resMgr.registerReloadListener(AssetPreLoader.INSTANCE);
+            resMgr.registerReloadListener(ColorizationHelper.onReload());
+            resMgr.registerReloadListener((ResourceManagerReloadListener) resourceManager ->
+                    PerkTree.PERK_TREE.getPerkPoints(LogicalSide.CLIENT).stream()
+                            .map(PerkTreePoint::getPerk)
+                            .forEach(AbstractPerk::clearClientTextCaches));
         }
 
         this.clientConfig = new ClientConfig();
@@ -112,8 +118,18 @@ public class ClientProxy extends CommonProxy {
     public void attachLifecycle(IEventBus modEventBus) {
         super.attachLifecycle(modEventBus);
 
+        // PORT (1.20.1): key mappings are built up-front (at construction) so the watched set is populated
+        // before RegisterKeyMappingsEvent fires regardless of mod-bus event ordering.
+        RegistryKeyBindings.init();
+
         modEventBus.addListener(RegistryItems::registerColors);
         modEventBus.addListener(RegistryBlocks::registerColors);
+        modEventBus.addListener(RegistryKeyBindings::onRegisterKeyMappings);
+        modEventBus.addListener(RegistryEntities::initClient);
+        // PORT (1.20.1): RegistryTileEntities.initClient is still gated (its block-entity RenderX renderers
+        // are out of build) — re-add this listener once the tile-render subsystem lands.
+        //modEventBus.addListener(RegistryTileEntities::initClient);
+        modEventBus.addListener(this::onAddLayers);
         modEventBus.addListener(this::onClientSetup);
     }
 
@@ -131,7 +147,7 @@ public class ClientProxy extends CommonProxy {
         MouseUtil.attachEventListeners(eventBus);
         GatewayInteractionHandler.attachEventListeners(eventBus);
 
-        eventBus.addListener(EventPriority.LOWEST, SkyRenderEventHandler::onRender);
+        eventBus.addListener(EventPriority.LOWEST, SkyRenderEventHandler::onRenderLevelStage);
         eventBus.addListener(EventPriority.LOWEST, SkyRenderEventHandler::onFog);
     }
 
@@ -159,16 +175,16 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
-    public void openGuiClient(GuiType type, CompoundNBT data) {
+    public void openGuiClient(GuiType type, CompoundTag data) {
         Screen toOpen = type.deserialize(data);
         if (toOpen != null) {
-            Minecraft.getInstance().displayGuiScreen(toOpen);
+            Minecraft.getInstance().setScreen(toOpen);
         }
     }
 
     @Override
-    public void openGui(PlayerEntity player, GuiType type, Object... data) {
-        if (player instanceof AbstractClientPlayerEntity) {
+    public void openGui(Player player, GuiType type, Object... data) {
+        if (player instanceof AbstractClientPlayer) {
             openGuiClient(type, type.serializeArguments(data));
             return;
         }
@@ -176,19 +192,27 @@ public class ClientProxy extends CommonProxy {
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
-        RegistryContainerTypes.initClient();
-        RegistryEntities.initClient();
-        RegistryTileEntities.initClient();
-        RegistryKeyBindings.init();
-        RegistryBlockRenderTypes.initBlocks();
-        RegistryBlockRenderTypes.initFluids();
-        RegistryItems.registerItemProperties();
+        event.enqueueWork(() -> {
+            RegistryContainerTypes.initClient();
+            RegistryBlockRenderTypes.initBlocks();
+            RegistryBlockRenderTypes.initFluids();
+            // PORT (1.20.1): RegistryItems.registerItemProperties is still gated (its tile-backed blocks /
+            // not-yet-ported items are out of build) — re-add once those land.
+            //RegistryItems.registerItemProperties();
+        });
+    }
 
-        Map<String, PlayerRenderer> playerRenderMap = Minecraft.getInstance().getRenderManager().getSkinMap();
-        PlayerRenderer renderer = playerRenderMap.get("slim");
-        renderer.addLayer(new StarryLayerRenderer<>(renderer, true));
-        renderer = playerRenderMap.get("default");
-        renderer.addLayer(new StarryLayerRenderer<>(renderer, false));
+    // PORT (1.20.1): replaces the old onClientSetup getSkinMap()/addLayer block. getSkin(name) returns the
+    // PlayerRenderer for that skin model; the StarryLayerRenderer is attached here at AddLayers time.
+    private void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        PlayerRenderer slim = event.getSkin("slim");
+        if (slim != null) {
+            slim.addLayer(new StarryLayerRenderer<>(slim, true));
+        }
+        PlayerRenderer normal = event.getSkin("default");
+        if (normal != null) {
+            normal.addLayer(new StarryLayerRenderer<>(normal, false));
+        }
     }
 
     private void addTomeBookmarks() {

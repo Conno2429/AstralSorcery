@@ -813,6 +813,7 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/client/sky/astral/AstralSkyRenderer.java'
     include 'hellfirepvp/astralsorcery/client/sky/ChainingSkyRenderer.java'
     include 'hellfirepvp/astralsorcery/client/event/SkyRenderEventHandler.java'
+    include 'hellfirepvp/astralsorcery/client/ClientProxy.java'
     include 'hellfirepvp/astralsorcery/client/event/ItemHeldEffectRenderer.java'
     include 'hellfirepvp/astralsorcery/client/event/TimeStopEffectHandler.java'
     include 'hellfirepvp/astralsorcery/client/event/OverlayRenderer.java'
