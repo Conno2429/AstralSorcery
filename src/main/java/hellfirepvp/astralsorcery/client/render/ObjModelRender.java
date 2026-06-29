@@ -35,63 +35,25 @@ public class ObjModelRender {
         drawFn.run();
     }
 
-    // PORT (1.20.1) DEFERRED: the wing renderers use the removed legacy VertexBuffer API
-    // (bindBuffer/setupBufferState/draw(matrix,mode)/unbindBuffer). These are only needed by the
-    // OBJ-model patreon types (CelestialWings/WraithWings), which are still OUT. Re-implement with
-    // the modern VertexBuffer (bind/upload/drawWithShader) when those types land.
-    /*
+    // PORT (1.20.1): the legacy VertexBuffer wing renderers (bindBuffer/setupBufferState/
+    // draw(matrix,mode)/unbindBuffer) are gone. Reimplemented immediate-mode like renderCrystal:
+    // the caller supplies a VertexConsumer (from the player-render MultiBufferSource, set up with
+    // the MODEL_*_WINGS RenderType) and we bake the PoseStack matrix + flat tint into the vertices.
     private static WavefrontObject celestialWingsModel;
-    private static VertexBuffer vboCelestialWings;
-
     private static WavefrontObject wraithWingsModel;
-    private static VertexBuffer wraithWingsBones, wraithWingsWing;
 
-    public static void renderCelestialWings(MatrixStack renderStack) {
+    public static void renderCelestialWings(PoseStack renderStack, VertexConsumer buf) {
         if (celestialWingsModel == null) {
             celestialWingsModel = AssetLoader.loadObjModel(AssetLoader.ModelLocation.OBJ, "celestial_wings");
         }
-        if (vboCelestialWings == null) {
-            int[] lightGray = new int[] { 178, 178, 178, 255 };
-            BufferDecoratorBuilder.withColor((r, g, b, a) -> lightGray)
-                    .decorate(Tessellator.getInstance().getBuffer(),
-                            (BufferBuilder decorated) -> vboCelestialWings = celestialWingsModel.batch(decorated));
-        }
-        vboCelestialWings.bindBuffer();
-        RenderTypesAS.POSITION_COLOR_TEX_NORMAL.setupBufferState(0L);
-        vboCelestialWings.draw(renderStack.getLast().getMatrix(), celestialWingsModel.getGLDrawingMode());
-        RenderTypesAS.POSITION_COLOR_TEX_NORMAL.clearBufferState();
-        VertexBuffer.unbindBuffer();
+        celestialWingsModel.render(renderStack.last(), buf, 178, 178, 178, 255);
     }
 
-    public static void renderWraithWings(MatrixStack renderStack) {
+    public static void renderWraithWings(PoseStack renderStack, VertexConsumer buf) {
         if (wraithWingsModel == null) {
             wraithWingsModel = AssetLoader.loadObjModel(AssetLoader.ModelLocation.OBJ, "wraith_wings");
         }
-
-        if (wraithWingsBones == null) {
-            int[] gray = new int[] { 77, 77, 77, 255 };
-            BufferDecoratorBuilder.withColor((r, g, b, a) -> gray)
-                    .decorate(Tessellator.getInstance().getBuffer(),
-                            (BufferBuilder decorated) -> wraithWingsBones = wraithWingsModel.batchOnly(decorated, "Bones"));
-        }
-        if (wraithWingsWing == null) {
-            int[] black = new int[] { 0, 0, 0, 255 };
-            BufferDecoratorBuilder.withColor((r, g, b, a) -> black)
-                    .decorate(Tessellator.getInstance().getBuffer(),
-                            (BufferBuilder decorated) -> wraithWingsWing = wraithWingsModel.batchOnly(decorated, "Wing"));
-        }
-
-        wraithWingsBones.bindBuffer();
-        RenderTypesAS.POSITION_COLOR_TEX_NORMAL.setupBufferState(0L);
-        wraithWingsBones.draw(renderStack.getLast().getMatrix(), wraithWingsModel.getGLDrawingMode());
-        RenderTypesAS.POSITION_COLOR_TEX_NORMAL.clearBufferState();
-        VertexBuffer.unbindBuffer();
-
-        wraithWingsWing.bindBuffer();
-        RenderTypesAS.POSITION_COLOR_TEX_NORMAL.setupBufferState(0L);
-        wraithWingsWing.draw(renderStack.getLast().getMatrix(), wraithWingsModel.getGLDrawingMode());
-        RenderTypesAS.POSITION_COLOR_TEX_NORMAL.clearBufferState();
-        VertexBuffer.unbindBuffer();
+        wraithWingsModel.renderOnly(renderStack.last(), buf, 77, 77, 77, 255, "Bones");
+        wraithWingsModel.renderOnly(renderStack.last(), buf, 0, 0, 0, 255, "Wing");
     }
-    */
 }

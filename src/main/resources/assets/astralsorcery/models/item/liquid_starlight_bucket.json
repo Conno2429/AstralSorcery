@@ -1,4 +1,8 @@
 {
   "loader": "forge:fluid_container",
-  "fluid": "astralsorcery:liquid_starlight"
+  "fluid": "astralsorcery:liquid_starlight",
+  "textures": {
+    "base": "minecraft:item/bucket",
+    "fluid": "forge:item/mask/bucket_fluid"
+  }
 }

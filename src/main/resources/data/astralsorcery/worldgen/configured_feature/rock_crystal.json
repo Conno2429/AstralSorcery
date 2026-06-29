@@ -1,0 +1,12 @@
+{
+  "type": "astralsorcery:rock_crystal",
+  "config": {
+    "state": {
+      "Name": "astralsorcery:rock_crystal_ore"
+    },
+    "target": {
+      "predicate_type": "minecraft:tag_match",
+      "tag": "minecraft:base_stone_overworld"
+    }
+  }
+}

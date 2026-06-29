@@ -52,6 +52,12 @@ public class BlockLiquidStarlight extends LiquidBlock {
 
     public BlockLiquidStarlight(Supplier<? extends FlowingFluid> fluidSupplier) {
         super(fluidSupplier, BlockBehaviour.Properties.of()
+                // PORT (1.20.1): match vanilla fluid blocks — .replaceable() lets blocks be placed "into"
+                // the fluid (without it liquid starlight obstructs block placement); .liquid() + DESTROY
+                // push reaction round out standard fluid-block behavior.
+                .replaceable()
+                .liquid()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
                 .noCollission()
                 .lightLevel(state -> 15)
                 .strength(100.0F)

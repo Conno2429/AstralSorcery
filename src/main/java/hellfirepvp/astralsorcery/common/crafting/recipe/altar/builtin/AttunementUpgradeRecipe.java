@@ -12,10 +12,16 @@ import hellfirepvp.astralsorcery.common.block.tile.altar.AltarType;
 import hellfirepvp.astralsorcery.common.crafting.recipe.SimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.ActiveSimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeGrid;
+import hellfirepvp.astralsorcery.common.data.research.ProgressionTier;
+import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
+import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import hellfirepvp.astralsorcery.common.lib.AltarRecipeEffectsAS;
+import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.LogicalSide;
 
@@ -57,8 +63,19 @@ public class AttunementUpgradeRecipe extends SimpleAltarRecipe {
     public void onRecipeCompletion(TileAltar altar, ActiveSimpleAltarRecipe activeRecipe) {
         super.onRecipeCompletion(altar, activeRecipe);
 
-        // PORT (reduction cut): altar-tier upgrade-on-completion is gated on the altar-block subsystem
-        // (BlocksAS.ALTAR_ATTUNEMENT) + ResearchManager.informCraftedAltar, both still deferred.
-        // Restore the block swap + research hook once the altar blocks land.
+        // PORT (1.20.1): restored — altar blocks landed. Swap the block to the next tier in place; the
+        // TileAltar BlockEntityType is valid for all altar blocks (RegistryTileEntities), so the tile +
+        // inventory + starlight survive, and BlockAltar.onRemove fires updateType() to retype it.
+        Level world = altar.getWorld();
+        if (world == null || world.isClientSide()) {
+            return;
+        }
+        world.setBlock(altar.getPos(), BlocksAS.ALTAR_ATTUNEMENT.defaultBlockState(), Block.UPDATE_ALL);
+
+        Player crafter = activeRecipe.tryGetCraftingPlayerServer();
+        if (crafter != null) {
+            ResearchManager.grantProgress(crafter, ProgressionTier.ATTUNEMENT);
+            ResearchManager.grantResearch(crafter, ResearchProgression.ATTUNEMENT);
+        }
     }
 }

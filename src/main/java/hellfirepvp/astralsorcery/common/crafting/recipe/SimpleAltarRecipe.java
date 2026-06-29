@@ -241,10 +241,11 @@ public class SimpleAltarRecipe extends CustomMatcherRecipe implements GatedRecip
         outputs.forEach(recipe::addOutput);
         recipe.setFocusConstellation(ByteBufUtils.readOptional(buffer, b -> ConstellationRegistry.getConstellation(ByteBufUtils.readResourceLocation(b))));
         ByteBufUtils.readList(buffer, Ingredient::fromNetwork).forEach(recipe::addRelayInput);
-        List<AltarRecipeEffect> effects = new java.util.ArrayList<>(); /* PORT (1.20.1): altar-effect network sync deferred (registry-entry helper dropped) */
-        for (AltarRecipeEffect effect : effects) {
-            recipe.addAltarEffect(effect);
-        }
+        /* PORT (1.20.1): altar-effect network sync deferred (registry-entry helper dropped), but write()
+         * still emits the (empty) effects collection — its 4-byte size header MUST be consumed here or the
+         * recipe-sync stream desyncs and the client throws "Unknown recipe serializer ..." decoding the
+         * NEXT recipe. Read & discard it (per-element reader is a no-op, matching write()'s empty lambda). */
+        ByteBufUtils.readList(buffer, buf -> (AltarRecipeEffect) null);
         recipe.readRecipeSync(buffer);
         return recipe;
     }

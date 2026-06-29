@@ -35,6 +35,12 @@ public class CrystalCalculations {
     private CrystalCalculations() {}
 
     public static double calculate(double value, CrystalAttributes attributes, CalculationContext context) {
+        // PORT (1.20.1): a plain lens / attribute-less node yields null here (the 1.16 path supplied an
+        // empty CrystalAttributes). No attributes means no modifiers -> base value. Guarding this stops the
+        // server-tick NPE when a collector links to a (crystal-less) lens and the network chain is built.
+        if (attributes == null) {
+            return value;
+        }
         for (CrystalAttributes.Attribute attribute : attributes.getCrystalAttributes()) {
             value = attribute.getProperty().modify(value, attribute.getTier(), context);
         }

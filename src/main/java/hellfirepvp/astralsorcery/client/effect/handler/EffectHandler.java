@@ -75,7 +75,16 @@ public final class EffectHandler {
         for (BatchRenderContext<?> ctx : this.orderedEffects) {
             List<PendingEffect> effects = this.effectMap.get(ctx);
             if (!effects.isEmpty()) {
-                ctx.renderAll(effects, renderStack, drawBuffer, pTicks);
+                // PORT (1.20.1): client FX are runtime-unverified — a single effect type whose render
+                // throws must NOT hard-crash the client (these crashes produce no useful log otherwise).
+                // Catch, log once, and drop that context's effects so it recovers instead of crashing.
+                try {
+                    ctx.renderAll(effects, renderStack, drawBuffer, pTicks);
+                } catch (Throwable t) {
+                    hellfirepvp.astralsorcery.AstralSorcery.log.error(
+                            "Error rendering Astral Sorcery effect batch (" + ctx.getClass().getSimpleName() + "); dropping it to avoid a client crash.", t);
+                    effects.clear();
+                }
             }
         }
 

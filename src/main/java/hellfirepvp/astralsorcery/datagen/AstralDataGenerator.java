@@ -14,8 +14,10 @@ import hellfirepvp.astralsorcery.datagen.data.advancements.AstralAdvancementProv
 import hellfirepvp.astralsorcery.datagen.data.loot.AstralLootTableProvider;
 import hellfirepvp.astralsorcery.datagen.data.perks.AstralPerkTreeProvider;
 import hellfirepvp.astralsorcery.datagen.data.recipes.AstralRecipeProvider;
+import hellfirepvp.astralsorcery.datagen.data.tags.AstralBiomeTagsProvider;
 import hellfirepvp.astralsorcery.datagen.data.tags.AstralBlockTagsProvider;
 import hellfirepvp.astralsorcery.datagen.data.tags.AstralItemTagsProvider;
+import hellfirepvp.astralsorcery.datagen.data.worldgen.AstralWorldGenProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
@@ -55,6 +57,8 @@ public class AstralDataGenerator {
         gen.addProvider(event.includeServer(), new AstralLootTableProvider(output));
         gen.addProvider(event.includeServer(), new AstralRecipeProvider(output));
         gen.addProvider(event.includeServer(), new AstralPerkTreeProvider(output));
+        gen.addProvider(event.includeServer(), new AstralWorldGenProvider(output, lookupProvider));
+        gen.addProvider(event.includeServer(), new AstralBiomeTagsProvider(output, lookupProvider, fileHelper));
 
         gen.addProvider(event.includeClient(), new AstralBlockStateMappingProvider(output, fileHelper));
     }

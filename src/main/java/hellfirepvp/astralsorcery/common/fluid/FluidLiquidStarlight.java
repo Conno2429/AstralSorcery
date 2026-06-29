@@ -8,10 +8,12 @@
 
 package hellfirepvp.astralsorcery.common.fluid;
 
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraftforge.common.SoundActions;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
 
@@ -34,7 +36,11 @@ public abstract class FluidLiquidStarlight extends ForgeFlowingFluid {
                 .lightLevel(15)
                 .density(1001)
                 .viscosity(300)
-                .temperature(40);
+                .temperature(40)
+                // PORT (1.20.1): define the bucket fill/empty sounds (the liquid "glug"); without these the
+                // FluidType has no SoundActions and bucket placement falls through to a wrong/generic sound.
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY);
     }
 
     public static class Flowing extends FluidLiquidStarlight {

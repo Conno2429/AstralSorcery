@@ -47,8 +47,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 public class ItemColoredLensFire extends ItemColoredLens {
 
     // PORT (1.20.1): static randomness for the (static) effect/lens-tick helpers; 1.16 relied on an
-    // implicit Item-level Random that no longer exists.
-    private static final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create();
+    // implicit Item-level Random that no longer exists. Use java.util.Random (thread-safe): this static is
+    // shared by the server-side melt logic and the client-side MELT_BLOCK particle handler, and a
+    // LegacyRandomSource (RandomSource.create()) trips its threading detector on concurrent access.
+    private static final java.util.Random random = new java.util.Random();
 
     private static final ColorTypeFire COLOR_TYPE_FIRE = new ColorTypeFire();
 

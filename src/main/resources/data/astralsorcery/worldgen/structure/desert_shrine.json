@@ -1,0 +1,8 @@
+{
+  "type": "astralsorcery:template_structure",
+  "biomes": "#astralsorcery:has_structure/desert_shrine",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "template": "astralsorcery:desert_shrine",
+  "y_offset": -11
+}

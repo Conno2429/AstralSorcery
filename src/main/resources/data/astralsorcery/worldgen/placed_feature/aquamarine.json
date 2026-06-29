@@ -1,0 +1,24 @@
+{
+  "feature": "astralsorcery:aquamarine",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 8
+    },
+    {
+      "type": "astralsorcery:riverbed"
+    },
+    {
+      "type": "astralsorcery:world_filter",
+      "value": {
+        "ignoreFilter": false,
+        "worldFilter": [
+          "minecraft:overworld"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

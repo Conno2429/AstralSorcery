@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#astralsorcery:has_feature/glow_flower",
+  "features": "astralsorcery:glow_flower",
+  "step": "vegetal_decoration"
+}

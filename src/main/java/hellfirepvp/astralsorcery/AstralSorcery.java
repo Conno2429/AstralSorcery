@@ -24,6 +24,7 @@ import hellfirepvp.astralsorcery.common.registry.RegistryEffects;
 import hellfirepvp.astralsorcery.common.registry.RegistryEngravingEffects;
 import hellfirepvp.astralsorcery.common.registry.RegistryStructureTypes;
 import hellfirepvp.astralsorcery.common.registry.RegistryStructures;
+import hellfirepvp.astralsorcery.common.registry.RegistryWorldGeneration;
 import hellfirepvp.astralsorcery.common.registry.RegistryEntities;
 import hellfirepvp.astralsorcery.common.registry.RegistryDataSerializers;
 import hellfirepvp.astralsorcery.common.registry.RegistryEnchantments;
@@ -115,6 +116,7 @@ public class AstralSorcery {
         RegistryConstellations.register(modEventBus);
         RegistryStructureTypes.register(modEventBus);
         RegistryStructures.register(modEventBus);
+        RegistryWorldGeneration.register(modEventBus);
         RegistryCrystalProperties.register(modEventBus);
         RegistryCrystalPropertyUsages.register(modEventBus);
         RegistryEffects.register(modEventBus);

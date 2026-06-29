@@ -52,4 +52,13 @@ public class GroupObject {
             }
         }
     }
+
+    @OnlyIn(Dist.CLIENT)
+    public void render(VertexConsumer vb, Matrix4f matrix, Matrix3f normalMatrix, int red, int green, int blue, int alpha) {
+        if (faces.size() > 0) {
+            for (Face face : faces) {
+                face.addFaceForRender(vb, matrix, normalMatrix, 0.0004F, red, green, blue, alpha);
+            }
+        }
+    }
 }

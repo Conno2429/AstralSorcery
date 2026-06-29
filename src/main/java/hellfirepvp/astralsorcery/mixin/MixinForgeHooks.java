@@ -13,23 +13,20 @@ import hellfirepvp.astralsorcery.common.data.research.ResearchHelper;
 import hellfirepvp.astralsorcery.common.perk.node.key.KeyMagnetDrops;
 import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
 import hellfirepvp.astralsorcery.common.util.loot.LootUtil;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.loot.LootContext;
-import net.minecraft.loot.LootParameterSets;
-import net.minecraft.loot.LootParameters;
-import net.minecraft.util.ResourceLocation;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.fml.LogicalSide;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
-
-import java.util.List;
 
 /**
  * This class is part of the Astral Sorcery Mod
@@ -37,42 +34,36 @@ import java.util.List;
  * Class: MixinForgeHooks
  * Created by HellFirePvP
  * Date: 01.01.2022 / 10:06
+ *
+ * PORT (1.20.1): ForgeHooks#modifyLoot is now (ResourceLocation, ObjectArrayList&lt;ItemStack&gt;, LootContext)
+ * returning ObjectArrayList; LootParameterSets/LootParameters -&gt; LootContextParamSets/LootContextParams,
+ * context.get -&gt; getParamOrNull. The 1.16 Curios FortuneBonusMultiplier double-run guard is DROPPED: it hard-
+ * referenced Curios (an optional dep here) which would fail the mixin transform when Curios is absent, and the
+ * magnet (drops -&gt; player) is correct standalone. If Curios + a fortune curio are both installed the drops may
+ * be processed once extra; Curios-side integration can re-add the guard if needed.
  */
-@Mixin(ForgeHooks.class)
+@Mixin(value = ForgeHooks.class, remap = false)
 public class MixinForgeHooks {
 
     @Inject(
-            method = "modifyLoot(Lnet/minecraft/util/ResourceLocation;Ljava/util/List;Lnet/minecraft/loot/LootContext;)Ljava/util/List;",
+            method = "modifyLoot(Lnet/minecraft/resources/ResourceLocation;Lit/unimi/dsi/fastutil/objects/ObjectArrayList;Lnet/minecraft/world/level/storage/loot/LootContext;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;",
             at = @At("RETURN"),
-            cancellable = true,
             remap = false
     )
-    private static void runLootTeleportation(ResourceLocation lootTableId, List<ItemStack> generatedLoot, LootContext context, CallbackInfoReturnable<List<ItemStack>> cir) {
-        List<ItemStack> loot = cir.getReturnValue();
+    private static void runLootTeleportation(ResourceLocation lootTableId, ObjectArrayList<ItemStack> generatedLoot, LootContext context, CallbackInfoReturnable<ObjectArrayList<ItemStack>> cir) {
+        ObjectArrayList<ItemStack> loot = cir.getReturnValue();
 
-        if (!LootUtil.doesContextFulfillSet(context, LootParameterSets.BLOCK)) {
+        if (!LootUtil.doesContextFulfillSet(context, LootContextParamSets.BLOCK)) {
             return;
         }
-        Entity e = context.get(LootParameters.THIS_ENTITY);
-        if (!(e instanceof PlayerEntity)) {
+        Entity e = context.getParamOrNull(LootContextParams.THIS_ENTITY);
+        if (!(e instanceof Player)) {
             return;
         }
-        PlayerEntity player = (PlayerEntity) e;
+        Player player = (Player) e;
         PlayerProgress prog = ResearchHelper.getProgress(player, LogicalSide.SERVER);
         if (!prog.isValid() || !prog.getPerkData().hasPerkEffect(perk -> perk instanceof KeyMagnetDrops)) {
             return;
-        }
-
-        //Means we're in the 2nd run of loot manipulation, re-run by top.theillusivec4.curios.common.objects.FortuneBonusMultiplier
-        ItemStack tool = context.get(LootParameters.TOOL);
-        if (tool != null && tool.hasTag() && tool.getTag().contains("HasCuriosFortuneBonus")) {
-            loot.removeIf(result -> ItemUtils.dropItemToPlayer(player, result).isEmpty());
-        }
-        int curiosFortuneBonus = CuriosApi.getCuriosHelper().getCuriosHandler(player)
-                .map(ICuriosItemHandler::getFortuneBonus)
-                .orElse(0);
-        if (curiosFortuneBonus > 0) {
-            return; //Do not modify loot, loot modification gets re-run by curios later
         }
         loot.removeIf(result -> ItemUtils.dropItemToPlayer(player, result).isEmpty());
     }

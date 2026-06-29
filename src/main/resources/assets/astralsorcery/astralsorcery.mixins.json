@@ -4,8 +4,13 @@
     "package": "hellfirepvp.astralsorcery.mixin",
     "compatibilityLevel": "JAVA_17",
     "refmap": "astralsorcery.refmap.json",
-    "mixins": [],
-    "client": [],
+    "mixins": [
+        "MixinEntity",
+        "MixinForgeHooks"
+    ],
+    "client": [
+        "client.MixinClientWorld"
+    ],
     "server": [],
     "injectors": {
         "defaultRequire": 1

@@ -64,3 +64,6 @@ _score.py
 _closure.py
 _cutfiles.txt
 _build.log
+
+# etc
+/crash_reports_all

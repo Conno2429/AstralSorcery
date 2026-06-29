@@ -8,12 +8,33 @@
 
 package hellfirepvp.astralsorcery.common.starlight.network.handler;
 
+import hellfirepvp.astralsorcery.client.effect.function.VFXAlphaFunction;
+import hellfirepvp.astralsorcery.client.effect.function.VFXColorFunction;
+import hellfirepvp.astralsorcery.client.effect.handler.EffectHelper;
+import hellfirepvp.astralsorcery.client.lib.EffectTemplatesAS;
 import hellfirepvp.astralsorcery.common.constellation.IWeakConstellation;
+import hellfirepvp.astralsorcery.common.crafting.recipe.BlockTransmutation;
+import hellfirepvp.astralsorcery.common.crafting.recipe.BlockTransmutationContext;
+import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
+import hellfirepvp.astralsorcery.common.lib.ColorsAS;
+import hellfirepvp.astralsorcery.common.lib.RecipeTypesAS;
+import hellfirepvp.astralsorcery.common.network.PacketChannel;
+import hellfirepvp.astralsorcery.common.network.play.server.PktPlayEffect;
 import hellfirepvp.astralsorcery.common.starlight.network.StarlightNetworkRegistry;
+import hellfirepvp.astralsorcery.common.util.block.WorldBlockPos;
+import hellfirepvp.astralsorcery.common.util.data.ByteBufUtils;
+import hellfirepvp.astralsorcery.common.util.data.Vector3;
+import hellfirepvp.astralsorcery.common.util.item.ItemUtils;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -23,26 +44,14 @@ import java.util.Random;
  * Created by HellFirePvP
  * Date: 13.10.2019 / 10:41
  *
- * PORT: REDUCED to a no-op stub. The full block-transmutation logic depends on subsystems not yet in
- * build: the recipe SCC (RecipeTypesAS / BlockTransmutation / BlockTransmutationContext), the effect
- * packet (PktPlayEffect / PacketChannel) and the 1.17 render-overhaul client FX (EffectHelper /
- * EffectTemplatesAS / VFXAlphaFunction / VFXColorFunction). Restore the original body below (with the
- * 1.20.1 renames already applied to the imports — Constants.BlockFlags.DEFAULT_AND_RERENDER stays as
- * net.minecraft.world.level.block.Block.UPDATE_ALL_IMMEDIATE; player.getDistanceSq -> distanceToSqr;
- * world.setBlockState -> setBlock) once those subsystems land.
+ * PORT (1.20.1): server-side transmutation logic restored. The client-side particle FX
+ * (playTransmutation) stays cut while PktPlayEffect's dispatch is a no-op stub; the tick packet is
+ * still sent so the FX wires up for free once that switch is restored. Renames applied:
+ * Constants.BlockFlags.DEFAULT_AND_RERENDER -> Block.UPDATE_ALL_IMMEDIATE; player.getDistanceSq ->
+ * distanceToSqr; world.setBlockState -> setBlock; world.getPlayers -> players.
  */
 public class BlockTransmutationHandler implements StarlightNetworkRegistry.IStarlightBlockHandler {
 
-    @Override
-    public boolean isApplicable(Level world, BlockPos pos, BlockState state, IWeakConstellation starlightType) {
-        return false;
-    }
-
-    @Override
-    public void receiveStarlight(Level world, Random rand, BlockPos pos, BlockState state, IWeakConstellation starlightType, double amount) {
-    }
-
-/*
     private static final Map<WorldBlockPos, ActiveTransmutation> runningTransmutations = new HashMap<>();
 
     @Override
@@ -118,14 +127,14 @@ public class BlockTransmutationHandler implements StarlightNetworkRegistry.IStar
             return this.accumulatedStarlight >= this.recipe.getStarlightRequired();
         }
 
-        private boolean finish(LevelAccessor world, BlockPos pos) {
+        private boolean finish(Level world, BlockPos pos) {
             BlockState out = this.recipe.getOutput();
-            if (world.setBlockState(pos, out, Constants.BlockFlags.DEFAULT_AND_RERENDER)) {
+            if (world.setBlock(pos, out, Block.UPDATE_ALL_IMMEDIATE)) {
 
                 ItemStack stack = ItemUtils.createBlockStack(out);
                 if (!stack.isEmpty()) {
-                    world.getPlayers().stream()
-                            .filter(player -> player.getDistanceSq(pos.getX(), pos.getY(), pos.getZ()) <= 225)
+                    world.players().stream()
+                            .filter(player -> player.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) <= 225)
                             .forEach(player -> ResearchManager.informCrafted(player, stack));
                 }
                 return true;
@@ -135,5 +144,4 @@ public class BlockTransmutationHandler implements StarlightNetworkRegistry.IStar
             return false;
         }
     }
-*/
 }

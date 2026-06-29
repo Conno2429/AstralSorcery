@@ -16,8 +16,7 @@ import hellfirepvp.astralsorcery.common.auxiliary.charge.AlignmentChargeHandler;
 import hellfirepvp.astralsorcery.common.auxiliary.gateway.CelestialGatewayHandler;
 import hellfirepvp.astralsorcery.common.auxiliary.link.LinkHandler;
 import hellfirepvp.astralsorcery.common.base.Mods;
-// PORT (1.20.1): patreon subsystem not yet in build -> references stubbed below.
-//import hellfirepvp.astralsorcery.common.base.patreon.PatreonDataManager;
+import hellfirepvp.astralsorcery.common.base.patreon.PatreonDataManager;
 import hellfirepvp.astralsorcery.common.base.patreon.manager.PatreonManager;
 import hellfirepvp.astralsorcery.common.cmd.CommandAstralSorcery;
 import hellfirepvp.astralsorcery.common.constellation.SkyHandler;
@@ -64,8 +63,7 @@ import hellfirepvp.astralsorcery.common.starlight.network.TransmissionChunkTrack
 import hellfirepvp.astralsorcery.common.tile.TileTreeBeacon;
 import hellfirepvp.astralsorcery.common.util.BlockDropCaptureAssist;
 import hellfirepvp.astralsorcery.common.util.ServerLifecycleListener;
-// PORT (1.20.1): CollisionManager not yet in build -> reference stubbed below.
-//import hellfirepvp.astralsorcery.common.util.collision.CollisionManager;
+import hellfirepvp.astralsorcery.common.util.collision.CollisionManager;
 import hellfirepvp.astralsorcery.common.util.time.TimeStopController;
 import hellfirepvp.observerlib.common.event.BlockChangeNotifier;
 import hellfirepvp.observerlib.common.util.tick.ITickHandler;
@@ -176,6 +174,12 @@ public class CommonProxy {
         // before this initialize() runs at common-setup time. (initialize() itself is still gated at
         // the call site in AstralSorcery#<init> until the CommonProxy stubs are resolved.)
         RegistryResearch.init();
+        // PORT (1.20.1): in 1.16 this ran from PrimerEventHandler#registerRemainingData after the property
+        // RegisterEvent. The RegistryPrimer flow is gone, so the call was dropped — leaving the
+        // CrystalPropertiesAS.Sources.* holders (SOURCE_COLLECTOR_CRYSTAL etc.) null. That NPEs in
+        // PropertyConstellation's isSource() the moment a crystal tooltip renders. Properties are
+        // registered at RegisterEvent (before this common_setup), so initDefaultAttributes() is safe here.
+        RegistryCrystalProperties.initDefaultAttributes();
         //RegistryArgumentTypes.init(); // PORT (1.20.1): migrated to RegistryArgumentTypes.register(modEventBus).
 
         this.attachTickListeners(tickManager::register);
@@ -243,7 +247,8 @@ public class CommonProxy {
         EventHelperDamageCancelling.attachListeners(eventBus);
         PerkAttributeLimiter.attachListeners(eventBus);
 
-        //eventBus.addListener(RegistryWorldGeneration::loadBiomeFeatures); // PORT: RegistryWorldGeneration out of build.
+        // PORT (1.20.1): biome feature/structure injection is now data-driven (Forge biome_modifier JSON +
+        // datapack structure sets, see RegistryWorldGeneration + AstralWorldGenProvider) — no BiomeLoadingEvent.
 
         //eventBus.addListener(PlayerAmuletHandler::onEnchantmentAdd); // PORT: amulet arm out of build.
         eventBus.addListener(BlockDropCaptureAssist.INSTANCE::onDrop);
@@ -253,7 +258,7 @@ public class CommonProxy {
         tickManager.attachListeners(eventBus);
         TransmissionChunkTracker.INSTANCE.attachListeners(eventBus);
 
-        //BlockChangeNotifier.addListener(new EventHandlerAutoLink()); // PORT: EventHandlerAutoLink out of build.
+        BlockChangeNotifier.addListener(new EventHandlerAutoLink()); // ObserverLib MixinLevelChunk fires onBlockChange server-side
 
         Mods.CRAFTTWEAKER.executeIfPresent(() -> () -> IntegrationCraftTweaker.attachListeners(eventBus));
     }
@@ -310,7 +315,8 @@ public class CommonProxy {
         this.commonConfig.addConfigEntry(CommonGeneralConfig.CONFIG);
         this.commonConfig.addConfigEntry(WorldGenConfig.CONFIG);
 
-        //RegistryWorldGeneration.addConfigEntries(WorldGenConfig.CONFIG::newSubSection); // PORT: out of build.
+        // PORT (1.20.1): per-feature worldgen toggles/spacing are no longer ForgeConfigSpec entries; spacing
+        // lives in the datapack structure_set JSON and targeting in biome tags (overridable via datapack).
 
         ConstellationEffectRegistry.addConfigEntries(this.serverConfig);
         MantleEffectRegistry.addConfigEntries(this.serverConfig);
@@ -378,11 +384,13 @@ public class CommonProxy {
 
         RegistryCapabilities.init(MinecraftForge.EVENT_BUS);
         StarlightNetworkRegistry.setupRegistry();
-        //CollisionManager.init(); // PORT: out of build.
+        CollisionManager.init();
 
-        //PatreonDataManager.loadPatreonEffects(); // PORT: patreon arm out of build.
+        PatreonDataManager.loadPatreonEffects();
 
-        //event.enqueueWork(RegistryWorldGeneration::registerStructureGeneration); // PORT: out of build.
+        // PORT (1.20.1): structures register through the datapack structure/structure_set registries (datagen),
+        // not DimensionStructuresSettings mutation at common_setup. The code-owned types register on the mod bus
+        // (RegistryWorldGeneration#register, wired in AstralSorcery bootstrap).
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {

@@ -55,7 +55,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  */
 public class ItemWand extends Item implements OverrideInteractItem {
 
-    private static final net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create();
+    // Shared by server inventoryTick + client particle methods (effect dispatch). java.util.Random is
+    // internally thread-safe; a LegacyRandomSource (RandomSource.create()) trips its threading detector
+    // when the integrated-server tick and client render thread touch this static concurrently.
+    private static final java.util.Random random = new java.util.Random();
 
     public ItemWand() {
         super(new Properties()

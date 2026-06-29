@@ -12,10 +12,16 @@ import hellfirepvp.astralsorcery.common.block.tile.altar.AltarType;
 import hellfirepvp.astralsorcery.common.crafting.recipe.SimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.ActiveSimpleAltarRecipe;
 import hellfirepvp.astralsorcery.common.crafting.recipe.altar.AltarRecipeGrid;
+import hellfirepvp.astralsorcery.common.data.research.ProgressionTier;
+import hellfirepvp.astralsorcery.common.data.research.ResearchManager;
+import hellfirepvp.astralsorcery.common.data.research.ResearchProgression;
 import hellfirepvp.astralsorcery.common.lib.AltarRecipeEffectsAS;
+import hellfirepvp.astralsorcery.common.lib.BlocksAS;
 import hellfirepvp.astralsorcery.common.tile.altar.TileAltar;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.LogicalSide;
 
@@ -57,8 +63,18 @@ public class TraitUpgradeRecipe extends SimpleAltarRecipe {
     public void onRecipeCompletion(TileAltar altar, ActiveSimpleAltarRecipe activeRecipe) {
         super.onRecipeCompletion(altar, activeRecipe);
 
-        // PORT (reduction cut): altar-tier upgrade-on-completion is gated on the altar-block subsystem
-        // (BlocksAS.ALTAR_RADIANCE) + ResearchManager.informCraftedAltar, both still deferred.
-        // Restore the block swap + research hook once the altar blocks land.
+        // PORT (1.20.1): restored — in-place tier upgrade (tile/inventory/starlight survive, see
+        // AttunementUpgradeRecipe / RegistryTileEntities altar BE validity).
+        Level world = altar.getWorld();
+        if (world == null || world.isClientSide()) {
+            return;
+        }
+        world.setBlock(altar.getPos(), BlocksAS.ALTAR_RADIANCE.defaultBlockState(), Block.UPDATE_ALL);
+
+        Player crafter = activeRecipe.tryGetCraftingPlayerServer();
+        if (crafter != null) {
+            ResearchManager.grantProgress(crafter, ProgressionTier.TRAIT_CRAFT);
+            ResearchManager.grantResearch(crafter, ResearchProgression.RADIANCE);
+        }
     }
 }

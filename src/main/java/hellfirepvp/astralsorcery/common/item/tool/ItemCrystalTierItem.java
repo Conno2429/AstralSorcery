@@ -11,11 +11,13 @@ package hellfirepvp.astralsorcery.common.item.tool;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import hellfirepvp.astralsorcery.common.crystal.CalculationContext;
-import hellfirepvp.astralsorcery.common.crystal.CrystalAttributeItem;
+import hellfirepvp.astralsorcery.common.crystal.CrystalAttributeGenItem;
 import hellfirepvp.astralsorcery.common.crystal.CrystalAttributes;
 import hellfirepvp.astralsorcery.common.crystal.CrystalCalculations;
+import hellfirepvp.astralsorcery.common.crystal.CrystalGenerator;
 import hellfirepvp.astralsorcery.common.lib.CrystalPropertiesAS;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -45,7 +47,7 @@ import java.util.Set;
  * Created by HellFirePvP
  * Date: 17.08.2019 / 16:10
  */
-public abstract class ItemCrystalTierItem extends Item implements CrystalAttributeItem {
+public abstract class ItemCrystalTierItem extends Item implements CrystalAttributeGenItem {
 
     private final TagKey<Block> mineableTag;
     private final Set<ToolAction> toolActions;
@@ -56,6 +58,26 @@ public abstract class ItemCrystalTierItem extends Item implements CrystalAttribu
                 .setNoRepair());
         this.mineableTag = mineableTag;
         this.toolActions = toolActions;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level world, Entity entity, int slot, boolean isSelected) {
+        // PORT (1.20.1): crystal tools pulled from creative have no attributes (the crafted-from-crystal
+        // path that normally sets them is bypassed). Generate them on first tick like crystals do, so the
+        // tool always carries attributes (prevents null-attribute crashes when its stats are computed).
+        if (!world.isClientSide() && getAttributes(stack) == null) {
+            CrystalGenerator.generateNewAttributes(stack).store(stack);
+        }
+    }
+
+    @Override
+    public int getGeneratedPropertyTiers() {
+        return 5;
+    }
+
+    @Override
+    public int getMaxPropertyTiers() {
+        return 7;
     }
 
     abstract double getAttackDamage();

@@ -129,6 +129,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/util/VoxelUtils.java'
     include 'hellfirepvp/astralsorcery/common/util/WRItemObject.java'
     include 'hellfirepvp/astralsorcery/common/util/collision/CustomCollisionHandler.java'
+    include 'hellfirepvp/astralsorcery/common/util/collision/CollisionManager.java'
+    include 'hellfirepvp/astralsorcery/common/util/collision/CollisionHelper.java'
     include 'hellfirepvp/astralsorcery/common/util/loot/LootCollector.java'
     include 'hellfirepvp/astralsorcery/common/util/loot/LootUtil.java'
     // Layer 0 batch 5:
@@ -745,6 +747,14 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderTreeBeaconColor.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderNebulaCloud.java'
     include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderStarHalo.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/PatreonEffectType.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/PatreonDataManager.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/types/TypeCelestialWings.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/types/TypeWraithWings.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/types/TypeStarryPlayerLayer.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderCelestialWings.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderWraithWings.java'
+    include 'hellfirepvp/astralsorcery/common/base/patreon/types/provider/ProviderStarryPlayerLayer.java'
     include 'hellfirepvp/astralsorcery/common/tile/altar/DeferredStarlightStorage.java'
     include 'hellfirepvp/astralsorcery/common/block/base/LargeBlock.java'
     include 'hellfirepvp/astralsorcery/common/container/factory/CustomContainerProvider.java'
@@ -867,6 +877,8 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/datagen/data/recipes/well/LightwellRecipeProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/tags/AstralBlockTagsProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/tags/AstralItemTagsProvider.java'
+    include 'hellfirepvp/astralsorcery/datagen/data/tags/AstralBiomeTagsProvider.java'
+    include 'hellfirepvp/astralsorcery/datagen/data/worldgen/AstralWorldGenProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/loot/GameplayLootTableProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/loot/ChestLootTableProvider.java'
     include 'hellfirepvp/astralsorcery/datagen/data/loot/EntityLootTableProvider.java'
@@ -964,6 +976,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/common/world/placement/ChancePlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/WorldFilteredPlacement.java'
     include 'hellfirepvp/astralsorcery/common/world/placement/RiverbedPlacement.java'
+    include 'hellfirepvp/astralsorcery/common/world/TemplateStructureFeature.java'
+    include 'hellfirepvp/astralsorcery/common/lib/WorldGenerationAS.java'
+    include 'hellfirepvp/astralsorcery/common/registry/RegistryWorldGeneration.java'
 
     // Phase 2: creative-tab-gated simple items (tab membership deferred to BuildCreativeModeTabContentsEvent in 1.20.1)
     include 'hellfirepvp/astralsorcery/common/item/ItemAquamarine.java'
@@ -1497,6 +1512,9 @@ sourceSets.main.java {
     include 'hellfirepvp/astralsorcery/mixin/MixinModifiableAttributeInstance.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinAttributeModifierManager.java'
     include 'hellfirepvp/astralsorcery/mixin/MixinServerPlayNetHandler.java'
+    include 'hellfirepvp/astralsorcery/mixin/MixinEntity.java'
+    include 'hellfirepvp/astralsorcery/mixin/MixinForgeHooks.java'
+    include 'hellfirepvp/astralsorcery/mixin/client/MixinClientWorld.java'
     include 'hellfirepvp/astralsorcery/MixinConnector.java'
 }
 

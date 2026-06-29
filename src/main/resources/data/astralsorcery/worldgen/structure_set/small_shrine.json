@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 165748123,
+    "separation": 4,
+    "spacing": 18
+  },
+  "structures": [
+    {
+      "structure": "astralsorcery:small_shrine",
+      "weight": 1
+    }
+  ]
+}

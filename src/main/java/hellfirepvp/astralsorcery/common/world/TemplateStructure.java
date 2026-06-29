@@ -13,11 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.StructureManager;
-import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -31,18 +27,20 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * Class: TemplateStructure
  * Created by HellFirePvP
  * Date: 18.11.2020 / 20:45
+ *
+ * PORT (1.20.1): now a single concrete template piece (formerly an abstract base with one subclass per shrine).
+ * The shrine variant is fully described by the template name carried in NBT and the placement position passed
+ * by {@link TemplateStructureFeature}, so the 1.16 per-shrine subclasses are gone. The old yOffset is baked
+ * into the placement position up-front (the structure shifts the terrain anchor before constructing the piece),
+ * which keeps the bounding box consistent without overriding postProcess.
  */
-public abstract class TemplateStructure extends TemplateStructurePiece {
+public class TemplateStructure extends TemplateStructurePiece {
 
-    private int yOffset = 0;
-
-    // PORT (1.20.1): TemplateStructurePiece loads the template inside its super constructor now, so the
-    // template name (formerly the abstract getStructureName()) must be supplied up-front by subclasses.
     public TemplateStructure(StructurePieceType structurePieceType, StructureTemplateManager mgr, ResourceLocation templateName, BlockPos templatePosition) {
         super(structurePieceType, 0, mgr, templateName, templateName.toString(), makePlaceSettings(), templatePosition);
     }
 
-    public TemplateStructure(StructurePieceType structurePieceType, StructureTemplateManager mgr, CompoundTag nbt) {
+    public TemplateStructure(StructurePieceType structurePieceType, CompoundTag nbt, StructureTemplateManager mgr) {
         super(structurePieceType, nbt, mgr, location -> makePlaceSettings());
     }
 
@@ -50,22 +48,6 @@ public abstract class TemplateStructure extends TemplateStructurePiece {
         return new StructurePlaceSettings()
                 .setIgnoreEntities(true)
                 .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
-    }
-
-    public <T extends TemplateStructure> T setYOffset(int yOffset) {
-        this.yOffset = yOffset;
-        return (T) this;
-    }
-
-    @Override
-    public void postProcess(WorldGenLevel world, StructureManager mgr, ChunkGenerator gen, RandomSource rand, BoundingBox box, ChunkPos chunkPos, BlockPos structCenter) {
-        BlockPos original = this.templatePosition;
-        this.templatePosition = original.above(this.yOffset);
-        try {
-            super.postProcess(world, mgr, gen, rand, box.moved(0, this.yOffset, 0), chunkPos, structCenter.above(this.yOffset));
-        } finally {
-            this.templatePosition = original;
-        }
     }
 
     @Override

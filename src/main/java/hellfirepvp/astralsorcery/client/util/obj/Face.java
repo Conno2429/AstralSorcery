@@ -69,6 +69,12 @@ public class Face {
     // PoseStack matrix into each vertex via vertex(Matrix4f,..)/normal(Matrix3f,..).
     @OnlyIn(Dist.CLIENT)
     void addFaceForRender(VertexConsumer vb, Matrix4f matrix, Matrix3f normalMatrix, float textureOffset) {
+        addFaceForRender(vb, matrix, normalMatrix, textureOffset, 255, 255, 255, 255);
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    void addFaceForRender(VertexConsumer vb, Matrix4f matrix, Matrix3f normalMatrix, float textureOffset,
+                          int red, int green, int blue, int alpha) {
         float averageU = 0F;
         float averageV = 0F;
 
@@ -92,7 +98,7 @@ public class Face {
             }
 
             vb.vertex(matrix, vertices[i].x, vertices[i].y, vertices[i].z)
-                    .color(255, 255, 255, 255)
+                    .color(red, green, blue, alpha)
                     .uv(textureCoordinates[i].u + offsetU, textureCoordinates[i].v + offsetV)
                     .normal(normalMatrix, faceNormal.x, faceNormal.y, faceNormal.z)
                     .endVertex();

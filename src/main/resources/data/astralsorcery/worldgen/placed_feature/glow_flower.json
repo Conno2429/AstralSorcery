@@ -1,0 +1,28 @@
+{
+  "feature": "astralsorcery:glow_flower",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 6
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "MOTION_BLOCKING"
+    },
+    {
+      "type": "astralsorcery:world_filter",
+      "value": {
+        "ignoreFilter": false,
+        "worldFilter": [
+          "minecraft:overworld"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

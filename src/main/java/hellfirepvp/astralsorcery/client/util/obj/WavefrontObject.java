@@ -206,6 +206,25 @@ public class WavefrontObject {
         }
     }
 
+    // PORT (1.20.1): immediate-mode replacement for the removed VBO wing renderers — bakes the
+    // PoseStack matrix into each vertex and tints every face with a flat colour.
+    @OnlyIn(Dist.CLIENT)
+    public void render(PoseStack.Pose pose, VertexConsumer vb, int red, int green, int blue, int alpha) {
+        for (GroupObject groupObject : groupObjects) {
+            groupObject.render(vb, pose.pose(), pose.normal(), red, green, blue, alpha);
+        }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public void renderOnly(PoseStack.Pose pose, VertexConsumer vb, int red, int green, int blue, int alpha, String... groups) {
+        List<String> groupList = Arrays.asList(groups);
+        for (GroupObject groupObject : groupObjects) {
+            if (groupList.contains(groupObject.name)) {
+                groupObject.render(vb, pose.pose(), pose.normal(), red, green, blue, alpha);
+            }
+        }
+    }
+
     @OnlyIn(Dist.CLIENT)
     public void renderOnly(BufferBuilder vb, String... groups) {
         List<String> groupList = Arrays.asList(groups);
